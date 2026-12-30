@@ -1,0 +1,53 @@
+name: Verify live 2.5-dev.1 (read-only)
+on:
+  push:
+    branches: [dev/2.5-live-check]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Verify published HTML
+        run: |
+          curl --retry 5 -fsSL 'https://weiyuanlee.github.io/sproutweave-2.0/?v=2.5-dev.1' -o /tmp/live.html
+          grep -Fq '2.5-dev.1' /tmp/live.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Public Pages functional smoke
+        run: |
+          mkdir -p live-results
+          python - <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright
+          url='https://weiyuanlee.github.io/sproutweave-2.0/'
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+            ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+            p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+            p.goto(url+'?home&fallback&v=2.5-dev.1');p.wait_for_function('window.sproutDebug')
+            assert '2.5-dev.1' in p.locator('.brand small').inner_text()
+            assert p.evaluate('sproutDebug.snapshot().mode')=='2.5D'
+            p.locator('#journeyOpen').click();assert p.locator('#journeyList button').count()==3
+            p.screenshot(path='live-results/journey.png')
+            p.locator('.journey-card[data-kind="seasonal"]').click()
+            s=p.evaluate('sproutDebug.snapshot()');assert s['challenge']['special']['kind']=='seasonal'
+            print(json.dumps({'version':'2.5-dev.1','journey':'PASS','seasonal':s['challenge']['special'],'biome':s['biome'],'mode':s['mode']}))
+            p.screenshot(path='live-results/seasonal.png')
+            p.goto(url+'?bench&full&expanded&fallback&v=2.5-dev.1');p.wait_for_function('window.sproutDebug')
+            s=p.evaluate('sproutDebug.snapshot()');assert s['diagnostic'] and s['capacity']==79 and s['mode']=='2.5D'
+            assert p.locator('#journeyOpen').is_hidden();assert not errors,errors
+            p.screenshot(path='live-results/expanded.png')
+            print(json.dumps({'expanded_live':'PASS','capacity':s['capacity'],'mode':s['mode']}))
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-2.5-smoke
+          path: live-results/
+          retention-days: 7
