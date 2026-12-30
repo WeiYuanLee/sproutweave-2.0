@@ -1,0 +1,50 @@
+[
+  {
+    "device": "desktop",
+    "objects": 59,
+    "high": [
+      38,
+      15,
+      18
+    ],
+    "low": [
+      14,
+      16,
+      26
+    ],
+    "drawCalls": 52,
+    "triangles": 43556
+  },
+  {
+    "device": "portrait",
+    "objects": 59,
+    "high": [
+      45,
+      22,
+      22
+    ],
+    "low": [
+      24,
+      35,
+      51
+    ],
+    "drawCalls": 52,
+    "triangles": 43556
+  },
+  {
+    "device": "landscape",
+    "objects": 59,
+    "high": [
+      45,
+      20,
+      19
+    ],
+    "low": [
+      21,
+      32,
+      42
+    ],
+    "drawCalls": 52,
+    "triangles": 43556
+  }
+]

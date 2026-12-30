@@ -20,3 +20,14 @@ test('disconnected trees, flowers and water are not habitats; visitors follow ac
 test('challenge inventory, preview and invalid placement are atomic',()=>{
  const g=new Challenge();assert.equal(g.place(0,0,'rock'),false);const p=g.preview(0,0,'tree');assert.equal(g.objects.size,0);assert.equal(p.delta,2);assert.ok(g.place(0,0,'tree'));assert.equal(g.place(0,0,'tree'),false);assert.equal(g.history.length,1);g.undo();assert.equal(g.nextTool,'tree')
 });
+import {fresh,HomeIsland,validate,currency,claim,expand,unlocked,read,write,SAVE_KEY} from '../src/profile.js';
+const solved=i=>{let g=new Challenge(i);for(const [x,z] of g.level.solution)g.place(x,z,g.nextTool);return g};
+test('reward once, best star persists, home and challenge stay independent',()=>{
+ const p=fresh(),h=new HomeIsland(p);assert.ok(!h.place(-1,0,'rock'));assert.ok(claim(p,solved(0)));assert.equal(claim(p,solved(0)),false);assert.equal(currency(p),1);assert.ok(h.place(-1,0,'rock'));assert.equal(p.home.objects.length,3);assert.ok(!solved(0).objects.has('-1,0'));assert.ok(!claim(p,new Challenge(1)));assert.equal(currency(p),1);assert.ok(h.remove(-1,0));assert.ok(h.undo());assert.equal(h.objects.get('-1,0'),'rock')
+});
+test('expansion consumes rewards, unlocks cells; save is schema validated and isolated',()=>{
+ const p=fresh(),h=new HomeIsland(p);assert.ok(!h.place(3,0,'tree'));assert.ok(!expand(p));claim(p,solved(0));claim(p,solved(2));assert.ok(expand(p));assert.equal(currency(p),0);assert.ok(h.place(3,0,'water'));const q=validate(JSON.parse(JSON.stringify(p)));assert.deepEqual(q,p);assert.ok(unlocked(q).includes('water'));assert.throws(()=>validate({...q,version:2}));assert.throws(()=>validate({...q,home:{stage:2,objects:[]}}));assert.throws(()=>validate({...q,home:{stage:1,objects:[['99,99','tree']]}}))
+});
+test('localStorage errors and malformed saves are recoverable without overwrite',()=>{
+ const m=new Map(),store={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};const p=fresh();assert.ok(write(store,p));assert.deepEqual(read(store).profile,p);m.set(SAVE_KEY,'bad');assert.ok(read(store).error);assert.equal(m.get(SAVE_KEY),'bad');assert.equal(write({setItem(){throw Error('quota')}},p),false)
+});

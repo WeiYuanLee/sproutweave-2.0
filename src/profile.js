@@ -1,0 +1,35 @@
+import {Island,TOOLS,cells,key,isCell} from './rules.js';
+import {CHALLENGES} from './ecology.js';
+export const SAVE_KEY='sproutweave.2.profile.v1';
+export const EXPANSION_COST=[2,3];
+const starter=()=>[['0,0','tree'],['0,1','flower']];
+export const fresh=()=>({version:1,home:{stage:0,objects:starter()},challenges:{},collections:[]});
+export function homeCell(stage,x,z){return isCell(x,z)&&(stage===2||Math.abs(x)<=2+stage&&Math.abs(z)<=1+stage)}
+const claimKeys=p=>Object.keys(p.challenges).filter(k=>p.challenges[k].claimed);
+export function currency(p){return claimKeys(p).length-EXPANSION_COST.slice(0,p.home.stage).reduce((a,b)=>a+b,0)}
+export function unlocked(p){const keys=claimKeys(p);return ['tree','flower',...(keys.includes('0')?['rock']:[]),...(keys.includes('2')?['water']:[])]}
+export function validate(raw){
+ if(!raw||raw.version!==1||!raw.home||!Number.isInteger(raw.home.stage)||raw.home.stage<0||raw.home.stage>2||!Array.isArray(raw.home.objects)||!raw.challenges||typeof raw.challenges!=='object'||Array.isArray(raw.challenges)||!Array.isArray(raw.collections))throw Error('Invalid save schema');
+ const p=fresh();p.home.stage=raw.home.stage;p.home.objects=[];
+ for(const [k,r] of Object.entries(raw.challenges)){if(!/^\d+$/.test(k)||String(Number(k))!==k||!CHALLENGES[Number(k)]||!r||!Number.isInteger(r.stars)||r.stars<2||r.stars>3||r.claimed!==true)throw Error('Invalid challenge reward');p.challenges[k]={stars:r.stars,claimed:true}}
+ if(currency(p)<0)throw Error('Invalid expansion balance');
+ const seen=new Set(),types=unlocked(p);
+ for(const entry of raw.home.objects){if(!Array.isArray(entry)||entry.length!==2)throw Error('Invalid object');const [k,t]=entry;if(typeof k!=='string'||!/^[-]?\d+,[-]?\d+$/.test(k)||seen.has(k)||!types.includes(t))throw Error('Invalid object');const [x,z]=k.split(',').map(Number);if(key(x,z)!==k||!homeCell(p.home.stage,x,z))throw Error('Object outside island');seen.add(k);p.home.objects.push([k,t])}
+ // Collection identifiers are isolated from challenge placement or reward records.
+ if(raw.collections.some(k=>typeof k!=='string'||!/^[-a-z0-9]{1,40}$/.test(k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];return p
+}
+export function read(storage){try{const raw=storage.getItem(SAVE_KEY);return {profile:raw?validate(JSON.parse(raw)):fresh(),error:null}}catch(e){return{profile:fresh(),error:'存檔無法讀取，暫時以新島遊玩；原存檔不會被覆寫。'}}}
+export function write(storage,p){try{storage.setItem(SAVE_KEY,JSON.stringify(validate(p)));return true}catch{return false}}
+export function claim(p,challenge){if(!challenge.complete||challenge.stars<2)return false;const k=String(challenge.index),old=p.challenges[k];p.challenges[k]={stars:Math.max(old?.stars||0,challenge.stars),claimed:true};return !old}
+export function expand(p){const next=p.home.stage;if(next>=2||currency(p)<EXPANSION_COST[next])return false;p.home.stage++;return true}
+export class HomeIsland extends Island{
+ constructor(profile){super();this.profile=profile;this.objects=new Map(profile.home.objects);this.history=[]}
+ allowed(x,z){return homeCell(this.profile.home.stage,x,z)}
+ get capacity(){return cells.filter(({x,z})=>this.allowed(x,z)).length}
+ get complete(){return false}
+ sync(){this.profile.home.objects=[...this.objects]}
+ place(x,z,t){if(!this.allowed(x,z)||!unlocked(this.profile).includes(t)||this.objects.has(key(x,z)))return false;const k=key(x,z);this.objects.set(k,t);this.history.push({k,old:null});this.sync();return true}
+ remove(x,z){const k=key(x,z),old=this.objects.get(k);if(!old)return false;this.objects.delete(k);this.history.push({k,old});this.sync();return true}
+ undo(){const action=this.history.pop();if(!action)return false;if(action.old)this.objects.set(action.k,action.old);else this.objects.delete(action.k);this.sync();return true}
+ reset(){this.objects=new Map(starter());this.history=[];this.sync()}
+}

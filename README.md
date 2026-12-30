@@ -6,8 +6,8 @@
 
 ## 開發狀態
 
-- 目前：2.0-dev.2 Restoration Loop，8 關復育挑戰與生態計分（手機實機效能尚未驗證）。
-- 下一階段：dev.3 Home Island；逐版自動驗收，實機驗收列入 beta。
+- 目前：2.0-dev.3 Home Island，永久主島及挑戰獎勵（手機實機效能尚未驗證）。
+- 下一階段：dev.4 Discoveries；逐版自動驗收，實機驗收列入 beta。
 - [ROADMAP.md](ROADMAP.md)：產品方向、版本規劃、技術提案、QA 與新對話交接。
 - [CHANGELOG.md](CHANGELOG.md)：版本紀錄。
 
@@ -18,7 +18,7 @@
 
 2.0 採獨立開發，不覆蓋舊專案、不自動遷移舊存檔。優先原創視覺、清楚的生態變化及跨裝置流暢操作；3D 技術須先通過原型驗證。
 
-## 2.0-dev.2 — 試玩
+## 2.0-dev.3 — 試玩
 
 - [公開試玩](https://weiyuanlee.github.io/sproutweave-2.0/) · [FPS 測試](https://weiyuanlee.github.io/sproutweave-2.0/?bench) · [2.5D 測試](https://weiyuanlee.github.io/sproutweave-2.0/?fallback)
 
@@ -27,6 +27,9 @@
 - 點選樹木、野花、岩石、湖泊，點空格預覽，再點同格或確認放置；挑戰依序提供工具，連通樹木、花草與水域形成棲地，依生態分數與條件取得三星。最後一回合仍可復原。網址加 `?sandbox` 保留 dev.1 的自由試玩模式。探索工具隱藏建造格。
 - 拖曳旋轉，滑輪/雙指縮放，Shift 或右鍵拖曳平移；雙指移動平移；Esc 取消建造，支援復原/確認重開。
 - 網址附 `?bench` 連續渲染效能量測；`?fallback` 強制 2.5D。無 WebGL 或 context loss 自動降級。
-- [Restoration Loop 測試報告](docs/QA-dev.2.md) · [Living Terrain 測試報告](docs/QA-dev.1.md) · [Foundation 測試報告](docs/QA-dev.0.md) · [架構說明](docs/ARCHITECTURE.md)
+- [Home Island 測試報告](docs/QA-dev.3.md) · [Restoration Loop 測試報告](docs/QA-dev.2.md) · [Living Terrain 測試報告](docs/QA-dev.1.md) · [Foundation 測試報告](docs/QA-dev.0.md) · [架構說明](docs/ARCHITECTURE.md)
 
-此版本無永久存檔、完整動物圖鑑或音效；不是正式版。
+- 完成挑戰後領取種子；首次挑戰解鎖岩石、第三關解鎖湖泊。返回主島自由建造/移除、擴建（2、3 顆種子），自動儲存於本裝置瀏覽器。可用 `?home` 直接進入主島。
+- 主島、最佳星數/領獎和圖鑑資料分開；重複完成不重複領獎；尚未領取的挑戰回合不持久化。
+
+此版本無完整動物圖鑑或音效；不是正式版。

@@ -26,3 +26,6 @@ Reduced terrain subdivisions (96×12 to 72×9) and tiny petal mesh resolution. L
 | Landscape | 41–53 | 38–43 | 30–60 |
 | Fallback | 60 RAF/s | 60 RAF/s | N/A |
 All four regression profiles and separate disabled-WebGL launch passed. Continuous rendering is a stress test, default gameplay remains render-on-demand. Initial bundle ~592 KB minified (~154 KB gzip); Vite warning remains. No 60 FPS hardware guarantee.
+
+## Published smoke (2026-12-30)
+Commit fa591600407d8f23cf320ee762f15869a569eb6f; [Actions run 52708534116](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52708534116), build/deploy success. Public Pages Chrome forced 2.5D displayed dev.2, preview scores 0→2→7→28, placed 3 adjacent trees, showed forest 1/1, 28/28 points and ★★★. PASS. Public WebGL and hardware testing remain pending.

@@ -16,3 +16,6 @@
 #challengeInfo p{margin:3px 0}#score{font-weight:800;color:#f7df91}#breakdown{font-size:10px;color:#b6d4c9}#levelSelect,#nextChallenge{font:inherit;color:#183f43;background:#e5edcb;border:0;border-radius:7px;padding:7px;margin-top:6px;max-width:100%}#nextChallenge{margin-left:4px;font-weight:700}
 @media(max-width:650px){.mission:has(#challengeInfo:not([hidden])){width:225px}#challengeInfo{font-size:10px}#challengeInfo p{margin:2px 0}}
 @media(max-height:520px) and (orientation:landscape){.mission:has(#challengeInfo:not([hidden])){width:185px}#challengeInfo{font-size:10px}#levelSelect,#nextChallenge{padding:5px}}
+
+#homeInfo,#switchMode{pointer-events:auto;font-size:11px;line-height:1.4}#homeInfo p{margin:4px 0}#saveStatus{color:#b9d8c8;font-size:10px}#switchMode,#claim,#expand,#remove{font:inherit;padding:7px 9px;border-radius:7px;margin-top:5px;background:#e5edcb;color:#183f43;font-weight:700}#switchMode{width:100%;min-height:30px}#expand:disabled{opacity:.55;cursor:default}#claim,#remove{margin-left:3px}
+@media(max-height:520px) and (orientation:landscape){#switchMode,#claim,#expand,#remove{padding:4px 6px;min-height:25px;font-size:10px}#homeInfo{font-size:10px}}

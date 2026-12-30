@@ -1,0 +1,26 @@
+[
+  {
+    "device": "desktop",
+    "status": "PASS"
+  },
+  {
+    "device": "portrait",
+    "status": "PASS"
+  },
+  {
+    "device": "landscape",
+    "status": "PASS"
+  },
+  {
+    "device": "fallback",
+    "status": "PASS"
+  },
+  {
+    "device": "corrupt-save",
+    "status": "PASS"
+  },
+  {
+    "device": "quota-error",
+    "status": "PASS"
+  }
+]
