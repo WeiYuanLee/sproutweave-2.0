@@ -36,8 +36,8 @@ const habitatObjects=new Map([['-2,-2','tree'],['-2,-1','tree'],['-1,-1','tree']
 test('seasonal visitors, stable collection, six deterministic discoveries',()=>{
  let p=fresh();let spring=observe(habitatObjects,'spring');assert.equal(spring.length,4);assert.ok(spring.some(a=>a.id==='mossfawn'));assert.equal(discover(p,spring).length,4);assert.equal(discover(p,spring).length,0);let autumn=observe(habitatObjects,'autumn');assert.ok(!autumn.some(a=>a.id==='mossfawn'));assert.equal(discover(p,autumn).length,1);let winter=observe(habitatObjects,'winter');assert.equal(discover(p,winter).length,1);assert.equal(p.collections.length,6);assert.equal(SPECIES.length,9);assert.equal(observe(new Map(),'winter').length,0);assert.equal(p.collections.length,6)
 });
-test('v1 save migrates to v7 without losing home or rewards; invalid season is rejected',()=>{
- const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,7);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
+test('v1 save migrates to v8 without losing home or rewards; invalid season is rejected',()=>{
+ const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,8);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
 });
 import {rotatingLevel,period,ACHIEVEMENTS} from '../src/content.js';
 import {translate} from '../src/i18n.js';
@@ -103,4 +103,27 @@ test('fourth home stage adds 20 legal cells, four decor tools keep ecology uncha
  for(let i=0;i<8;i++)claim(p,solved(i));const g=new Challenge();g.loadRotating(expeditionConfig('sunreef'),'expedition');for(const [x,z] of g.level.solution)g.place(x,z,g.nextTool);claim(p,g);
  assert.equal(currency(p),9);assert.ok(expand(p));assert.ok(expand(p));assert.equal(h.capacity,59);assert.equal(h.place(5,0,'path'),false);assert.ok(expand(p));assert.equal(h.capacity,79);assert.equal(currency(p),0);assert.equal(expand(p),false);
  const score=ecology(h.objects);for(let i=0;i<4;i++){const [x,z]=[[-5,0],[5,0],[0,4],[0,-4]][i];assert.ok(h.place(x,z,DECOR_TOOLS[i]))}assert.deepEqual(ecology(h.objects),score);assert.equal(h.place(5,0,'tree'),false);assert.ok(h.remove(5,0));assert.ok(h.undo());assert.equal(h.objects.get('5,0'),'boardwalk');assert.ok(h.undo());assert.equal(h.objects.has('0,-4'),false);assert.deepEqual(validate(p),p);assert.throws(()=>validate({...p,version:6}));assert.throws(()=>validate({...p,home:{stage:3,objects:[['6,0','path']]}}));const full=benchmarkProfile(true);assert.equal(full.home.stage,3);assert.equal(full.home.objects.length,79);assert.equal(currency(full),0)
+});
+
+import {emptyJourney,addPeriod,hasPeriod,rangeCount,seasonStamps,validateJourney,parsePeriodId} from '../src/journey.js';
+import {nextReset,SEASONAL} from '../src/content.js';
+test('seasonal quarter UTC boundaries, four original missions and deterministic mirror solutions',()=>{
+ assert.equal(SEASONAL.length,4);const names=new Set();const p=fresh();
+ for(let y=2024;y<2030;y++)for(let m=0;m<12;m+=3){
+  const d=new Date(Date.UTC(y,m,1)),r=rotatingLevel('seasonal',d),g=new Challenge();names.add(r.level.name);
+  assert.equal(nextReset('seasonal',d).toISOString(),new Date(Date.UTC(y,m+3,1)).toISOString());
+  assert.notEqual(period('seasonal',new Date(d-1)).id,r.id);
+  assert.deepEqual(r,rotatingLevel('seasonal',new Date(Date.UTC(y,m+1,15))));
+  g.loadRotating(r,'seasonal');for(const [x,z] of r.level.solution)assert.ok(g.place(x,z,g.nextTool));assert.equal(g.stars,3,r.level.name);assert.ok(claim(p,g));assert.equal(claim(p,g),false)
+ }
+ assert.equal(names.size,4);assert.equal(rangeCount(p.journey,'seasonal'),24);assert.deepEqual(seasonStamps(p.journey),[0,1,2,3]);assert.equal(currency(p),0);assert.ok(ACHIEVEMENTS[8][2](p));assert.deepEqual(validate(p),p);
+ assert.equal(nextReset('daily',new Date('2027-01-03T23:59:59Z')).toISOString(),'2027-01-04T00:00:00.000Z');
+ assert.equal(nextReset('weekly',new Date('2027-01-03T23:59:59Z')).toISOString(),'2027-01-04T00:00:00.000Z');
+ assert.notEqual(period('weekly',new Date('2027-01-03T23:59:59Z')).id,period('weekly',new Date('2027-01-04T00:00:00Z')).id)
+});
+test('journey exact compact counts survive record pruning, deduplication and v7 migration',()=>{
+ const j=emptyJourney();for(const t of [4,2,3,8,6,7,5,10,0,1,9])assert.ok(addPeriod(j,'daily',t));assert.equal(addPeriod(j,'daily',5),false);assert.deepEqual(j.daily,[[0,10]]);assert.equal(rangeCount(j,'daily'),11);assert.ok(hasPeriod(j,'daily',0));assert.deepEqual(validateJourney(j),j);assert.throws(()=>validateJourney({...j,daily:[[0,1],[2,4]]}));assert.equal(parsePeriodId('daily-01'),null);assert.equal(parsePeriodId('daily-999999999999999999'),null);
+ const old={...fresh(),version:7,records:{'daily-20000':3,'weekly-2800':2}};delete old.journey;const q=validate(old);assert.deepEqual(q.journey,{daily:[[20000,20000]],weekly:[[2800,2800]],seasonal:[]});assert.deepEqual(q.records,old.records);
+ const p=fresh();for(let i=0;i<100;i++){assert.ok(claim(p,{complete:true,stars:3,special:{kind:'daily',id:'daily-'+(20000+i)}}))}
+ assert.equal(Object.keys(p.records).length,60);assert.equal(rangeCount(p.journey,'daily'),100);assert.equal(claim(p,{complete:true,stars:3,special:{kind:'daily',id:'daily-20000'}}),false);assert.equal(rangeCount(p.journey,'daily'),100);assert.equal(currency(p),0);assert.equal(claim(p,{complete:true,stars:3,special:{kind:'weekly',id:'daily-999'}}),false);assert.deepEqual(validate(p),p);assert.throws(()=>validate({...p,journey:emptyJourney()}))
 });

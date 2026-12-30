@@ -19,7 +19,7 @@ try:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
    p.add_init_script("if(!localStorage.getItem('sproutweave.2.profile.v1'))localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(profile))+")")
    p.goto(f'http://127.0.0.1:{server.server_port}/?home'+('&fallback' if force else ''));p.wait_for_function('window.sproutDebug')
-   assert snap(p)['profile']['version']==7;assert len(snap(p)['profile']['collections'])==4
+   assert snap(p)['profile']['version']==8;assert len(snap(p)['profile']['collections'])==4
    assert 'mossfawn' in [a['id'] for a in snap(p)['visitors']]
    p.locator('#guideOpen').click();assert p.locator('.species').count()==9;assert p.locator('.known').count()==4;p.locator('#guideClose').click()
    p.locator('#season').select_option('autumn');assert len(snap(p)['profile']['collections'])==5;assert 'mossfawn' not in [a['id'] for a in snap(p)['visitors']]

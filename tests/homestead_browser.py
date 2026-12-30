@@ -1,5 +1,6 @@
 """2.4 extended home, decor, photo and isolation."""
-import os,json,threading,functools,struct
+import os,json,threading,functools,struct,io
+from PIL import Image
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
@@ -34,8 +35,9 @@ try:
    p.screenshot(path=out/f'homestead-photo-{name}.png')
    with p.expect_download() as d:p.locator('#photoCapture').click()
    dl=d.value;raw=Path(dl.path()).read_bytes();assert raw[:8]==b'\x89PNG\r\n\x1a\n';assert struct.unpack('>II',raw[16:24])==(1200,800);assert len(raw)>1000
+   im=Image.open(io.BytesIO(raw)).convert('RGB');assert len(im.getcolors(1200*800))>100;assert sum(1 for r,g,b in im.crop((100,100,1100,700)).getdata() if g>r*1.05 and g>b*1.1)>500
    dl.save_as(out/f'homestead-export-{name}.png');p.locator('#photoExit').click();assert not snap(p)['photoMode']
-   p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['capacity']==79 and snap(p)['profile']['version']==7 and ['0,4','pavilion'] in snap(p)['objects']
+   p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['capacity']==79 and snap(p)['profile']['version']==8 and ['0,4','pavilion'] in snap(p)['objects']
    p.locator('#switchMode').click();assert snap(p)['capacity']==59 and snap(p)['islandScale']==1;assert not any(t in ['path','boardwalk','pavilion','terrace'] for _,t in snap(p)['objects'])
    p.locator('#switchMode').click();assert snap(p)['capacity']==79 and ['5,0','boardwalk'] in snap(p)['objects']
    assert not errors,errors;results.append(dict(device=name,mode=snap(p)['mode'],capacity=79,photo='1200x800 PNG',status='PASS'));print(results[-1],flush=True);p.close()

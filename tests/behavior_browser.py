@@ -20,7 +20,7 @@ try:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
    p.add_init_script("if(!localStorage.getItem('sproutweave.2.profile.v1'))localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(profile))+")")
    p.goto(url+'?home'+('&fallback' if fb else ''));p.wait_for_function('window.sproutDebug')
-   before=snap(p);assert before['profile']['version']==7 and len(before['behavior'])==4
+   before=snap(p);assert before['profile']['version']==8 and len(before['behavior'])==4
    p.wait_for_function('(old)=>JSON.stringify(sproutDebug.snapshot().behavior)!==JSON.stringify(old)',arg=before['behavior'],timeout=14000)
    p.locator('#weatherToggle').click();assert 'rainnewt' in [v['id'] for v in snap(p)['visitors']]
    assert snap(p)['profile']['journal']['rainnewt']['weather']=='rain'

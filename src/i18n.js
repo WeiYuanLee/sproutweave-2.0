@@ -130,6 +130,23 @@ Object.assign(EN,{
  '選擇景觀物件；不影響生態分數。':'Choose a decoration; it never adds ecology points.','完成第一次主島擴建後解鎖景觀。':'Expand your home once to unlock decorations.',
  '攝影模式':'Photo mode','返回建造':'Back to building','拍攝照片':'Take photo'
 });
+Object.assign(EN,{
+ '旅程':'Journey','長期旅程':'Journey','季節活動':'Seasonal event','四季印章':'Season stamps',
+ '累計完成 · 不重複計算；UTC 時間更新。':'Lifetime completions · counted once per period; UTC resets.',
+ '下次更新：':'Next reset: ','已完成（舊紀錄）':'Completed (archived)','開始挑戰':'Play',
+ '每日、每週一及季度首日 UTC 00:00 更新。':'Resets daily, Mondays and first day of quarter at 00:00 UTC.',
+ '冬潮守望':'Winter Tide Watch','春芽共生':'Spring Sprout Grove','夏雨雙泉':'Summer Twin Springs','秋蝶花徑':'Autumn Butterfly Trail',
+ '在雪地恢復森林與濕地，保護海岸岩石。':'Restore a forest and wetland in the snow; protect the coastal rock.',
+ '春日連通森林與草甸，迎接兩種訪客。':'Connect a spring forest and meadow to welcome two visitors.',
+ '夏雨滋養兩片獨立濕地。':'Nurture two distinct wetlands with summer rain.',
+ '讓兩片獨立草甸成為秋蝶的家。':'Make two separate meadows for autumn butterflies.',
+ '晨露旅人':'Dew Wanderer','完成 7 個不同每日挑戰':'Complete 7 distinct daily challenges',
+ '四週之約':'Four-week Promise','完成 4 個不同每週挑戰':'Complete 4 distinct weekly challenges',
+ '四季信使':'Season Messenger','集齊春夏秋冬活動印章':'Collect all four seasonal stamps',
+ '群島守護者':'Archipelago Guardian','完成全部五座探索島':'Restore all five expedition islands',
+ '生命觀察家':'Life Observer','發現全部九種生物':'Discover all nine species',
+ '夢想家園':'Dream Homestead','完成主島第三次擴建':'Finish the third home expansion'
+});
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 export const translate=(s,lang)=>lang==='en'?String(s).replace(matcher,x=>EN[x]):String(s);

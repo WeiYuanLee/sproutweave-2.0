@@ -82,3 +82,10 @@ canvas.biome-swatch{width:100%;height:auto;aspect-ratio:2/1;display:block;backgr
 #stage.photoMode .header,#stage.photoMode .mission,#stage.photoMode .telemetry,#stage.photoMode .bottom,#stage.photoMode #toast,#stage.photoMode #newDiscovery{display:none!important}
 #stage.photoMode .camera{bottom:100px;top:auto}
 @media(max-height:520px) and (orientation:landscape){.homesteadActions button{font-size:10px;padding:4px 6px}.photoMode .camera{bottom:60px}}
+
+/* Seasonal journey: compact home shortcut and responsive activity cards. */
+.homeActions{flex-wrap:wrap}.homeActions #journeyOpen{background:#486762;color:#f2fae2}
+.challengeActions{display:flex;gap:4px}.challengeActions #expeditionOpen{flex:1;width:auto}.challengeActions #journeyOpenChallenge{flex:1;min-height:28px;margin-top:4px;border-radius:7px;background:#486762;color:#f2fae2;font-size:11px;font-weight:700}
+#journeyDialog{width:min(480px,calc(100% - 28px));max-height:84dvh;overflow:auto}
+#journeySummary{font-size:12px;color:#cbe6d2}#journeyList{display:grid;gap:8px}.journey-card{display:grid;gap:5px;text-align:left;background:#315658;border:1px solid #729e8666;border-radius:12px;padding:10px;color:#eff7df;grid-template-columns:1fr auto;min-height:72px}.journey-card strong,.journey-card small{grid-column:1/-1}.journey-card small{font-size:11px;color:#cbe6d2}.journey-status{color:#f3d584;font-weight:700;font-size:12px;align-self:center}#stampsTitle{font-size:14px;margin:14px 0 8px}#seasonStamps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.stamp{border:1px solid #729e8666;border-radius:8px;padding:8px 2px;text-align:center;font-size:12px;color:#bad5ce}.stamp.known{background:#d5e8b2;color:#193f40;font-weight:700}#journeyAchievements{width:100%;margin-top:12px}
+@media(max-width:420px){.homeActions{gap:3px}.homeActions button,.homeActions select{padding:5px;font-size:10px}}
