@@ -1,0 +1,74 @@
+ℹ tests 22
+ℹ pass 22
+ℹ fail 0
+=== homestead_browser ===
+{'device': 'desktop', 'mode': 'WebGL', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+{'device': 'portrait', 'mode': 'WebGL', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+{'device': 'landscape', 'mode': 'WebGL', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+{'device': 'fallback', 'mode': '2.5D', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+=== behavior_browser ===
+{'device': 'desktop', 'mode': 'WebGL', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+{'device': 'portrait', 'mode': 'WebGL', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+{'device': 'landscape', 'mode': 'WebGL', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+{'device': 'fallback', 'mode': '2.5D', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+=== expedition_browser ===
+{'device': 'desktop', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+{'device': 'portrait', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+{'device': 'landscape', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+{'device': 'fallback', 'mode': '2.5D', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+=== world_browser ===
+{'device': 'desktop', 'status': 'PASS', 'mode': 'WebGL'}
+{'device': 'portrait', 'status': 'PASS', 'mode': 'WebGL'}
+{'device': 'landscape', 'status': 'PASS', 'mode': 'WebGL'}
+{'device': 'fallback', 'status': 'PASS', 'mode': '2.5D'}
+=== platform_browser ===
+{'case': 'mock-success', 'status': 'PASS'}
+{'case': 'mock-load-error', 'status': 'PASS'}
+{'case': 'missing-platform', 'status': 'PASS'}
+=== content_browser ===
+{'device': 'desktop', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+{'device': 'portrait', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+{'device': 'landscape', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+{'device': 'fallback', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+=== discovery_browser ===
+{'device': 'desktop', 'discovered': 6, 'status': 'PASS'}
+{'device': 'portrait', 'discovered': 6, 'status': 'PASS'}
+{'device': 'landscape', 'discovered': 6, 'status': 'PASS'}
+{'device': 'fallback', 'discovered': 6, 'status': 'PASS'}
+=== home_browser ===
+{'device': 'desktop', 'status': 'PASS'}
+{'device': 'portrait', 'status': 'PASS'}
+{'device': 'landscape', 'status': 'PASS'}
+{'device': 'fallback', 'status': 'PASS'}
+=== challenge_browser ===
+{'device': 'desktop', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+{'device': 'portrait', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+{'device': 'landscape', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+{'device': 'fallback', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+=== beta_browser ===
+{'case': '270x960', 'status': 'PASS'}
+{'case': '320x746', 'status': 'PASS'}
+{'case': '390x844', 'status': 'PASS'}
+{'case': '540x720', 'status': 'PASS'}
+{'case': '600x600', 'status': 'PASS'}
+{'case': '720x540', 'status': 'PASS'}
+{'case': '844x390', 'status': 'PASS'}
+{'case': '960x270', 'status': 'PASS'}
+{'case': 'cold-1280-WebGL', 'seconds': 2.11, 'status': 'PASS'}
+{'case': 'cold-390-WebGL', 'seconds': 2.12, 'status': 'PASS'}
+{'case': 'cold-390-fallback', 'seconds': 2.08, 'status': 'PASS'}
+{'case': '60 build/undo cycles', 'heap_before': 10000000, 'heap_after': 10000000, 'status': 'PASS'}
+=== browser_smoke ===
+{"device": "desktop", "mode": "WebGL", "baseline": [15, 15, 15], "loaded": [13, 15, 14], "low": [18, 36, 34], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+{"device": "mobile", "mode": "WebGL", "baseline": [26, 26, 26], "loaded": [23, 24, 24], "low": [29, 60, 59], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+{"device": "landscape", "mode": "WebGL", "baseline": [23, 23, 23], "loaded": [22, 20, 21], "low": [44, 55, 55], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+{"device": "fallback", "mode": "2.5D", "baseline": [60, 60, 60], "loaded": [60, 60, 60], "low": null, "calls_before": null, "calls_after": null, "triangles_after": null, "status": "PASS"}
+=== diagnostic_browser ===
+[{'mode': 'WebGL', 'status': 'PASS'}, {'mode': 'fallback', 'status': 'PASS'}]
+{'device': 'desktop', 'objects': 59, 'high': [9, 9, 9, 9, 9], 'low': [29, 28, 28, 30, 29], 'drawCalls': 43, 'triangles': 38612, 'lowDrawCalls': 41, 'lowTriangles': 12592, 'lowPixels': 239553}
+{'device': 'portrait', 'objects': 59, 'high': [14, 14, 14, 14, 14], 'low': [46, 46, 46, 45, 46], 'drawCalls': 43, 'triangles': 38612, 'lowDrawCalls': 41, 'lowTriangles': 12592, 'lowPixels': 237327}
+{'device': 'landscape', 'objects': 59, 'high': [12, 13, 13, 13, 12], 'low': [41, 41, 41, 42, 41], 'drawCalls': 43, 'triangles': 38612, 'lowDrawCalls': 41, 'lowTriangles': 12592, 'lowPixels': 237327}
+{'device': 'desktop', 'objects': 79, 'high': [9, 9, 9, 9, 9], 'low': [29, 29, 29, 28, 29], 'drawCalls': 45, 'triangles': 40348, 'status': 'PASS'}
+{'device': 'portrait', 'objects': 79, 'high': [14, 14, 14, 14, 14], 'low': [43, 43, 43, 43, 41], 'drawCalls': 45, 'triangles': 40348, 'status': 'PASS'}
+{'device': 'landscape', 'objects': 79, 'high': [13, 13, 13, 13, 13], 'low': [39, 40, 40, 40, 40], 'drawCalls': 45, 'triangles': 40348, 'status': 'PASS'}
+{'device': 'fallback', 'objects': 79, 'high': [11, 60, 60, 60, 60], 'low': None, 'drawCalls': None, 'triangles': None, 'status': 'PASS'}
