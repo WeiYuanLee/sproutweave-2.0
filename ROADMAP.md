@@ -63,3 +63,12 @@
 
 ## 08 新對話啟動指令（複製以下段落）
 我正在開發原創 HTML5 遊戲 Sproutweave 2.0（暫稱生息世界／Living Islands）。請將此 Roadmap 當成唯一主要交接背景，不沿用舊對話上下文。舊版已封存為 v0.20.1（WeiYuanLee/sproutweave，主頁已更新），新專案使用獨立 Repo WeiYuanLee/sproutweave-2.0；先確認它是否存在且你有權限，不能誤寫舊 Repo。不要仿製其他遊戲素材或介面。先做 2.0-dev.0 技術驗證：原創且現代的 3D 生態島、鏡頭、放置、命中判定、手機與 WebGL fallback，先以實機流暢為優先；完成後提供可操作預覽、測試結果、風險及 commit。不要一次實作全部 Roadmap，不要只堆疊功能；每版必須明顯提升玩家體驗。若需做取捨，優先保留效能、清楚的玩法及原創風格。以繁體中文協作，持續更新 README/Roadmap/CHANGELOG 作為新 conversation 的交接來源。
+
+## 09 Foundation 實作進度 — 2026-12-30
+
+- dev.0 已實作：Three.js + Vite / ESM JavaScript、原創幾何島嶼、三種建造物、五次建造技術目標、透過射線選取 3D 前景、工具/格線顯示、鏡頭、復原與重開、畫質切換、2.5D fallback。
+- 純規則 3 項測試與 Chromium desktop/mobile portrait/landscape/fallback 自動化通過；另測 WebGL 禁用與失去 context。
+- 合批後場景（五次野花建造）27 draw calls、14,464 triangles；軟體 WebGL 效能不足以代表手機實機。詳細數據見 [QA](docs/QA-dev.0.md)。
+- Foundation 尚未完成最終驗收：GitHub Pages 上線確認、實機 iOS Safari 與 Android Chrome FPS / 多指操作、前景遮擋完整矩陣。未完成前不啟動 dev.1。
+- 不回寫 1.x，不設專案開源授權。原型採 JavaScript 以縮小工具鏈；待 dev.1 視規模導入 TypeScript。
+

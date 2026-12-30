@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{Island,cells,isCell}from '../src/rules.js';
+test('valid terrain cells and initial object positions',()=>{const a=new Island;assert.ok(cells.length>40);for(const k of a.objects.keys())assert.ok(isCell(...k.split(',').map(Number)))});
+test('placement atomic; rejects occupied/invalid positions and tools',()=>{const a=new Island;assert.equal(a.place(0,0,'tree'),true);assert.equal(a.place(0,0,'rock'),false);assert.equal(a.place(9,9,'tree'),false);assert.equal(a.place(1,0,'bad'),false);assert.equal(a.planted,1)});
+test('goal and undo/reset restore state',()=>{const a=new Island;for(let x=-2;x<=2;x++)assert.ok(a.place(x,0,'flower'));assert.ok(a.complete);assert.ok(a.undo());assert.equal(a.complete,false);assert.equal(a.objects.has('2,0'),false);a.reset();assert.equal(a.planted,0);assert.equal(a.objects.size,5);assert.equal(a.undo(),false)});
