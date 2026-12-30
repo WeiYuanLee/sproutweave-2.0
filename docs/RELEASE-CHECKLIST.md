@@ -8,12 +8,12 @@
 | 視覺、版面、觸控、無 WebGL | Chrome 直橫式、8 比例、2.5D | 模擬通過 |
 | iOS Safari 實機 | 首屏、點放置/拖曳/雙指、復原、領獎、背景返回、重開 | 待測 |
 | Android Chrome 實機 | 同上，低階機低畫質／2.5D | 待測 |
-| 桌機硬體 Chrome/Firefox/Edge、Safari | 功能、鍵盤、重載、焦點、視覺 | 待測 |
+| 桌機硬體 Chrome/Firefox/Edge、Safari | 功能、鍵盤、重載、焦點、視覺 | Linux Chromium/Firefox/WebKit 12/12 模擬通過（Firefox 2.5D）；硬體／Safari／Edge 待測 |
 | 效能 | 普通畫質 60 FPS 理想、低畫質 30 FPS 目標；滿島 59 格持續旋轉、縮放、連續 15 分鐘、背景／前景，記錄 FPS 與延遲 | 低畫質軟體 WebGL 五筆 45–60 FPS；30 秒壓力測試通過，實機／15 分鐘待測 |
 | 玩家驗收 | 至少 3 位未玩過的玩家，觀察首屏 5 秒理解、首關完成、回主島、能否理解獎勵並布置；記錄卡關及意見 | 待測（建議門檻） |
 | 資產及授權 | 原創程序化圖形、操作音效，Three.js MIT notice；專案未自行指定開源授權；名稱及平台素材最終審查 | 初步盤點 |
 | Pages 正式發布 | 上列驗收完成後更新版本、QA、commit、部署回歸 | 未發布 |
-| YouTube Playables | 參見 PLAYABLES.md，官方測試套件與入口審核 | 未提交 |
+| YouTube Playables | 參見 PLAYABLES.md，官方測試套件與入口審核 | ZIP 與縮圖／metadata 候選完成；未提交 |
 
 ## 實機/玩家測試紀錄模板
 

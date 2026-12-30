@@ -45,3 +45,7 @@
 - Playables 獨立候選建置：`npm run build:playables`，輸出 `dist-playables/`；SDK 模擬驗證通過不代表 YouTube 正式認證。普通 Pages 版本無 SDK。
 
 - [滿島效能測試](https://weiyuanlee.github.io/sproutweave-2.0/?bench&full)：59 格獨立測試島，畫質可切換，任何操作均不讀寫真實存檔。FPS 顯示為連續渲染測試；等待畫質切換後約 4 秒再讀數。
+
+- [Playables ZIP 與上架資料候選](docs/release-candidate/METADATA.md)；可用 npm run package:playables 重建，尚非官方認證。
+
+- [跨引擎與發布候選 QA](docs/QA-beta.2-cross-platform.md)：Chromium/Firefox/WebKit Linux 12/12 模擬通過，Firefox 自動 fallback；實機尚待。

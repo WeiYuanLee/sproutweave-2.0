@@ -1,0 +1,23 @@
+[
+  {
+    "file": "thumbnail-landscape.jpg",
+    "width": 1280,
+    "height": 720,
+    "bytes": 93895,
+    "source": "actual high quality game scene, UI hidden"
+  },
+  {
+    "file": "thumbnail-square.jpg",
+    "width": 720,
+    "height": 720,
+    "bytes": 67324,
+    "source": "actual high quality game scene, UI hidden"
+  },
+  {
+    "file": "thumbnail-portrait.jpg",
+    "width": 720,
+    "height": 1280,
+    "bytes": 97604,
+    "source": "actual high quality game scene, UI hidden"
+  }
+]

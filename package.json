@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/rules.test.js",
-    "build:playables": "vite build --mode playables --outDir dist-playables"
+    "build:playables": "vite build --mode playables --outDir dist-playables",
+    "package:playables": "npm run build:playables && python3 scripts/package_playables.py"
   },
   "keywords": [],
   "author": "",

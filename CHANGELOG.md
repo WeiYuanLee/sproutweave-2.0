@@ -2,6 +2,8 @@
 
 ## 2.0-beta.2 — Performance and device diagnostics
 
+- 準備可重現 Playables ZIP、封包驗證報告和三種無品牌的實際遊戲場景縮圖；尚未提交平台。
+
 - 依共享幾何及材質型態，使用每實例色彩合批，保留原有色彩與格子命中。
 - 低畫質 3D 限制 backing buffer 約 240,000 像素；CSS 尺寸與輸入座標不變，高畫質解析度不變。
 - `?bench&full` 提供 59 格獨立測試島，不讀寫玩家存檔，支援低畫質與 fallback。

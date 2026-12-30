@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0-beta.2",
+  "entrypoint": "index.html",
+  "archive": "sproutweave-2.0.0-beta.2-playables.zip",
+  "sha256": "28d99e9ff72a7141d1814273dc197ec9c17410d1d07b1980e0bd1b890b04231e",
+  "zip_bytes": 176295,
+  "static_bytes": 651519,
+  "largest_bytes": 366564,
+  "files": {
+    "assets/index-Bkw5j1AV.js": 16297,
+    "assets/main-TgQFhJ0a.css": 13648,
+    "assets/main-qobwFf5B.js": 42266,
+    "assets/three-core-ChSKaWup.js": 205673,
+    "assets/three-renderer-CnDrfVSH.js": 366564,
+    "index.html": 5990,
+    "third-party/three-LICENSE.txt": 1081
+  },
+  "all_files_under_512KiB": true,
+  "sdk_first": true,
+  "status": "LOCAL_PACKAGE_PASS",
+  "official_certification": false
+}

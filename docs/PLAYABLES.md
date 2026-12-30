@@ -25,3 +25,10 @@
 - [Developer portal](https://developers.google.com/youtube/gaming/playables/developer_portal)
 
 官方文件表示入口為私有預覽，需已受邀的頻道權限。此檢核並非官方認證；入口的實際素材尺寸、年齡評級及 SDK 測試應以提交當時規則為準。
+
+## Beta.2 發布候選材料
+
+- [候選資訊及縮圖](release-candidate/METADATA.md)、[已驗證 ZIP](release-candidate/sproutweave-2.0.0-beta.2-playables.zip)、[封包驗證報告](release-candidate/playables-package-report.json)。
+- 重建：`npm ci && npm run package:playables`；使用 Python 標準庫驗證 ZIP 根目錄、SDK 順序、相對資產、MIT notice、檔案預算及解壓 byte-for-byte 一致性。候選 ZIP 固定時間戳，兩次產生 SHA-256 相同。
+- 縮圖重製：先 npm run build，再執行 `CHROMIUM_PATH=/path/to/chromium python scripts/capture_playables_metadata.py`；原始 3D 遊戲場景、無遊戲介面或平台標誌。
+- 未提交審核；入口網站需受邀頻道管理員權限，官方預覽及測試、IARC 年齡分級等需真正帳號與實際裝置。

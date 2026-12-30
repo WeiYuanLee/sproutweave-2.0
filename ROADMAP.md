@@ -119,3 +119,23 @@
 - 合批色彩、低畫質渲染像素預算；滿島測試使用同一組合法 59 格資料。
 - [診斷測試島](https://weiyuanlee.github.io/sproutweave-2.0/?bench&full) 不讀寫玩家存檔，方便實體裝置驗收。
 - 完整回歸與量測見 [QA-beta.2](docs/QA-beta.2.md)。正式 2.0 保持待實機、跨瀏覽器、玩家驗收。
+
+## 17 Beta.2 跨引擎及發布候選補充
+
+- Linux Chromium、Firefox、WebKit 各四項鍵盤／觸控、預設／fallback 煙霧測試，12/12 PASS；Firefox 此環境自動降為 2.5D。
+- Playables ZIP、封包可重現驗證及實際遊戲場景三種縮圖已備妥，見 [QA](docs/QA-beta.2-cross-platform.md) 與 [候選素材](docs/release-candidate/METADATA.md)。
+- 實體手機、瀏覽器硬體、新玩家及 Playables 官方入口才是正式發布驗收，不以 Linux 模擬代替。
+
+## 18 2.1–2.5 Development roadmap (approved)
+
+These milestones are development candidates; physical-device, real-player and official platform gates remain independent. Implement and test sequentially.
+
+| Version | Scope | Playable acceptance |
+|---|---|---|
+| 2.1 Living Ecosystems | Natural terrain/water, procedural plant diversity and growth, day/night/weather | Visible world change and a responsive interactive island in both render modes; stable legacy saves |
+| 2.2 Island Exploration | Distinct biomes, restoration missions, persistent expedition rewards | Explore and restore multiple islands, one-time rewards safely transfer to home |
+| 2.3 Living Stories | Wildlife behavior, habitats, seasonal and rare discoveries | Species are visibly observable, collectible and discoverable with transparent conditions |
+| 2.4 Dream Homestead | Expand home, decorations, terrain design, photography | Free design with own progress, undo/reload, original scene export |
+| 2.5 Long-term Journey | Daily/weekly, seasonal events, longer achievements and extensible content | Predictable rotation and rewards with persistent records; no ads or purchase integration |
+
+Each version: original playable build, rules and browser/mobile/fallback tests, visual/performance checks, QA/README/CHANGELOG and Pages deployment verification.
