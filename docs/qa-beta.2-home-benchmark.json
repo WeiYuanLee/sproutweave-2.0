@@ -1,0 +1,71 @@
+[
+  {
+    "device": "desktop",
+    "objects": 59,
+    "high": [
+      15,
+      14,
+      15,
+      16,
+      16
+    ],
+    "low": [
+      45,
+      52,
+      50,
+      48,
+      52
+    ],
+    "drawCalls": 39,
+    "triangles": 43924,
+    "lowDrawCalls": 38,
+    "lowTriangles": 13060,
+    "lowPixels": 239553
+  },
+  {
+    "device": "portrait",
+    "objects": 59,
+    "high": [
+      23,
+      23,
+      25,
+      25,
+      24
+    ],
+    "low": [
+      60,
+      60,
+      60,
+      60,
+      60
+    ],
+    "drawCalls": 39,
+    "triangles": 43924,
+    "lowDrawCalls": 38,
+    "lowTriangles": 13060,
+    "lowPixels": 237327
+  },
+  {
+    "device": "landscape",
+    "objects": 59,
+    "high": [
+      20,
+      20,
+      23,
+      19,
+      21
+    ],
+    "low": [
+      60,
+      60,
+      60,
+      60,
+      60
+    ],
+    "drawCalls": 39,
+    "triangles": 43924,
+    "lowDrawCalls": 38,
+    "lowTriangles": 13060,
+    "lowPixels": 237327
+  }
+]

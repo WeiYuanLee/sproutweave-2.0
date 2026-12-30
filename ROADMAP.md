@@ -113,3 +113,9 @@
 - 參見 [QA-beta](docs/QA-beta.md)、[Playables 規範檢核](docs/PLAYABLES.md) 與 [正式發布門檻](docs/RELEASE-CHECKLIST.md)。
 - 正式 2.0：尚待實體 iOS/Android 及桌機硬體效能、跨瀏覽器、玩家首次體驗及持續操作驗收；YouTube 上架另外需開發者入口、正式 SDK 測試及平台審核。
 - 每階段 commit 保留可重現建置（checkout 對應 commit 後 npm ci / npm run build）；Pages 只展示目前最新版本。
+
+## 16 Beta.2 品質深化
+
+- 合批色彩、低畫質渲染像素預算；滿島測試使用同一組合法 59 格資料。
+- [診斷測試島](https://weiyuanlee.github.io/sproutweave-2.0/?bench&full) 不讀寫玩家存檔，方便實體裝置驗收。
+- 完整回歸與量測見 [QA-beta.2](docs/QA-beta.2.md)。正式 2.0 保持待實機、跨瀏覽器、玩家驗收。

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0-beta.2 — Performance and device diagnostics
+
+- 依共享幾何及材質型態，使用每實例色彩合批，保留原有色彩與格子命中。
+- 低畫質 3D 限制 backing buffer 約 240,000 像素；CSS 尺寸與輸入座標不變，高畫質解析度不變。
+- `?bench&full` 提供 59 格獨立測試島，不讀寫玩家存檔，支援低畫質與 fallback。
+- 修復響應式 CSS 可能覆寫按鈕 hidden 的問題。正式發布仍需實機／玩家驗收。
+
 ## 2.0-beta — Release Candidate (2026-12-30)
 
 - 完整功能回歸、極端螢幕比例、鍵盤游標及前景命中測試。

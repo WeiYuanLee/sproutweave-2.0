@@ -1,0 +1,14 @@
+[
+  {
+    "case": "mock-success",
+    "status": "PASS"
+  },
+  {
+    "case": "mock-load-error",
+    "status": "PASS"
+  },
+  {
+    "case": "missing-platform",
+    "status": "PASS"
+  }
+]

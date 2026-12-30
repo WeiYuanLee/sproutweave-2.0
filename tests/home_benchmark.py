@@ -17,13 +17,13 @@ try:
   for name,w,h,touch in [('desktop',1280,800,False),('portrait',390,844,True),('landscape',844,390,True)]:
    page=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1)
    page.add_init_script("localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(profile))+")")
-   page.goto(f'http://127.0.0.1:{server.server_port}/?home&bench');page.wait_for_function('window.sproutDebug');page.wait_for_timeout(2000);s=page.evaluate('sproutDebug.snapshot()');assert len(s['objects'])==len(profile['home']['objects']),s
+   page.goto(f'http://127.0.0.1:{server.server_port}/?home&bench');page.wait_for_function('window.sproutDebug');page.wait_for_timeout(4000);s=page.evaluate('sproutDebug.snapshot()');assert len(s['objects'])==len(profile['home']['objects']),s
    def sample():
     vs=[]
-    for _ in range(3):page.wait_for_timeout(1100);vs.append(page.evaluate('sproutDebug.snapshot().fps'))
+    for _ in range(5):page.wait_for_timeout(1100);vs.append(page.evaluate('sproutDebug.snapshot().fps'))
     return vs
-   high=sample();page.locator('#quality').click();low=sample();page.screenshot(path=out/f'dev3-full-{name}.png')
-   r=dict(device=name,objects=len(s['objects']),high=high,low=low,drawCalls=s['drawCalls'],triangles=s['triangles']);results.append(r);print(r,flush=True);page.close()
+   high=sample();page.screenshot(path=out/f'beta2-full-high-{name}.png');page.locator('#quality').click();page.wait_for_timeout(4000);low=sample();lo=page.evaluate('sproutDebug.snapshot()');assert lo['renderPixels']<=241000;page.screenshot(path=out/f'dev3-full-{name}.png')
+   r=dict(device=name,objects=len(s['objects']),high=high,low=low,drawCalls=s['drawCalls'],triangles=s['triangles'],lowDrawCalls=lo['drawCalls'],lowTriangles=lo['triangles'],lowPixels=lo['renderPixels']);results.append(r);print(r,flush=True);page.close()
   b.close()
 finally:
  server.shutdown();(out/'home-benchmark.json').write_text(json.dumps(results,indent=2))

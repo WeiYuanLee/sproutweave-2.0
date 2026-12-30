@@ -51,3 +51,23 @@ test('cloud adapter awaits load, serializes without locale, deduplicates writes 
  const cloud=createCloudAdapter(api);assert.equal(await cloud.save(fresh()),false);await cloud.prepare();assert.deepEqual(calls,['first','load']);assert.equal(cloud.profile.settings.lang,'en');assert.equal(cloud.audio,false);cloud.ready();assert.equal(await cloud.save(cloud.profile),true);assert.equal(await cloud.save(cloud.profile),true);assert.equal(calls.length,4);assert.ok(!('lang' in calls[3].settings));
  api.game.loadData=async()=>{throw Error('failed')};const bad=createCloudAdapter(api);await bad.prepare();assert.ok(bad.error);assert.equal(await bad.save(fresh()),false)
 });
+
+test('low 3D caps backing-buffer pixels without altering input/CSS geometry',async()=>{
+ const {renderRatio,LOW_PIXEL_BUDGET}=await import('../src/performance.js');
+ for(const [w,h,dpr] of [[1280,800,1],[390,844,2],[844,390,2],[2160,1440,3]]){
+  const r=renderRatio(w,h,dpr,'low');
+  assert.ok(w*h*r*r<=LOW_PIXEL_BUDGET+.01);
+  assert.ok(r<=.85);
+  assert.equal(renderRatio(w,h,dpr,'high'),Math.min(dpr,1.5));
+  assert.equal(renderRatio(w,h,dpr,'low',false),Math.min(dpr,.85));
+ }
+});
+
+test('full benchmark profile is valid, complete, distinct and has the maximum legal cells',async()=>{
+ const {benchmarkProfile,validate,HomeIsland}=await import('../src/profile.js');
+ const a=benchmarkProfile(),b=benchmarkProfile();
+ assert.deepEqual(validate(a),a);
+ const home=new HomeIsland(a);
+ assert.equal(home.objects.size,59);assert.equal(home.capacity,59);
+ assert.ok(home.remove(0,0));assert.equal(b.home.objects.length,59);
+});

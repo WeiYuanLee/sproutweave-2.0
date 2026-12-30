@@ -20,3 +20,5 @@
 - src/entry.js: first-frame splash, prepare platform, then initialize the game. Vite separates the Three.js renderer/core into chunks. Pages and Playables are separate output builds; only the latter includes the official SDK.
 - src/platform.js: cloud adapter validates loaded profile before allowing saves; serializes writes and excludes UI locale. SDK unavailable in candidate mode or failed cloud load does not fall back to localStorage. Platform mute overrides feedback; pause saves and cancels rendering/audio and makes controls inert; resume redraws. No player-facing external sharing on Playables.
 - Beta: keyboard cursor, focus-specific Enter, low-detail Lambert terrain/props and instanced wildlife; profile remains schema v3.
+
+- Beta.2 batches opaque props and wildlife by shared geometry, material type, flat shading and sidedness; per-instance colors retain the palette. No change to instance-to-cell raycast mapping. Low WebGL mode caps backing pixels at 240,000 (CSS coordinates unchanged). `?bench&full` uses a separate validated benchmark profile in memory; no local/cloud reads or writes, unsupported in Playables build.

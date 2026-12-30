@@ -1,4 +1,6 @@
 const EN={
+ '效能測試島 · 不儲存':'Benchmark island · no saves',
+ '測試島 · 不儲存進度':'Benchmark island · progress not saved',
  '每一次復育，都讓自己的世界變得更有生命。':'Restore habitats and bring your island to life.',
  '選擇植物，再點選島上的建造格，確認放置。':'Choose a tool, tap a tile, then confirm.',
  '拖曳旋轉 · 雙指縮放和平移 · 點選預覽 · 再點確認':'Drag to orbit · pinching zooms · tap to preview · tap again',

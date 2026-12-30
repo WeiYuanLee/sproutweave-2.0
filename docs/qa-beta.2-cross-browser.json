@@ -1,0 +1,24 @@
+[
+  {
+    "engine": "chromium",
+    "request": "default",
+    "mode": "WebGL",
+    "status": "PASS"
+  },
+  {
+    "engine": "chromium",
+    "request": "fallback",
+    "mode": "2.5D",
+    "status": "PASS"
+  },
+  {
+    "engine": "firefox",
+    "status": "NOT RUN",
+    "reason": "Playwright engine binary unavailable"
+  },
+  {
+    "engine": "webkit",
+    "status": "NOT RUN",
+    "reason": "Playwright engine binary unavailable"
+  }
+]

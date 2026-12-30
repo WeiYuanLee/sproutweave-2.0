@@ -6,6 +6,12 @@ export const SAVE_KEY='sproutweave.2.profile.v1';
 export const EXPANSION_COST=[2,3];
 const starter=()=>[['0,0','tree'],['0,1','flower']];
 export const fresh=()=>({version:3,season:'spring',settings:defaults(),records:{},home:{stage:0,objects:starter()},challenges:{},collections:[]});
+// Reproducible, isolated maximum-occupancy scene for device QA.
+export function benchmarkProfile(){
+ const p=fresh();p.home.stage=2;p.home.objects=cells.map(({x,z})=>[key(x,z),x< -1?'tree':z>0?'flower':x>1?'water':'rock']);
+ p.challenges=Object.fromEntries(Array.from({length:5},(_,i)=>[String(i),{stars:3,claimed:true}]));
+ return validate(p);
+}
 export function homeCell(stage,x,z){return isCell(x,z)&&(stage===2||Math.abs(x)<=2+stage&&Math.abs(z)<=1+stage)}
 const claimKeys=p=>Object.keys(p.challenges).filter(k=>p.challenges[k].claimed);
 export function currency(p){return claimKeys(p).length-EXPANSION_COST.slice(0,p.home.stage).reduce((a,b)=>a+b,0)}

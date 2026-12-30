@@ -1,0 +1,10 @@
+[
+  {
+    "mode": "WebGL",
+    "status": "PASS"
+  },
+  {
+    "mode": "fallback",
+    "status": "PASS"
+  }
+]
