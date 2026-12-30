@@ -36,7 +36,7 @@ try:
       baseline=sample(page);page.screenshot(path=out/(name+'.png'))
       page.locator('[data-tool=flower]').click()
       for i,(x,z) in enumerate([(0,0),(1,0),(2,0),(-1,0),(0,1)]):
-        tap(page,x,z,touch);assert snapshot(page)['planted']==i+1,(name,x,z,snapshot(page))
+        tap(page,x,z,touch);assert snapshot(page)['pending'] is not None,(name,x,z,snapshot(page));page.locator('#place').click();assert snapshot(page)['planted']==i+1,(name,x,z,snapshot(page))
       tap(page,0,1,touch);assert snapshot(page)['planted']==5
       assert page.locator('#goal').inner_text()=='復育完成'
       loaded=sample(page);after=snapshot(page);page.screenshot(path=out/(name+'-built.png'))
@@ -61,6 +61,15 @@ try:
       page.locator('#reset').click();page.keyboard.press('Space');page.keyboard.press('Enter');assert page.locator('#confirm').is_visible() and snapshot(page)['planted']==4
       page.locator('#cancelReset').click();assert snapshot(page)['planted']==4
       page.locator('#reset').click();page.locator('#doReset').click();assert snapshot(page)['planted']==0
+      page.locator('[data-tool=water]').click()
+      tap(page,0,0,touch);assert snapshot(page)['pending'] is not None and snapshot(page)['planted']==0
+      page.keyboard.press('Escape');assert snapshot(page)['tool']=='inspect' and snapshot(page)['pending'] is None
+      page.locator('[data-tool=water]').click()
+      for x,z in [(0,0),(1,0)]:
+        tap(page,x,z,touch);page.locator('#place').click()
+      assert ['0,0','1,0'] in snapshot(page)['waterGroups'],snapshot(page)
+      page.screenshot(path=out/(name+'-terrain.png'))
+      page.locator('#undo').click();assert ['0,0'] in snapshot(page)['waterGroups']
       page.keyboard.press('Escape');assert snapshot(page)['tool']=='inspect'
       if not force:
         ok=page.evaluate("(()=>{let gl=document.querySelector('#view canvas').getContext('webgl2');let ext=gl.getExtension('WEBGL_lose_context');if(!ext)return false;ext.loseContext();return true})()")
@@ -73,7 +82,7 @@ try:
     # Real unavailable path, independent of the query override.
     browser=p.chromium.launch(**{**opts,'args':['--no-sandbox','--disable-webgl']})
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
-    boot(page);assert snapshot(page)['mode']=='2.5D';tap(page,0,0,True);assert snapshot(page)['planted']==1
+    boot(page);assert snapshot(page)['mode']=='2.5D';tap(page,0,0,True);page.locator('#place').click();assert snapshot(page)['planted']==1
     results.append(dict(device='WebGL disabled',status='PASS'));browser.close()
 finally:
  server.shutdown()

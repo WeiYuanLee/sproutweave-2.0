@@ -69,8 +69,15 @@
 - dev.0 已實作：Three.js + Vite / ESM JavaScript、原創幾何島嶼、三種建造物、五次建造技術目標、透過射線選取 3D 前景、工具/格線顯示、鏡頭、復原與重開、畫質切換、2.5D fallback。
 - 純規則 3 項測試與 Chromium desktop/mobile portrait/landscape/fallback 自動化通過；另測 WebGL 禁用與失去 context。
 - 合批後場景（五次野花建造）27 draw calls、14,464 triangles；軟體 WebGL 效能不足以代表手機實機。詳細數據見 [QA](docs/QA-dev.0.md)。
-- Foundation 尚未完成最終驗收：實機 iOS Safari 與 Android Chrome FPS / 多指操作、前景遮擋完整矩陣。GitHub Pages 已上線，線上 2.5D smoke test 通過。未完成前不啟動 dev.1。
+- Foundation 尚未完成最終驗收：實機 iOS Safari 與 Android Chrome FPS / 多指操作、前景遮擋完整矩陣。GitHub Pages 已上線，線上 2.5D smoke test 通過。依使用者最新指示逐版進行；實機驗收未通過前不發布正式版。
 - 不回寫 1.x，不設專案開源授權。原型採 JavaScript 以縮小工具鏈；待 dev.1 視規模導入 TypeScript。
 
 
 - 公開試玩：https://weiyuanlee.github.io/sproutweave-2.0/ ；[部署紀錄](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52675261384) 已確認 Build / Deploy 成功（attempt 2）。
+
+## 10 Living Terrain 實作進度 — 2026-12-30
+
+- dev.1：程序化海岸、高低地、初始森林與湖泊、相連湖面、預覽/確認及高亮；保留復原與 fallback。
+- 5/5 單元測試、四種瀏覽器版面及禁用 WebGL 自動降級通過；見 [QA](docs/QA-dev.1.md)。
+- 依使用者指示逐版實作並交付，實機與玩家驗收保留至 beta，未冒稱通過。桌機軟體 WebGL 載入後 23–29 FPS，仍須優化。
+- 下一階段：dev.2 生態復育、六至十關教學、分數與三星。
