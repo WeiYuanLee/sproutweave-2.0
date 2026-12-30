@@ -36,8 +36,8 @@ const habitatObjects=new Map([['-2,-2','tree'],['-2,-1','tree'],['-1,-1','tree']
 test('seasonal visitors, stable collection, six deterministic discoveries',()=>{
  let p=fresh();let spring=observe(habitatObjects,'spring');assert.equal(spring.length,4);assert.ok(spring.some(a=>a.id==='mossfawn'));assert.equal(discover(p,spring).length,4);assert.equal(discover(p,spring).length,0);let autumn=observe(habitatObjects,'autumn');assert.ok(!autumn.some(a=>a.id==='mossfawn'));assert.equal(discover(p,autumn).length,1);let winter=observe(habitatObjects,'winter');assert.equal(discover(p,winter).length,1);assert.equal(p.collections.length,SPECIES.length);assert.equal(observe(new Map(),'winter').length,0);assert.equal(p.collections.length,6)
 });
-test('v1 save migrates to v4 without losing home or rewards; invalid season is rejected',()=>{
- const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,4);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
+test('v1 save migrates to v5 without losing home or rewards; invalid season is rejected',()=>{
+ const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,5);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
 });
 import {rotatingLevel,period,ACHIEVEMENTS} from '../src/content.js';
 import {translate} from '../src/i18n.js';
@@ -77,4 +77,12 @@ test('world metadata migrates v3 without loss; environment cycles independently'
  const {cycleWorld,defaultWorld,plantLook,flowSegments,worldPalette}=await import('../src/world.js');const p=fresh(),old={...p,version:3};delete old.world;const q=validate(old);assert.deepEqual(q.world,defaultWorld());assert.deepEqual(q.home,p.home);
  q.world=cycleWorld(q.world,'time');q.world=cycleWorld(q.world,'weather');assert.deepEqual(q.world,{time:'dusk',weather:'rain'});assert.deepEqual(validate(q),q);assert.throws(()=>validate({...q,world:{time:'bad',weather:'rain'}}));assert.notEqual(worldPalette(q.world).sky,worldPalette(defaultWorld()).sky);
  const o=new Map([['0,0','tree'],['1,0','tree'],['0,1','tree'],['-1,0','water'],['-1,1','water']]);assert.equal(plantLook(0,0,o).growth,'mature');assert.notDeepEqual(plantLook(0,0,o,'spring').canopy,plantLook(0,0,o,'autumn').canopy);assert.equal(flowSegments(o).length,1);
+});
+
+import {EXPEDITIONS,expeditionConfig,BIOMES} from '../src/expeditions.js';
+test('five distinct expedition missions solve, undo, reward exactly once, and preserve original records',()=>{
+ const p=fresh(),before=[...p.home.objects];assert.equal(EXPEDITIONS.length,5);assert.equal(new Set(EXPEDITIONS.map(e=>e.biome)).size,5);
+ for(const e of EXPEDITIONS){const g=new Challenge();g.loadRotating(expeditionConfig(e.id),'expedition');assert.equal(g.special.id,e.id);assert.ok(BIOMES[e.biome]);assert.equal(claim(p,g),false);for(const [x,z] of e.solution){const n=g.metrics.score;const forecast=g.preview(x,z,g.nextTool);assert.ok(g.place(x,z,g.nextTool));assert.equal(forecast.delta,g.metrics.score-n)}assert.equal(g.stars,3,e.id);assert.ok(claim(p,g));assert.equal(claim(p,g),false);assert.ok(g.undo());assert.equal(g.complete,false);assert.equal(claim(p,g),false);assert.deepEqual(p.home.objects,before)}
+ assert.equal(currency(p),5);assert.equal(Object.keys(p.records).length,0);assert.equal(Object.keys(p.challenges).length,0);assert.ok(expand(p));assert.ok(expand(p));assert.equal(currency(p),0);assert.deepEqual(validate(p),p);assert.throws(()=>validate({...p,expeditions:{bad:3}}));assert.throws(()=>validate({...p,expeditions:{sunreef:1}}));
+ const old={...fresh(),version:4};delete old.expeditions;assert.deepEqual(validate(old).expeditions,{});assert.throws(()=>expeditionConfig('bad'));
 });

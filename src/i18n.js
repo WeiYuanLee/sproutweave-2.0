@@ -108,6 +108,15 @@ const EN={
  '島嶼圖片已準備':'Island image ready','靜音':'Muted','音效開啟':'Sound enabled','已解鎖成就':'Achievements unlocked',
  'WASD 選格，Enter 預覽及確認。':'WASD selects a tile; Enter previews and confirms.','收合資訊':'Collapse info','展開資訊':'Expand info','無法產生圖片':'Could not create island image','雲端存檔無法讀取 · 本次進度僅保留在記憶體':'Cloud save could not be loaded · progress held in memory','儲存中':'Saving…','八關完成！可回主島或挑戰每日／每週。':'Eight levels complete! Return home or try daily and weekly challenges.','設定已儲存':'Settings saved','2.5D 相容模式':'2.5D compatibility mode'
 };
+Object.assign(EN,{
+ '群島探索':'Island expeditions','群島':'Isles','已復育':'Restored','座島嶼':'islands','獎勵 · 1 種子':'Reward · 1 seed',
+ '日珊環礁':'Sunreef Atoll','霧蕨古林':'Fernveil Forest','蘆鏡濕地':'Reedmirror Marsh','雪苔高地':'Frostbloom Highlands','赤曜火山島':'Emberreach Isle',
+ '連通海岸森林與花叢，讓兩種訪客回來。':'Connect a coastal forest and meadow to bring two kinds of visitors back.',
+ '復育兩片獨立森林，植樹不可全部連成一片。':'Restore two separate forests; do not connect all trees into a single forest.',
+ '復育兩片獨立濕地，讓湖水與野花相依。':'Restore two separate wetlands, with water beside flowers.',
+ '在寒地連成草甸，並保護兩處海岸岩石。':'Connect a meadow in the cold and protect coastal rocks.',
+ '由裸岩恢復森林、湖泊與草甸三種棲地。':'Restore a forest, wetland and meadow among bare rock.'
+});
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 export const translate=(s,lang)=>lang==='en'?String(s).replace(matcher,x=>EN[x]):String(s);

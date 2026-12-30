@@ -52,3 +52,15 @@ button[hidden]{display:none!important}
 #stage[data-mode="2d"][data-time=dusk] #view{filter:sepia(.15) saturate(1.08)}
 
 #stage[data-time=night] .brand{color:#e1efdd;text-shadow:0 1px 4px #152d42}
+
+#expeditionOpen{width:100%;min-height:28px;margin-top:4px;border-radius:7px;background:#486762;color:#f2fae2;font-size:11px;font-weight:700;pointer-events:auto}
+#expeditionMap{width:min(680px,calc(100% - 28px));max-height:84dvh;overflow:auto}
+#expeditionList{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+.expedition-card{display:grid;gap:7px;text-align:left;background:#315658;border:1px solid #729e8666;border-radius:12px;padding:10px;color:#eff7df;min-height:148px}
+.expedition-card:hover,.expedition-card:focus-visible{background:#476d67}
+.expedition-card small{font-size:12px;line-height:1.5;color:#c8e6ce}
+.expedition-reward{font-size:12px;color:#f3d584}
+.biome-swatch{height:64px;border-radius:8px;background:radial-gradient(ellipse at 50% 46%,var(--island) 0 43%,var(--coast) 44% 52%,transparent 53%),radial-gradient(ellipse,var(--ocean),#427b8288);position:relative;overflow:hidden}
+.biome-swatch:after{content:'';position:absolute;left:19%;right:19%;top:20%;bottom:20%;border:1px solid #ffffff38;border-radius:50%;transform:rotate(-12deg)}
+@media(max-width:420px){.worldActions button{padding:5px 7px;white-space:nowrap}.worldActions{gap:3px}#expeditionList{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.expedition-card{min-height:140px;padding:8px}}
+canvas.biome-swatch{width:100%;height:auto;aspect-ratio:2/1;display:block;background:none;object-fit:contain}
