@@ -35,7 +35,7 @@ Initial prototype draw calls increased 129→274 during five extra flower placem
 - Actual frontmost 3D selection uses raycast and object instance IDs; 2.5D uses approximate projected bounds. More dense canopy / edge / transparent hit cases need manual QA; no lake yet.
 - No persistent state, challenge scoring, ecology simulation, music, accounts, or official YouTube Playables SDK. Goal is purely a build-count demo; rock counts as a construction too.
 - No permanent main island or final UX; mobile landscape and smaller widths need continued tuning.
-- Pages deployment requires repository setting approval and successful workflow; public URL not considered verified until deployment is live.
+- Pages deployment verified (see online smoke test below); physical-device testing is still outstanding.
 - Foundation remains gated by real-device tests. Do not start dev.1 without review.
 
 ## Reproduce
@@ -50,3 +50,21 @@ python tests/browser_smoke.py
 ```
 
 Browser test produces local screenshots and results.json. Raw final run: [qa-dev.0-results.json](qa-dev.0-results.json).
+
+
+## Online deployment smoke test — 2026-12-30
+
+- [Public preview](https://weiyuanlee.github.io/sproutweave-2.0/) · [Benchmark](https://weiyuanlee.github.io/sproutweave-2.0/?bench) · [Forced fallback](https://weiyuanlee.github.io/sproutweave-2.0/?fallback).
+- [Actions run 52675261384](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52675261384), attempt 2: build PASS, deploy PASS, commit e75c6d65359da3725439a4279bafc59e0b7649c3.
+- Cloud Chrome loaded the public game in automatic 2.5D mode. Five flower placements reached 5/5 and completion; undo returned to 4/5; restart confirmation reset to 0/5. PASS. This browser did not exercise WebGL rendering on the public site; previous local software-WebGL test results remain distinct.
+
+## Real-device acceptance checklist
+
+Run the benchmark URL on iPhone Safari and Android Chrome. Record device, OS, browser, render mode, viewport and quality.
+1. Cold load: island and controls render, no blank/blocked UI; note approximate seconds.
+2. Choose each prop, build five times, confirm occupied cells reject placement and undo changes progress 5→4.
+3. Rotate, pinch zoom, two-finger pan; confirm no accidental object placement. Repeat in landscape.
+4. Record FPS range after warm-up while idle and while moving camera; repeat high/low quality after at least five placements. Report 2.5D RAF separately, not GPU FPS.
+5. Inspect dense tree canopies at several angles; touching a visible prop should select that prop rather than place behind it; empty visible cells should place correctly.
+6. Background/reopen the browser; confirm usable game and no stuck gestures. Restart confirmation and cancel.
+7. Screenshot or report any clipping, unexpected mode, stutter, or mis-pick. Target 60 FPS ideal, 30 FPS low-quality floor; do not advance dev.1 until major acceptance checks reviewed.

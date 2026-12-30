@@ -6,7 +6,7 @@
 - 桌機滑鼠、手機觸控、旋轉/縮放/平移、復原、Esc、重開確認。
 - Three.js instancing、解析度上限、按需渲染、`?bench` FPS 基線、Canvas 2.5D fallback。
 - 新增 Node 純規則單元測試、Playwright 瀏覽器 smoke test、QA 與架構文件。
-- 軟體渲染測試通過；手機實機效能與 Pages 公開部署待最終驗證。
+- 軟體渲染測試通過；Pages 首次部署失敗後由使用者修正設定，attempt 2 成功；線上 2.5D 建造、復原、重開通過。手機實機效能仍待最終驗證。
 
 ## 2026-12-30 — Project initialization
 
