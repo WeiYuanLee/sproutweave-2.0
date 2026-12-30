@@ -103,7 +103,7 @@ const EN={
  '拖曳旋轉、雙指縮放與平移；Esc 取消，復原可重來。':'Drag to orbit; pinch and pan. Escape cancels; undo reverses a move.',
  '貢獻與授權':'Credits & licenses','原創遊戲與程序化美術：Sproutweave。Three.js：MIT。':'Original game and procedural art: Sproutweave. Three.js: MIT.',
  '島嶼圖片已準備':'Island image ready','靜音':'Muted','音效開啟':'Sound enabled','已解鎖成就':'Achievements unlocked',
- '收合資訊':'Collapse info','展開資訊':'Expand info','無法產生圖片':'Could not create island image','設定已儲存':'Settings saved','2.5D 相容模式':'2.5D compatibility mode'
+ 'WASD 選格，Enter 預覽及確認。':'WASD selects a tile; Enter previews and confirms.','收合資訊':'Collapse info','展開資訊':'Expand info','無法產生圖片':'Could not create island image','雲端存檔無法讀取 · 本次進度僅保留在記憶體':'Cloud save could not be loaded · progress held in memory','儲存中':'Saving…','八關完成！可回主島或挑戰每日／每週。':'Eight levels complete! Return home or try daily and weekly challenges.','設定已儲存':'Settings saved','2.5D 相容模式':'2.5D compatibility mode'
 };
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');

@@ -1,0 +1,63 @@
+[
+  {
+    "case": "270x960",
+    "status": "PASS"
+  },
+  {
+    "case": "320x746",
+    "status": "PASS"
+  },
+  {
+    "case": "390x844",
+    "status": "PASS"
+  },
+  {
+    "case": "540x720",
+    "status": "PASS"
+  },
+  {
+    "case": "600x600",
+    "status": "PASS"
+  },
+  {
+    "case": "720x540",
+    "status": "PASS"
+  },
+  {
+    "case": "844x390",
+    "status": "PASS"
+  },
+  {
+    "case": "960x270",
+    "status": "PASS"
+  },
+  {
+    "case": "keyboard/occlusion WebGL",
+    "status": "PASS"
+  },
+  {
+    "case": "keyboard/occlusion fallback",
+    "status": "PASS"
+  },
+  {
+    "case": "cold-1280-WebGL",
+    "seconds": 2.12,
+    "status": "PASS"
+  },
+  {
+    "case": "cold-390-WebGL",
+    "seconds": 2.12,
+    "status": "PASS"
+  },
+  {
+    "case": "cold-390-fallback",
+    "seconds": 2.01,
+    "status": "PASS"
+  },
+  {
+    "case": "60 build/undo cycles",
+    "heap_before": 10000000,
+    "heap_after": 10000000,
+    "status": "PASS"
+  }
+]

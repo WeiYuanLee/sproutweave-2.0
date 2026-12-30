@@ -106,3 +106,10 @@
 - 先保留八關原創新核心，舊版 60 關與另四語系不直接移植，待玩家測試決策。
 - 366 天每日/每週配置 732 次三星驗證；見 [QA](docs/QA-dev.5.md)。
 - 進入 beta 品質階段；正式發布仍有實機、玩家及上架規範門檻。
+
+## 15 Beta 品質與發布候選 — 2026-12-30
+
+- dev.0 至 dev.5 逐版交付；beta 完成回歸、極端版面、鍵盤操作、效能優化、資產/授權盤點、Playables SDK 模擬及獨立打包。
+- 參見 [QA-beta](docs/QA-beta.md)、[Playables 規範檢核](docs/PLAYABLES.md) 與 [正式發布門檻](docs/RELEASE-CHECKLIST.md)。
+- 正式 2.0：尚待實體 iOS/Android 及桌機硬體效能、跨瀏覽器、玩家首次體驗及持續操作驗收；YouTube 上架另外需開發者入口、正式 SDK 測試及平台審核。
+- 每階段 commit 保留可重現建置（checkout 對應 commit 後 npm ci / npm run build）；Pages 只展示目前最新版本。

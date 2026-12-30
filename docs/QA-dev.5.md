@@ -21,3 +21,6 @@ npm ci; npm test; npm run build; python tests/content_browser.py; python tests/d
 ## Performance / regression
 [Content tests](qa-dev.5-content.json): four profiles PASS; after adding collapsible panel and best-stars display, retested both features and 3D↔2.5D on supported browser. [Discovery](qa-dev.5-discovery.json), [home](qa-dev.5-home-results.json), [tutorial](qa-dev.5-challenges.json), [sandbox](qa-dev.5-results.json) PASS in full regression. Final small UI-only improvements retested content/tutorial/home. 
 Full 59-object software WebGL benchmark before final UI-only refinements: 60 draw calls, 43,924 triangles. Desktop high 14–39 FPS, low 13–32; portrait high 23–44, low 19–51; landscape high 20–42, low 18–56. [Raw benchmark](qa-dev.5-home-benchmark.json). Performance still below desired floor in parts; users may now explicitly choose 2.5D. Final build ~621 KB JS minified, ~165 KB gzip, Vite warning remains.
+
+## Published smoke (2026-12-30)
+Commit 96d5cf6147c63ad74906b9717c6e4a83ff9664af; [Actions run 52712753696](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52712753696), build/deploy success. Public forced 2.5D retained 4/15 home and 1/6 collection; settings opened; English and Traditional Chinese switching confirmed. Public hardware WebGL unverified.

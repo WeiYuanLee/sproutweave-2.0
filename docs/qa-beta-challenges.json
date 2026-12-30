@@ -1,0 +1,30 @@
+[
+  {
+    "device": "desktop",
+    "levels": 8,
+    "stars": 24,
+    "undo": "PASS",
+    "status": "PASS"
+  },
+  {
+    "device": "portrait",
+    "levels": 8,
+    "stars": 24,
+    "undo": "PASS",
+    "status": "PASS"
+  },
+  {
+    "device": "landscape",
+    "levels": 8,
+    "stars": 24,
+    "undo": "PASS",
+    "status": "PASS"
+  },
+  {
+    "device": "fallback",
+    "levels": 8,
+    "stars": 24,
+    "undo": "PASS",
+    "status": "PASS"
+  }
+]
