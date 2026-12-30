@@ -1,0 +1,22 @@
+import {groups,neighbors,ground} from './terrain.js';
+import {key} from './rules.js';
+export const BEHAVIOR_LABEL={roam:'移動',feed:'覓食',rest:'休息'};
+const kindType={bird:'tree',deer:'tree',butterfly:'flower',moth:'flower',frog:'water',gull:'water'};
+const hash=s=>[...String(s)].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
+const coords=k=>k.split(',').map(Number);
+export function makeRoute(a,objects){
+ const type=kindType[a.kind],group=groups(objects,type).find(g=>g.includes(a.cell));
+ if(!group||group.length<2)return [a.cell];
+ // Deterministic connected walk: no diagonal jumps or crossing dry land.
+ const [x,z]=coords(a.cell),next=neighbors(objects,x,z,type).map(([dx,dz])=>key(x+dx,z+dz)).sort();return next.length?[a.cell,next[hash(a.id||a.kind)%next.length]]:[a.cell];
+}
+export function visitorPose(a,route,seconds,waterLevels,world={time:'day',weather:'clear'}){
+ const [x,z]=coords(route[0]),[nx,nz]=coords(route[1]||route[0]),phase=((seconds+hash(a.id||a.kind)%7)%12+12)%12;
+ const nocturnal=['moth','frog'].includes(a.kind),resting=world.time==='night'&&!nocturnal;
+ const state=resting?'rest':phase<4||phase>=9?'roam':phase<7?'feed':'rest';
+ const t=resting?0:phase<4?phase/4:phase<9?1:(12-phase)/3;
+ const dx=(nx-x)*t,dz=(nz-z)*t;
+ const aquatic=a.kind==='frog',alt0=aquatic?(waterLevels.get(route[0])??ground(x,z)):ground(x,z),alt1=aquatic?(waterLevels.get(route[1]||route[0])??ground(nx,nz)):ground(nx,nz);
+ const hover=state==='roam'?(a.kind==='bird'||a.kind==='gull'||a.kind==='moth'||a.kind==='butterfly'?.06*Math.sin(phase*3):.025*Math.sin(phase*5)):state==='feed'?-0.04:0;
+ return {state,x:dx,z:dz,y:(alt1-alt0)*t+hover,cell:t>.5?(route[1]||route[0]):route[0]};
+}

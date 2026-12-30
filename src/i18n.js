@@ -117,6 +117,13 @@ Object.assign(EN,{
  '在寒地連成草甸，並保護兩處海岸岩石。':'Connect a meadow in the cold and protect coastal rocks.',
  '由裸岩恢復森林、湖泊與草甸三種棲地。':'Restore a forest, wetland and meadow among bare rock.'
 });
+Object.assign(EN,{
+ '雨珠螈':'Rainpearl Newt','琥光夜蛾':'Ambergloam Moth','月紋鷺':'Moonstripe Heron','珍稀':'Rare',
+ '細雨：連通湖泊至少 3 格並有濕地':'Rain: connected lake of 3+ cells and a wetland',
+ '秋季黃昏：兩群獨立草甸':'Autumn dusk: two separate meadows',
+ '冬季夜晚：至少 3 格連通湖泊及海岸岩石':'Winter night: 3+ connected lake cells and coastal rock',
+ '移動':'Moving','覓食':'Foraging','休息':'Resting','首次觀察：':'First observed: '
+});
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 export const translate=(s,lang)=>lang==='en'?String(s).replace(matcher,x=>EN[x]):String(s);

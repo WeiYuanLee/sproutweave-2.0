@@ -1,7 +1,7 @@
 // Original field-guide miniatures, drawn from simple curves; no external assets.
-export function miniature(kind,known){
+export function miniature(kind,known,id=''){
  const c=document.createElement('canvas');c.width=128;c.height=92;c.className='speciesArt';c.setAttribute('aria-hidden','true');
- const g=c.getContext('2d'),color=v=>known?v:'#758f87';g.translate(64,47);
+ const g=c.getContext('2d'),color=v=>known?(id==='rainnewt'&&['#73995a','#7ea95d','#90b56d'].includes(v)?'#559e9c':id==='amberglow'&&['#8cb899','#e6e5a7'].includes(v)?'#e7a95f':id==='moonheron'&&['#edf3e7','#eaf4eb','#84a3ad'].includes(v)?'#b3b1d9':v):'#758f87';g.translate(64,47);
  function oval(x,y,rx,ry,fill,rot=0){g.beginPath();g.ellipse(x,y,rx,ry,rot,0,2*Math.PI);g.fillStyle=color(fill);g.fill()}
  function line(points,fill,w){g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color(fill);g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke()}
  function eye(x,y){if(known)oval(x,y,2,2,'#23433e')}

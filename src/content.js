@@ -16,7 +16,7 @@ export const ACHIEVEMENTS=[
  ['初次復育','領取任一復育挑戰獎勵',p=>Object.keys(p.challenges).length>=1],
  ['三星園丁','八關皆取得三星',p=>Object.values(p.challenges).filter(r=>r.stars===3).length>=8],
  ['島嶼拓荒者','主島完成兩次擴建',p=>p.home.stage===2],
- ['生命收藏家','收集全部六種生物',p=>p.collections.length===6],
+ ['生命收藏家','收集全部六種生物',p=>['fernfin','amberwing','dewleaf','mossfawn','lanternmoth','tideloom'].every(id=>p.collections.includes(id))],
  ['每日觀察者','完成一個每日挑戰',p=>Object.keys(p.records).some(k=>k.startsWith('daily-'))],
  ['每週守護者','完成一個每週挑戰',p=>Object.keys(p.records).some(k=>k.startsWith('weekly-'))]
 ];

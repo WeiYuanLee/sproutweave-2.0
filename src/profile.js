@@ -7,7 +7,7 @@ import {CHALLENGES} from './ecology.js';
 export const SAVE_KEY='sproutweave.2.profile.v1';
 export const EXPANSION_COST=[2,3];
 const starter=()=>[['0,0','tree'],['0,1','flower']];
-export const fresh=()=>({version:5,expeditions:{},season:'spring',world:defaultWorld(),settings:defaults(),records:{},home:{stage:0,objects:starter()},challenges:{},collections:[]});
+export const fresh=()=>({version:6,journal:{},expeditions:{},season:'spring',world:defaultWorld(),settings:defaults(),records:{},home:{stage:0,objects:starter()},challenges:{},collections:[]});
 // Reproducible, isolated maximum-occupancy scene for device QA.
 export function benchmarkProfile(){
  const p=fresh();p.home.stage=2;p.home.objects=cells.map(({x,z})=>[key(x,z),x< -1?'tree':z>0?'flower':x>1?'water':'rock']);
@@ -19,7 +19,7 @@ const claimKeys=p=>Object.keys(p.challenges).filter(k=>p.challenges[k].claimed);
 export function currency(p){return claimKeys(p).length+Object.keys(p.expeditions||{}).length-EXPANSION_COST.slice(0,p.home.stage).reduce((a,b)=>a+b,0)}
 export function unlocked(p){const keys=claimKeys(p);return ['tree','flower',...(keys.includes('0')?['rock']:[]),...(keys.includes('2')?['water']:[])]}
 export function validate(raw){
- if(!raw||![1,2,3,4,5].includes(raw.version)||!raw.home||!Number.isInteger(raw.home.stage)||raw.home.stage<0||raw.home.stage>2||!Array.isArray(raw.home.objects)||!raw.challenges||typeof raw.challenges!=='object'||Array.isArray(raw.challenges)||!Array.isArray(raw.collections))throw Error('Invalid save schema');
+ if(!raw||![1,2,3,4,5,6].includes(raw.version)||!raw.home||!Number.isInteger(raw.home.stage)||raw.home.stage<0||raw.home.stage>2||!Array.isArray(raw.home.objects)||!raw.challenges||typeof raw.challenges!=='object'||Array.isArray(raw.challenges)||!Array.isArray(raw.collections))throw Error('Invalid save schema');
  const p=fresh();if(raw.version>=2){if(!Object.hasOwn(SEASONS,raw.season))throw Error('Invalid season');p.season=raw.season}if(raw.version>=3){const s=raw.settings;if(!s||!['zh-Hant','en'].includes(s.lang)||typeof s.sound!=='boolean'||typeof s.reducedMotion!=='boolean'||!['high','low','2d'].includes(s.quality)||!raw.records||typeof raw.records!=='object'||Array.isArray(raw.records))throw Error('Invalid settings');p.settings={lang:s.lang,sound:s.sound,reducedMotion:s.reducedMotion,quality:s.quality};for(const [k,v] of Object.entries(raw.records)){if(!/^(daily|weekly)-\d+$/.test(k)||!Number.isInteger(v)||v<2||v>3)throw Error('Invalid rotating record');p.records[k]=v}}if(raw.version>=4)p.world=validateWorld(raw.world);p.home.stage=raw.home.stage;p.home.objects=[];
  for(const [k,r] of Object.entries(raw.challenges)){if(!/^\d+$/.test(k)||String(Number(k))!==k||!CHALLENGES[Number(k)]||!r||!Number.isInteger(r.stars)||r.stars<2||r.stars>3||r.claimed!==true)throw Error('Invalid challenge reward');p.challenges[k]={stars:r.stars,claimed:true}}
  if(raw.version>=5){if(!raw.expeditions||typeof raw.expeditions!=='object'||Array.isArray(raw.expeditions))throw Error('Invalid expeditions');for(const [id,stars] of Object.entries(raw.expeditions)){if(!expeditionById(id)||!Number.isInteger(stars)||stars<2||stars>3)throw Error('Invalid expedition reward');p.expeditions[id]=stars}}
@@ -27,7 +27,7 @@ export function validate(raw){
  const seen=new Set(),types=unlocked(p);
  for(const entry of raw.home.objects){if(!Array.isArray(entry)||entry.length!==2)throw Error('Invalid object');const [k,t]=entry;if(typeof k!=='string'||!/^[-]?\d+,[-]?\d+$/.test(k)||seen.has(k)||!types.includes(t))throw Error('Invalid object');const [x,z]=k.split(',').map(Number);if(key(x,z)!==k||!homeCell(p.home.stage,x,z))throw Error('Object outside island');seen.add(k);p.home.objects.push([k,t])}
  // Collection identifiers are isolated from challenge placement or reward records.
- if(raw.collections.some(k=>typeof k!=='string'||!SPECIES.some(s=>s.id===k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];return p
+ if(raw.collections.some(k=>typeof k!=='string'||!SPECIES.some(s=>s.id===k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];if(raw.version>=6){if(!raw.journal||typeof raw.journal!=='object'||Array.isArray(raw.journal))throw Error('Invalid journal');for(const [id,entry] of Object.entries(raw.journal)){if(!p.collections.includes(id)||!entry||!Object.hasOwn(SEASONS,entry.season))throw Error('Invalid observation');p.journal[id]={season:entry.season,...validateWorld(entry)}}}return p
 }
 export function read(storage){try{const raw=storage.getItem(SAVE_KEY);return {profile:raw?validate(JSON.parse(raw)):fresh(),error:null}}catch(e){return{profile:fresh(),error:'存檔無法讀取，暫時以新島遊玩；原存檔不會被覆寫。'}}}
 export function write(storage,p){try{storage.setItem(SAVE_KEY,JSON.stringify(validate(p)));return true}catch{return false}}
