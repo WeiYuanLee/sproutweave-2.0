@@ -22,3 +22,6 @@ npm ci; npm test; npm run build; python tests/discovery_browser.py; python tests
 | Portrait | 21–47 | 17–60 |
 | Landscape | 20–45 | 18–48 |
 [Raw max occupancy](qa-dev.4-home-benchmark.json). Model additions increase draw calls by 8; continuous-render software desktop remains below target. This is an open issue, not accepted physical performance. Default game draws only on changes except short discovery pulse. Dev.5 should expose easy 2.5D and further low-quality optimization.
+
+## Published smoke (2026-12-30)
+Commit 333e3b18c86dc32c3e0f2aae4997fdbe3b90d868; [Actions run 52711188470](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52711188470), build/deploy success. Public forced 2.5D retained dev.3's home (3/15), opened 6-card guide and hints, planted third connected tree, discovered 蕨羽雀, collection 1/6; reload retained 4/15, visitor 1, guide 1/6. PASS.

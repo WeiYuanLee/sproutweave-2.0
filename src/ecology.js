@@ -27,7 +27,8 @@ export const CHALLENGES=[
 export const objectiveLabels={forest:'森林',meadow:'草甸',wetland:'濕地',coast:'海岸岩石',animals:'訪客'};
 export class Challenge extends Island{
  constructor(index=0){super();this.load(index)}
- load(index){if(!Number.isInteger(index)||!CHALLENGES[index])return false;this.index=index;this.level=CHALLENGES[index];this.reset();return true}
+ load(index){if(!Number.isInteger(index)||!CHALLENGES[index])return false;this.special=null;this.index=index;this.level=CHALLENGES[index];this.reset();return true}
+ loadRotating(config,kind){this.special={kind,id:config.id};this.index=config.index;this.level=config.level;this.reset();return true}
  reset(){this.objects=new Map(this.level.starter);this.history=[]}
  get nextTool(){return this.level.sequence[this.planted]||null}
  get finished(){return this.planted===this.level.sequence.length}

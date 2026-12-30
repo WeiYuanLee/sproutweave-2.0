@@ -36,6 +36,12 @@ const habitatObjects=new Map([['-2,-2','tree'],['-2,-1','tree'],['-1,-1','tree']
 test('seasonal visitors, stable collection, six deterministic discoveries',()=>{
  let p=fresh();let spring=observe(habitatObjects,'spring');assert.equal(spring.length,4);assert.ok(spring.some(a=>a.id==='mossfawn'));assert.equal(discover(p,spring).length,4);assert.equal(discover(p,spring).length,0);let autumn=observe(habitatObjects,'autumn');assert.ok(!autumn.some(a=>a.id==='mossfawn'));assert.equal(discover(p,autumn).length,1);let winter=observe(habitatObjects,'winter');assert.equal(discover(p,winter).length,1);assert.equal(p.collections.length,SPECIES.length);assert.equal(observe(new Map(),'winter').length,0);assert.equal(p.collections.length,6)
 });
-test('v1 save migrates to v2 without losing home or rewards; invalid season is rejected',()=>{
- const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,2);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
+test('v1 save migrates to v3 without losing home or rewards; invalid season is rejected',()=>{
+ const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,3);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
 });
+import {rotatingLevel,period,ACHIEVEMENTS} from '../src/content.js';
+import {translate} from '../src/i18n.js';
+test('daily and weekly deterministic and solvable over a full year, no seed farming',()=>{
+ const p=fresh();for(let i=0;i<366;i++){const date=new Date(Date.UTC(2027,0,1+i));for(const kind of ['daily','weekly']){const r=rotatingLevel(kind,date);assert.deepEqual(r,rotatingLevel(kind,date));const g=new Challenge();g.loadRotating(r,kind);for(const [x,z] of r.level.solution)assert.ok(g.place(x,z,g.nextTool));assert.equal(g.stars,3);claim(p,g);claim(p,g);assert.equal(currency(p),0)}}assert.ok(Object.keys(p.records).length<=120);assert.ok(ACHIEVEMENTS[4][2](p));assert.ok(ACHIEVEMENTS[5][2](p));assert.notEqual(period('daily',new Date('2027-01-01')).id,period('daily',new Date('2027-01-02')).id)
+});
+test('v2 migration preserves collections; settings and translated strings',()=>{const p=fresh();p.collections=['fernfin'];const old={...p,version:2};delete old.settings;delete old.records;const migrated=validate(old);assert.deepEqual(migrated.collections,['fernfin']);assert.equal(migrated.settings.sound,false);assert.equal(translate('永久主島','en'),'Home Island');assert.equal(translate('森林','zh-Hant'),'森林');assert.throws(()=>validate({...p,settings:{...p.settings,quality:'bad'}}))});

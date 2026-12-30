@@ -1,4 +1,4 @@
-# Architecture — Discoveries
+# Architecture — UX & Content
 
 - Vite production target ES2020, relative base path, no network asset requests after load. ES modules (JavaScript prototype), Three.js 0.188.0. Three.js upstream MIT notice is included in public/third-party; project source license not selected.
 - src/rules.js: independent deterministic state, bounded integer cells, occupancy/validation, history, undo/reset, goal. No browser or render dependencies. No persistence or challenge state yet.
@@ -11,6 +11,8 @@
 
 - src/ecology.js: pure habitat and scoring functions, fixed tool-sequence challenges, read-only placement forecast, reversible deterministic progression. Rendering derives forest growth and visitors from this state. Challenge singleton remains independent from persistent home.
 
-- src/profile.js: schema v2 validation and v1 migration, independent localStorage key, home object list & expansion stage, claimed challenge IDs and max stars, collection IDs. Seed balance derived from claimed IDs minus expansion cost, preventing duplicate rewards. No external services, no 1.x migration. Failed/corrupt reads leave stored value untouched; failed writes remain in-memory and show status. Home undo history is session-only.
+- src/profile.js: schema v3 validation and v1/v2 migration, independent localStorage key, home object list & expansion stage, claimed challenge IDs and max stars, collection IDs. Seed balance derived from claimed IDs minus expansion cost, preventing duplicate rewards. No external services, no 1.x migration. Failed/corrupt reads leave stored value untouched; failed writes remain in-memory and show status. Home undo history is session-only.
 
 - src/discoveries.js: deterministic seasonal catalogue, eligibility and collection transaction, no randomness or paid gating. Challenge ecology scoring separate from home seasonal visits. src/guide-art.js draws original miniatures on canvas. v2 adds season and validated species IDs.
+
+- src/content.js: UTC day/week deterministic level mirror from eight original tutorials, independent rolling record IDs (60 per kind), derived achievements and settings defaults. Challenge rewards and rotating best stars are isolated. src/i18n.js: zh-Hant/en player copy translation. Profile v3 stores settings and records. Native Web Audio short filtered noise feedback (no music, muted initially); local PNG export from rendered canvas, no server upload. Low detail uses Lambert materials for props; 2.5D can also be selected in settings.

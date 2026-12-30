@@ -1,0 +1,26 @@
+[
+  {
+    "device": "desktop",
+    "status": "PASS",
+    "rotating": 2,
+    "locale": "zh-Hant/en"
+  },
+  {
+    "device": "portrait",
+    "status": "PASS",
+    "rotating": 2,
+    "locale": "zh-Hant/en"
+  },
+  {
+    "device": "landscape",
+    "status": "PASS",
+    "rotating": 2,
+    "locale": "zh-Hant/en"
+  },
+  {
+    "device": "fallback",
+    "status": "PASS",
+    "rotating": 2,
+    "locale": "zh-Hant/en"
+  }
+]
