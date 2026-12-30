@@ -33,3 +33,6 @@ WebGL draw calls 34→36, loaded 20,420 triangles. Compared with dev.0, added ve
 - No ecology scoring or permanent save until following milestones.
 
 Reproduce: npm ci; npm test; npm run build; python tests/browser_smoke.py (Playwright + Chromium, optional CHROMIUM_PATH). Live deployment tracked in repository Actions.
+
+## Published smoke (2026-12-30)
+Commit 338b7b111efd5cfc79fbbb7d5bf0477430aaaa18; [Actions run 52707445702](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52707445702): build/deploy success. Public Pages Chrome forced 2.5D showed dev.1, preview lake (count stayed 0), confirm (1/5), and undo (0/5), PASS. Actual public WebGL/physical mobile pending.

@@ -1,0 +1,94 @@
+[
+  {
+    "device": "desktop",
+    "mode": "WebGL",
+    "baseline": [
+      54,
+      26,
+      29
+    ],
+    "loaded": [
+      27,
+      30,
+      27
+    ],
+    "low": [
+      32,
+      31,
+      33
+    ],
+    "calls_before": 37,
+    "calls_after": 41,
+    "triangles_after": 13556,
+    "status": "PASS"
+  },
+  {
+    "device": "mobile",
+    "mode": "WebGL",
+    "baseline": [
+      60,
+      48,
+      49
+    ],
+    "loaded": [
+      39,
+      42,
+      39
+    ],
+    "low": [
+      47,
+      60,
+      60
+    ],
+    "calls_before": 37,
+    "calls_after": 41,
+    "triangles_after": 13556,
+    "status": "PASS"
+  },
+  {
+    "device": "landscape",
+    "mode": "WebGL",
+    "baseline": [
+      53,
+      41,
+      45
+    ],
+    "loaded": [
+      43,
+      38,
+      43
+    ],
+    "low": [
+      30,
+      60,
+      60
+    ],
+    "calls_before": 37,
+    "calls_after": 41,
+    "triangles_after": 13556,
+    "status": "PASS"
+  },
+  {
+    "device": "fallback",
+    "mode": "2.5D",
+    "baseline": [
+      60,
+      60,
+      60
+    ],
+    "loaded": [
+      60,
+      60,
+      60
+    ],
+    "low": null,
+    "calls_before": null,
+    "calls_after": null,
+    "triangles_after": null,
+    "status": "PASS"
+  },
+  {
+    "device": "WebGL disabled",
+    "status": "PASS"
+  }
+]

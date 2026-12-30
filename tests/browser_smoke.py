@@ -31,7 +31,7 @@ try:
     for name,w,h,touch,force in [('desktop',1280,800,False,False),('mobile',390,844,True,False),('landscape',844,390,True,False),('fallback',390,844,True,True)]:
       page=browser.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1)
       errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-      boot(page,'?fallback&bench' if force else '?bench')
+      boot(page,'?fallback&bench&sandbox' if force else '?bench&sandbox')
       before=snapshot(page);assert before['mode']==('2.5D' if force else 'WebGL'),before
       baseline=sample(page);page.screenshot(path=out/(name+'.png'))
       page.locator('[data-tool=flower]').click()
@@ -82,7 +82,7 @@ try:
     # Real unavailable path, independent of the query override.
     browser=p.chromium.launch(**{**opts,'args':['--no-sandbox','--disable-webgl']})
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
-    boot(page);assert snapshot(page)['mode']=='2.5D';tap(page,0,0,True);page.locator('#place').click();assert snapshot(page)['planted']==1
+    boot(page,'?sandbox');assert snapshot(page)['mode']=='2.5D';tap(page,0,0,True);page.locator('#place').click();assert snapshot(page)['planted']==1
     results.append(dict(device='WebGL disabled',status='PASS'));browser.close()
 finally:
  server.shutdown()

@@ -1,4 +1,4 @@
-# Architecture — Living Terrain
+# Architecture — Restoration Loop
 
 - Vite production target ES2020, relative base path, no network asset requests after load. ES modules (JavaScript prototype), Three.js 0.188.0. Three.js upstream MIT notice is included in public/third-party; project source license not selected.
 - src/rules.js: independent deterministic state, bounded integer cells, occupancy/validation, history, undo/reset, goal. No browser or render dependencies. No persistence or challenge state yet.
@@ -8,3 +8,5 @@
 - Default render draws on changes; benchmark query (?bench) forces continuous WebGL draws to establish GPU baseline. High DPR capped 1.5; low .85. Animation callbacks paused in hidden tabs.
 - src/terrain.js: deterministic elevation/coast, four-neighbor group and lake level calculation, shared edge masks. Placement preview is transient, confirmation alone commits rule state.
 - Physical device performance and full picking matrix remain beta gates. Game rules/progression remain separate from effects.
+
+- src/ecology.js: pure habitat and scoring functions, fixed tool-sequence challenges, read-only placement forecast, reversible deterministic progression. Rendering derives forest growth and visitors from this state. No save data yet.

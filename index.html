@@ -6,10 +6,10 @@
   <main id="stage" aria-label="島嶼遊戲場景">
     <div id="view"></div>
     <header class="header">
-      <div class="brand"><span class="mark">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>LIVING TERRAIN · 2.0-dev.1</small></div></div>
+      <div class="brand"><span class="mark">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>RESTORATION LOOP · 2.0-dev.2</small></div></div>
       <div class="top-actions"><button id="quality" aria-label="畫質" title="切換畫質">高畫質</button><button id="reset" aria-label="重開島嶼" title="重開島嶼">↻</button></div>
     </header>
-    <aside class="mission"><small>綠芽灣</small><h2>打造你的生態島</h2><div class="progress"><span id="bar"></span></div><div class="mission-meta"><span id="count">0 / 5 次建造</span><span id="goal">復育試玩</span></div></aside>
+    <aside class="mission"><small id="chapter">綠芽灣</small><h2 id="missionTitle">打造你的生態島</h2><div class="progress"><span id="bar"></span></div><div class="mission-meta"><span id="count">0 / 5 次建造</span><span id="goal">復育試玩</span></div><div id="challengeInfo" hidden><p id="objective"></p><p id="score"></p><p id="breakdown"></p><p id="queue"></p><select id="levelSelect" aria-label="選擇挑戰"></select><button id="nextChallenge" hidden>下一關</button></div></aside>
     <div class="camera"><button id="zoomIn" aria-label="放大">+</button><button id="zoomOut" aria-label="縮小">−</button><button id="home" aria-label="重置鏡頭">◎</button></div>
     <div class="telemetry"><span id="mode">載入中</span><span id="fps">— FPS</span></div>
     <div id="toast" role="status" aria-live="polite">選擇植物，再點選島上的建造格，確認放置。</div>

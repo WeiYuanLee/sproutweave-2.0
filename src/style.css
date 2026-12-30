@@ -11,3 +11,8 @@
 @media(max-width:650px){.tool{font-size:11px}.toolicon{width:28px;height:28px}.bottom:has(#place:not([hidden])) #place{position:absolute;bottom:calc(100% + 2px)}#toast:has(+ .bottom #place:not([hidden])){bottom:calc(175px + env(safe-area-inset-bottom))}}
 @media(min-width:651px){.bottom:has(#place:not([hidden])) #place{position:absolute;bottom:calc(100% + 4px)}#toast:has(+ .bottom #place:not([hidden])){bottom:calc(206px + env(safe-area-inset-bottom))}}
 @media(max-height:520px) and (orientation:landscape){.bottom{width:min(500px,62vw)}#place{padding:7px 13px;font-size:12px;min-height:36px}.bottom:has(#place:not([hidden])) #place{bottom:calc(100% + 2px)}#toast:has(+ .bottom #place:not([hidden])){bottom:121px}}
+
+#challengeInfo{pointer-events:auto;font-size:11px;line-height:1.4;color:#e0eddb;margin-top:8px}
+#challengeInfo p{margin:3px 0}#score{font-weight:800;color:#f7df91}#breakdown{font-size:10px;color:#b6d4c9}#levelSelect,#nextChallenge{font:inherit;color:#183f43;background:#e5edcb;border:0;border-radius:7px;padding:7px;margin-top:6px;max-width:100%}#nextChallenge{margin-left:4px;font-weight:700}
+@media(max-width:650px){.mission:has(#challengeInfo:not([hidden])){width:225px}#challengeInfo{font-size:10px}#challengeInfo p{margin:2px 0}}
+@media(max-height:520px) and (orientation:landscape){.mission:has(#challengeInfo:not([hidden])){width:185px}#challengeInfo{font-size:10px}#levelSelect,#nextChallenge{padding:5px}}
