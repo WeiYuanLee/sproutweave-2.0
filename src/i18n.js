@@ -124,6 +124,12 @@ Object.assign(EN,{
  '冬季夜晚：至少 3 格連通湖泊及海岸岩石':'Winter night: 3+ connected lake cells and coastal rock',
  '移動':'Moving','覓食':'Foraging','休息':'Resting','首次觀察：':'First observed: '
 });
+Object.assign(EN,{
+ '景觀布置':'Decorate','石板小徑':'Stone path','木棧道':'Boardwalk','觀景亭':'Pavilion','花園地坪':'Garden terrace',
+ '低矮的石板步道':'Low stone path','木製平台，適合湖畔布置':'Wooden platform for lakesides','原創木構造觀景亭':'Original timber pavilion','庭園地坪與矮石邊界':'Garden terrace with stone border',
+ '選擇景觀物件；不影響生態分數。':'Choose a decoration; it never adds ecology points.','完成第一次主島擴建後解鎖景觀。':'Expand your home once to unlock decorations.',
+ '攝影模式':'Photo mode','返回建造':'Back to building','拍攝照片':'Take photo'
+});
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 export const translate=(s,lang)=>lang==='en'?String(s).replace(matcher,x=>EN[x]):String(s);

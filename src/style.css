@@ -66,3 +66,19 @@ button[hidden]{display:none!important}
 canvas.biome-swatch{width:100%;height:auto;aspect-ratio:2/1;display:block;background:none;object-fit:contain}
 
 .species .behavior{display:inline-block;background:#cce4b2;color:#244b42;border-radius:10px;font-size:11px;padding:3px 8px;margin-top:3px}.species .journal{font-size:11px;color:#d9e9c6;border-top:1px solid #769e8666;padding-top:5px;margin-top:7px}
+
+.homesteadActions{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.homesteadActions button{font:inherit;padding:6px 8px;border-radius:7px;margin-top:4px;background:#486762;color:#eff7de;font-weight:700}
+.homesteadActions #expand{background:#e5edcb;color:#183f43}
+#decorDialog{width:min(480px,calc(100% - 28px));max-height:78dvh;overflow:auto}
+#decorList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.decor-card{min-height:82px;border-radius:10px;background:#315858;padding:12px;text-align:left;display:grid;gap:6px;color:#e9f3df;border:1px solid #729e8666}
+.decor-card small{color:#c9dfc9;font-size:11px}
+.decor-card:disabled{opacity:.45}
+#photoControls{position:absolute;z-index:4;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;width:max-content;max-width:calc(100% - 18px)}
+#photoControls[hidden]{display:none}
+#photoControls button{background:#234d4f;color:#f4f6dc;padding:12px 17px;border-radius:22px;font-weight:700;box-shadow:0 3px 12px #173d3b55}
+#photoCapture{background:#e5edcb!important;color:#183f43!important}
+#stage.photoMode .header,#stage.photoMode .mission,#stage.photoMode .telemetry,#stage.photoMode .bottom,#stage.photoMode #toast,#stage.photoMode #newDiscovery{display:none!important}
+#stage.photoMode .camera{bottom:100px;top:auto}
+@media(max-height:520px) and (orientation:landscape){.homesteadActions button{font-size:10px;padding:4px 6px}.photoMode .camera{bottom:60px}}

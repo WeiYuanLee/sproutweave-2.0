@@ -1,9 +1,11 @@
 import {groups,neighbors,DIRECTIONS} from './terrain.js';
-import {Island,key,isCell} from './rules.js';
+import {Island,key,isCell,TOOLS} from './rules.js';
 const coords=k=>k.split(',').map(Number);
 const touches=(objects,k,type)=>neighbors(objects,...coords(k),type).length>0;
 const longest=gs=>gs.reduce((a,g)=>Math.max(a,g.length),0);
 export function ecology(objects){
+ // Decorative builds do not form habitats or inflate ecological scores.
+ if([...objects.values()].some(t=>!TOOLS.includes(t)))objects=new Map([...objects].filter(([,t])=>TOOLS.includes(t)));
  const trees=groups(objects,'tree'),flowers=groups(objects,'flower'),water=groups(objects,'water');
  const forest=trees.filter(g=>g.length>=3),meadow=flowers.filter(g=>g.length>=3),wetland=water.filter(g=>g.length>=2&&g.some(k=>touches(objects,k,'flower')));
  const coast=[...objects].filter(([k,t])=>t==='rock'&&Math.hypot(coords(k)[0]/4.7,coords(k)[1]/3.9)>.68).map(([k])=>k);

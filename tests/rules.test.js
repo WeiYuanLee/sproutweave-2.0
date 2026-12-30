@@ -20,7 +20,7 @@ test('disconnected trees, flowers and water are not habitats; visitors follow ac
 test('challenge inventory, preview and invalid placement are atomic',()=>{
  const g=new Challenge();assert.equal(g.place(0,0,'rock'),false);const p=g.preview(0,0,'tree');assert.equal(g.objects.size,0);assert.equal(p.delta,2);assert.ok(g.place(0,0,'tree'));assert.equal(g.place(0,0,'tree'),false);assert.equal(g.history.length,1);g.undo();assert.equal(g.nextTool,'tree')
 });
-import {fresh,HomeIsland,validate,currency,claim,expand,unlocked,read,write,SAVE_KEY} from '../src/profile.js';
+import {fresh,HomeIsland,validate,currency,claim,expand,unlocked,read,write,SAVE_KEY,benchmarkProfile} from '../src/profile.js';
 const solved=i=>{let g=new Challenge(i);for(const [x,z] of g.level.solution)g.place(x,z,g.nextTool);return g};
 test('reward once, best star persists, home and challenge stay independent',()=>{
  const p=fresh(),h=new HomeIsland(p);assert.ok(!h.place(-1,0,'rock'));assert.ok(claim(p,solved(0)));assert.equal(claim(p,solved(0)),false);assert.equal(currency(p),1);assert.ok(h.place(-1,0,'rock'));assert.equal(p.home.objects.length,3);assert.ok(!solved(0).objects.has('-1,0'));assert.ok(!claim(p,new Challenge(1)));assert.equal(currency(p),1);assert.ok(h.remove(-1,0));assert.ok(h.undo());assert.equal(h.objects.get('-1,0'),'rock')
@@ -36,8 +36,8 @@ const habitatObjects=new Map([['-2,-2','tree'],['-2,-1','tree'],['-1,-1','tree']
 test('seasonal visitors, stable collection, six deterministic discoveries',()=>{
  let p=fresh();let spring=observe(habitatObjects,'spring');assert.equal(spring.length,4);assert.ok(spring.some(a=>a.id==='mossfawn'));assert.equal(discover(p,spring).length,4);assert.equal(discover(p,spring).length,0);let autumn=observe(habitatObjects,'autumn');assert.ok(!autumn.some(a=>a.id==='mossfawn'));assert.equal(discover(p,autumn).length,1);let winter=observe(habitatObjects,'winter');assert.equal(discover(p,winter).length,1);assert.equal(p.collections.length,6);assert.equal(SPECIES.length,9);assert.equal(observe(new Map(),'winter').length,0);assert.equal(p.collections.length,6)
 });
-test('v1 save migrates to v6 without losing home or rewards; invalid season is rejected',()=>{
- const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,6);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
+test('v1 save migrates to v7 without losing home or rewards; invalid season is rejected',()=>{
+ const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,7);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
 });
 import {rotatingLevel,period,ACHIEVEMENTS} from '../src/content.js';
 import {translate} from '../src/i18n.js';
@@ -95,4 +95,12 @@ test('weather and time unlock three rare observations, legacy collections remain
  p.season='autumn';p.world={time:'dusk',weather:'clear'};a=observe(o,p.season,p.world);assert.ok(a.some(v=>v.id==='amberglow'));discover(p,a);p.season='winter';p.world={time:'night',weather:'clear'};a=observe(o,p.season,p.world);assert.ok(a.some(v=>v.id==='moonheron'));discover(p,a);assert.equal(p.collections.length,9);assert.equal(p.journal.moonheron.time,'night');assert.deepEqual(validate(p),p);
  const water=lakeLevels(o);for(const v of a){const route=makeRoute(v,o);assert.ok(route.length>=1&&route.length<=2);if(route.length===2){const [x,z]=route[0].split(',').map(Number),[nx,nz]=route[1].split(',').map(Number);assert.equal(Math.abs(x-nx)+Math.abs(z-nz),1);assert.equal(o.get(route[0]),o.get(route[1]))}const states=new Set();for(let n=0;n<120;n++){const pose=visitorPose(v,route,n/10,water,{time:'day',weather:'clear'});states.add(pose.state);assert.ok(Math.abs(pose.x)<=1&&Math.abs(pose.z)<=1&&Number.isFinite(pose.y));assert.ok(route.includes(pose.cell))}assert.equal(states.size,3);if(v.kind==='bird'||v.kind==='gull')assert.equal(visitorPose(v,route,4,water,p.world).state,'rest')}
  const old={...p,version:5};delete old.journal;assert.deepEqual(validate(old).journal,{});assert.throws(()=>validate({...p,journal:{bad:{season:'winter',time:'night',weather:'clear'}}}));
+});
+
+import {DECOR_TOOLS,extendedCell,extendedCells,homeCapacity} from '../src/homestead.js';
+test('fourth home stage adds 20 legal cells, four decor tools keep ecology unchanged and preserve save',()=>{
+ const p=fresh(),h=new HomeIsland(p);assert.equal(h.capacity,15);assert.equal(h.place(1,0,'path'),false);assert.equal(homeCapacity(2),59);assert.equal(homeCapacity(3),79);assert.equal(extendedCells.length,79);assert.ok(extendedCell(5,0)&&!isCell(5,0));
+ for(let i=0;i<8;i++)claim(p,solved(i));const g=new Challenge();g.loadRotating(expeditionConfig('sunreef'),'expedition');for(const [x,z] of g.level.solution)g.place(x,z,g.nextTool);claim(p,g);
+ assert.equal(currency(p),9);assert.ok(expand(p));assert.ok(expand(p));assert.equal(h.capacity,59);assert.equal(h.place(5,0,'path'),false);assert.ok(expand(p));assert.equal(h.capacity,79);assert.equal(currency(p),0);assert.equal(expand(p),false);
+ const score=ecology(h.objects);for(let i=0;i<4;i++){const [x,z]=[[-5,0],[5,0],[0,4],[0,-4]][i];assert.ok(h.place(x,z,DECOR_TOOLS[i]))}assert.deepEqual(ecology(h.objects),score);assert.equal(h.place(5,0,'tree'),false);assert.ok(h.remove(5,0));assert.ok(h.undo());assert.equal(h.objects.get('5,0'),'boardwalk');assert.ok(h.undo());assert.equal(h.objects.has('0,-4'),false);assert.deepEqual(validate(p),p);assert.throws(()=>validate({...p,version:6}));assert.throws(()=>validate({...p,home:{stage:3,objects:[['6,0','path']]}}));const full=benchmarkProfile(true);assert.equal(full.home.stage,3);assert.equal(full.home.objects.length,79);assert.equal(currency(full),0)
 });

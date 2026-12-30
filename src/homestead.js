@@ -1,0 +1,10 @@
+import {cells,isCell} from './rules.js';
+export const DECOR_TOOLS=['path','boardwalk','pavilion','terrace'];
+export const DECOR_LABELS={path:'石板小徑',boardwalk:'木棧道',pavilion:'觀景亭',terrace:'花園地坪'};
+export const DECOR_HINTS={path:'低矮的石板步道',boardwalk:'木製平台，適合湖畔布置',pavilion:'原創木構造觀景亭',terrace:'庭園地坪與矮石邊界'};
+export const MAX_HOME_STAGE=3;
+export const EXPANDED_SCALE=1.21;
+export const extendedCell=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&(x/5.45)**2+(z/4.45)**2<=1;
+export const extendedCells=Array.from({length:143},(_,i)=>({x:i%13-6,z:Math.floor(i/13)-5})).filter(({x,z})=>extendedCell(x,z));
+export const homeCapacity=stage=>stage===3?extendedCells.length:cells.filter(({x,z})=>stage===2||Math.abs(x)<=2+stage&&Math.abs(z)<=1+stage).length;
+export const decorationAllowed=(stage,t)=>stage>=1&&DECOR_TOOLS.includes(t);
