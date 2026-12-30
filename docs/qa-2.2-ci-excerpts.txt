@@ -1,0 +1,60 @@
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+=== expedition_browser ===
+{'device': 'desktop', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+{'device': 'portrait', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+{'device': 'landscape', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+{'device': 'fallback', 'mode': '2.5D', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+=== world_browser ===
+{'device': 'desktop', 'status': 'PASS', 'mode': 'WebGL'}
+{'device': 'portrait', 'status': 'PASS', 'mode': 'WebGL'}
+{'device': 'landscape', 'status': 'PASS', 'mode': 'WebGL'}
+{'device': 'fallback', 'status': 'PASS', 'mode': '2.5D'}
+=== platform_browser ===
+{'case': 'mock-success', 'status': 'PASS'}
+{'case': 'mock-load-error', 'status': 'PASS'}
+{'case': 'missing-platform', 'status': 'PASS'}
+=== content_browser ===
+{'device': 'desktop', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+{'device': 'portrait', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+{'device': 'landscape', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+{'device': 'fallback', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+=== discovery_browser ===
+{'device': 'desktop', 'discovered': 6, 'status': 'PASS'}
+{'device': 'portrait', 'discovered': 6, 'status': 'PASS'}
+{'device': 'landscape', 'discovered': 6, 'status': 'PASS'}
+{'device': 'fallback', 'discovered': 6, 'status': 'PASS'}
+=== home_browser ===
+{'device': 'desktop', 'status': 'PASS'}
+{'device': 'portrait', 'status': 'PASS'}
+{'device': 'landscape', 'status': 'PASS'}
+{'device': 'fallback', 'status': 'PASS'}
+=== challenge_browser ===
+{'device': 'desktop', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+{'device': 'portrait', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+{'device': 'landscape', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+{'device': 'fallback', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+=== beta_browser ===
+{'case': '270x960', 'status': 'PASS'}
+{'case': '320x746', 'status': 'PASS'}
+{'case': '390x844', 'status': 'PASS'}
+{'case': '540x720', 'status': 'PASS'}
+{'case': '600x600', 'status': 'PASS'}
+{'case': '720x540', 'status': 'PASS'}
+{'case': '844x390', 'status': 'PASS'}
+{'case': '960x270', 'status': 'PASS'}
+{'case': 'cold-1280-WebGL', 'seconds': 2.07, 'status': 'PASS'}
+{'case': 'cold-390-WebGL', 'seconds': 2.09, 'status': 'PASS'}
+{'case': 'cold-390-fallback', 'seconds': 2.04, 'status': 'PASS'}
+{'case': '60 build/undo cycles', 'heap_before': 10000000, 'heap_after': 10000000, 'status': 'PASS'}
+=== browser_smoke ===
+{"device": "desktop", "mode": "WebGL", "baseline": [18, 18, 18], "loaded": [18, 17, 17], "low": [16, 42, 42], "calls_before": 28, "calls_after": 30, "triangles_after": 13332, "status": "PASS"}
+{"device": "mobile", "mode": "WebGL", "baseline": [31, 30, 31], "loaded": [28, 28, 28], "low": [53, 60, 60], "calls_before": 28, "calls_after": 30, "triangles_after": 13332, "status": "PASS"}
+{"device": "landscape", "mode": "WebGL", "baseline": [27, 28, 28], "loaded": [25, 25, 26], "low": [37, 60, 60], "calls_before": 28, "calls_after": 30, "triangles_after": 13332, "status": "PASS"}
+{"device": "fallback", "mode": "2.5D", "baseline": [60, 60, 60], "loaded": [60, 60, 60], "low": null, "calls_before": null, "calls_after": null, "triangles_after": null, "status": "PASS"}
+=== diagnostic_browser ===
+[{'mode': 'WebGL', 'status': 'PASS'}, {'mode': 'fallback', 'status': 'PASS'}]
+{'device': 'desktop', 'objects': 59, 'high': [11, 11, 11, 11, 11], 'low': [33, 33, 33, 33, 33], 'drawCalls': 43, 'triangles': 38572, 'lowDrawCalls': 41, 'lowTriangles': 12552, 'lowPixels': 239553}
+{'device': 'portrait', 'objects': 59, 'high': [16, 16, 16, 16, 16], 'low': [50, 50, 50, 50, 49], 'drawCalls': 43, 'triangles': 38572, 'lowDrawCalls': 41, 'lowTriangles': 12552, 'lowPixels': 237327}
+{'device': 'landscape', 'objects': 59, 'high': [15, 15, 15, 15, 15], 'low': [47, 47, 47, 48, 47], 'drawCalls': 43, 'triangles': 38572, 'lowDrawCalls': 41, 'lowTriangles': 12552, 'lowPixels': 237327}
