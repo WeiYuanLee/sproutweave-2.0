@@ -1,4 +1,5 @@
 const EN={
+ '日間':'Day','黃昏':'Dusk','夜晚':'Night','晴天':'Clear','細雨':'Rain','薄霧':'Mist',
  '效能測試島 · 不儲存':'Benchmark island · no saves',
  '測試島 · 不儲存進度':'Benchmark island · progress not saved',
  '每一次復育，都讓自己的世界變得更有生命。':'Restore habitats and bring your island to life.',

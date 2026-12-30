@@ -139,3 +139,9 @@ These milestones are development candidates; physical-device, real-player and of
 | 2.5 Long-term Journey | Daily/weekly, seasonal events, longer achievements and extensible content | Predictable rotation and rewards with persistent records; no ads or purchase integration |
 
 Each version: original playable build, rules and browser/mobile/fallback tests, visual/performance checks, QA/README/CHANGELOG and Pages deployment verification.
+
+### 2.1-dev.1 implementation
+
+- 主島季節、日夜和天候視覺、植物三種外觀及棲地驅動成長、水域連通水紋與沿海裝飾水流；沿用自然海岸與高低地勢。
+- 保留既有合法建造格、挑戰計分與存檔，v4 遷移；非即時生長、水文或高山地貌模擬，後續可擴展。
+- [QA-2.1-dev.1](docs/QA-2.1-dev.1.md)。正式發布門檻仍保留。

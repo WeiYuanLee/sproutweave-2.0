@@ -37,3 +37,18 @@
 
 /* Explicit hidden controls must not be reinstated by responsive display rules. */
 button[hidden]{display:none!important}
+
+/* 2.1 environments: retained CSS hit geometry, decorative weather overlay only. */
+#stage{background:radial-gradient(ellipse at 52% 48%,var(--sky,#b5dfd4),var(--sea-edge,#4ba6af))}
+#stage[data-weather=rain]::after,#stage[data-weather=mist]::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none}
+#stage[data-weather=rain]::after{background:repeating-linear-gradient(110deg,transparent 0 37px,#b9dcf129 38px 39px,transparent 40px 75px);opacity:.6}
+#stage[data-weather=mist]::after{background:radial-gradient(ellipse at 70% 30%,#dceceb35,transparent 60%),linear-gradient(0deg,#d8eded39,transparent 50%);}
+.header,.mission,.camera,.telemetry,.bottom,#toast{z-index:2}
+.worldActions{display:flex;gap:5px;margin:4px 0}
+.worldActions button{border-radius:7px;background:#486762;color:#f2fae2;padding:5px 9px;font-weight:650;font-size:11px}
+@media(max-height:520px) and (orientation:landscape){.worldActions button{padding:3px 6px;font-size:10px}}
+
+#stage[data-mode="2d"][data-time=night] #view{filter:brightness(.68) saturate(.8)}
+#stage[data-mode="2d"][data-time=dusk] #view{filter:sepia(.15) saturate(1.08)}
+
+#stage[data-time=night] .brand{color:#e1efdd;text-shadow:0 1px 4px #152d42}

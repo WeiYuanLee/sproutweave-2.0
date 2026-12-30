@@ -1,0 +1,22 @@
+[
+  {
+    "device": "desktop",
+    "discovered": 6,
+    "status": "PASS"
+  },
+  {
+    "device": "portrait",
+    "discovered": 6,
+    "status": "PASS"
+  },
+  {
+    "device": "landscape",
+    "discovered": 6,
+    "status": "PASS"
+  },
+  {
+    "device": "fallback",
+    "discovered": 6,
+    "status": "PASS"
+  }
+]

@@ -36,8 +36,8 @@ const habitatObjects=new Map([['-2,-2','tree'],['-2,-1','tree'],['-1,-1','tree']
 test('seasonal visitors, stable collection, six deterministic discoveries',()=>{
  let p=fresh();let spring=observe(habitatObjects,'spring');assert.equal(spring.length,4);assert.ok(spring.some(a=>a.id==='mossfawn'));assert.equal(discover(p,spring).length,4);assert.equal(discover(p,spring).length,0);let autumn=observe(habitatObjects,'autumn');assert.ok(!autumn.some(a=>a.id==='mossfawn'));assert.equal(discover(p,autumn).length,1);let winter=observe(habitatObjects,'winter');assert.equal(discover(p,winter).length,1);assert.equal(p.collections.length,SPECIES.length);assert.equal(observe(new Map(),'winter').length,0);assert.equal(p.collections.length,6)
 });
-test('v1 save migrates to v3 without losing home or rewards; invalid season is rejected',()=>{
- const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,3);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
+test('v1 save migrates to v4 without losing home or rewards; invalid season is rejected',()=>{
+ const p=fresh();claim(p,solved(0));const old={...p,version:1};delete old.season;const migrated=validate(old);assert.equal(migrated.version,4);assert.deepEqual(migrated.home,p.home);assert.deepEqual(migrated.challenges,p.challenges);assert.equal(migrated.season,'spring');assert.throws(()=>validate({...p,season:'nonsense'}))
 });
 import {rotatingLevel,period,ACHIEVEMENTS} from '../src/content.js';
 import {translate} from '../src/i18n.js';
@@ -70,4 +70,11 @@ test('full benchmark profile is valid, complete, distinct and has the maximum le
  const home=new HomeIsland(a);
  assert.equal(home.objects.size,59);assert.equal(home.capacity,59);
  assert.ok(home.remove(0,0));assert.equal(b.home.objects.length,59);
+});
+
+
+test('world metadata migrates v3 without loss; environment cycles independently',async()=>{
+ const {cycleWorld,defaultWorld,plantLook,flowSegments,worldPalette}=await import('../src/world.js');const p=fresh(),old={...p,version:3};delete old.world;const q=validate(old);assert.deepEqual(q.world,defaultWorld());assert.deepEqual(q.home,p.home);
+ q.world=cycleWorld(q.world,'time');q.world=cycleWorld(q.world,'weather');assert.deepEqual(q.world,{time:'dusk',weather:'rain'});assert.deepEqual(validate(q),q);assert.throws(()=>validate({...q,world:{time:'bad',weather:'rain'}}));assert.notEqual(worldPalette(q.world).sky,worldPalette(defaultWorld()).sky);
+ const o=new Map([['0,0','tree'],['1,0','tree'],['0,1','tree'],['-1,0','water'],['-1,1','water']]);assert.equal(plantLook(0,0,o).growth,'mature');assert.notDeepEqual(plantLook(0,0,o,'spring').canopy,plantLook(0,0,o,'autumn').canopy);assert.equal(flowSegments(o).length,1);
 });

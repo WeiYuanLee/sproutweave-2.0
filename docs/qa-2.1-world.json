@@ -1,0 +1,22 @@
+[
+  {
+    "device": "desktop",
+    "status": "PASS",
+    "mode": "WebGL"
+  },
+  {
+    "device": "portrait",
+    "status": "PASS",
+    "mode": "WebGL"
+  },
+  {
+    "device": "landscape",
+    "status": "PASS",
+    "mode": "WebGL"
+  },
+  {
+    "device": "fallback",
+    "status": "PASS",
+    "mode": "2.5D"
+  }
+]
