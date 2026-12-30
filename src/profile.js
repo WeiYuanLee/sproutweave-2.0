@@ -1,22 +1,23 @@
 import {Island,TOOLS,cells,key,isCell} from './rules.js';
+import {SEASONS,SPECIES} from './discoveries.js';
 import {CHALLENGES} from './ecology.js';
 export const SAVE_KEY='sproutweave.2.profile.v1';
 export const EXPANSION_COST=[2,3];
 const starter=()=>[['0,0','tree'],['0,1','flower']];
-export const fresh=()=>({version:1,home:{stage:0,objects:starter()},challenges:{},collections:[]});
+export const fresh=()=>({version:2,season:'spring',home:{stage:0,objects:starter()},challenges:{},collections:[]});
 export function homeCell(stage,x,z){return isCell(x,z)&&(stage===2||Math.abs(x)<=2+stage&&Math.abs(z)<=1+stage)}
 const claimKeys=p=>Object.keys(p.challenges).filter(k=>p.challenges[k].claimed);
 export function currency(p){return claimKeys(p).length-EXPANSION_COST.slice(0,p.home.stage).reduce((a,b)=>a+b,0)}
 export function unlocked(p){const keys=claimKeys(p);return ['tree','flower',...(keys.includes('0')?['rock']:[]),...(keys.includes('2')?['water']:[])]}
 export function validate(raw){
- if(!raw||raw.version!==1||!raw.home||!Number.isInteger(raw.home.stage)||raw.home.stage<0||raw.home.stage>2||!Array.isArray(raw.home.objects)||!raw.challenges||typeof raw.challenges!=='object'||Array.isArray(raw.challenges)||!Array.isArray(raw.collections))throw Error('Invalid save schema');
- const p=fresh();p.home.stage=raw.home.stage;p.home.objects=[];
+ if(!raw||![1,2].includes(raw.version)||!raw.home||!Number.isInteger(raw.home.stage)||raw.home.stage<0||raw.home.stage>2||!Array.isArray(raw.home.objects)||!raw.challenges||typeof raw.challenges!=='object'||Array.isArray(raw.challenges)||!Array.isArray(raw.collections))throw Error('Invalid save schema');
+ const p=fresh();if(raw.version===2){if(!Object.hasOwn(SEASONS,raw.season))throw Error('Invalid season');p.season=raw.season}p.home.stage=raw.home.stage;p.home.objects=[];
  for(const [k,r] of Object.entries(raw.challenges)){if(!/^\d+$/.test(k)||String(Number(k))!==k||!CHALLENGES[Number(k)]||!r||!Number.isInteger(r.stars)||r.stars<2||r.stars>3||r.claimed!==true)throw Error('Invalid challenge reward');p.challenges[k]={stars:r.stars,claimed:true}}
  if(currency(p)<0)throw Error('Invalid expansion balance');
  const seen=new Set(),types=unlocked(p);
  for(const entry of raw.home.objects){if(!Array.isArray(entry)||entry.length!==2)throw Error('Invalid object');const [k,t]=entry;if(typeof k!=='string'||!/^[-]?\d+,[-]?\d+$/.test(k)||seen.has(k)||!types.includes(t))throw Error('Invalid object');const [x,z]=k.split(',').map(Number);if(key(x,z)!==k||!homeCell(p.home.stage,x,z))throw Error('Object outside island');seen.add(k);p.home.objects.push([k,t])}
  // Collection identifiers are isolated from challenge placement or reward records.
- if(raw.collections.some(k=>typeof k!=='string'||!/^[-a-z0-9]{1,40}$/.test(k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];return p
+ if(raw.collections.some(k=>typeof k!=='string'||!SPECIES.some(s=>s.id===k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];return p
 }
 export function read(storage){try{const raw=storage.getItem(SAVE_KEY);return {profile:raw?validate(JSON.parse(raw)):fresh(),error:null}}catch(e){return{profile:fresh(),error:'存檔無法讀取，暫時以新島遊玩；原存檔不會被覆寫。'}}}
 export function write(storage,p){try{storage.setItem(SAVE_KEY,JSON.stringify(validate(p)));return true}catch{return false}}

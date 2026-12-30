@@ -10,7 +10,7 @@ export function ecology(objects){
  const links=[...trees,...flowers,...water].reduce((a,g)=>a+g.reduce((n,k)=>n+DIRECTIONS.slice(0,1).concat(DIRECTIONS.slice(2,3)).filter(([dx,dz])=>{const [x,z]=coords(k);return g.includes(key(x+dx,z+dz))}).length,0),0);
  const animals=[...forest.map(g=>({kind:'bird',cell:g[0]})),...meadow.map(g=>({kind:'butterfly',cell:g[0]})),...wetland.map(g=>({kind:'frog',cell:g[0]}))];
  const base=objects.size*2,connection=links*3,habitat=forest.length*12+meadow.length*10+wetland.length*14+coast.length*3,visitors=animals.length*4;
- return{base,connection,habitat,visitors,score:base+connection+habitat+visitors,forest:forest.length,meadow:meadow.length,wetland:wetland.length,coast:coast.length,largestForest:longest(trees),largestMeadow:longest(flowers),largestLake:longest(water),animals,forestCells:forest.flat(),meadowCells:meadow.flat(),wetlandCells:wetland.flat()};
+ return{base,connection,habitat,visitors,score:base+connection+habitat+visitors,forest:forest.length,meadow:meadow.length,wetland:wetland.length,coast:coast.length,largestForest:longest(trees),largestMeadow:longest(flowers),largestLake:longest(water),animals,forestCells:forest.flat(),meadowCells:meadow.flat(),wetlandCells:wetland.flat(),lakeCells:water.sort((a,b)=>b.length-a.length).flat()};
 }
 // Fixed inventory is deliberate; tools and score preview make placement a tactical choice.
 const level=(name,tip,starter,sequence,objective,target,solution)=>({name,tip,starter,sequence,objective,target,solution});

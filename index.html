@@ -6,13 +6,13 @@
   <main id="stage" aria-label="島嶼遊戲場景">
     <div id="view"></div>
     <header class="header">
-      <div class="brand"><span class="mark">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>HOME ISLAND · 2.0-dev.3</small></div></div>
+      <div class="brand"><span class="mark">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>DISCOVERIES · 2.0-dev.4</small></div></div>
       <div class="top-actions"><button id="quality" aria-label="畫質" title="切換畫質">高畫質</button><button id="reset" aria-label="重開島嶼" title="重開島嶼">↻</button></div>
     </header>
-    <aside class="mission"><small id="chapter">綠芽灣</small><h2 id="missionTitle">打造你的生態島</h2><div class="progress"><span id="bar"></span></div><div class="mission-meta"><span id="count">0 / 5 次建造</span><span id="goal">復育試玩</span></div><div id="challengeInfo" hidden><p id="objective"></p><p id="score"></p><p id="breakdown"></p><p id="queue"></p><select id="levelSelect" aria-label="選擇挑戰"></select><button id="nextChallenge" hidden>下一關</button><button id="claim" hidden>領取獎勵</button></div><div id="homeInfo" hidden><p id="homeScore"></p><p id="homeStock"></p><p id="saveStatus" role="status"></p><button id="expand">擴建</button><button id="remove" hidden>移除選取</button></div><button id="switchMode" hidden>返回主島</button></aside>
+    <aside class="mission"><small id="chapter">綠芽灣</small><h2 id="missionTitle">打造你的生態島</h2><div class="progress"><span id="bar"></span></div><div class="mission-meta"><span id="count">0 / 5 次建造</span><span id="goal">復育試玩</span></div><div id="challengeInfo" hidden><p id="objective"></p><p id="score"></p><p id="breakdown"></p><p id="queue"></p><select id="levelSelect" aria-label="選擇挑戰"></select><button id="nextChallenge" hidden>下一關</button><button id="claim" hidden>領取獎勵</button></div><div id="homeInfo" hidden><p id="homeScore"></p><p id="homeStock"></p><p id="saveStatus" role="status"></p><div class="homeActions"><select id="season" aria-label="觀察季節"><option value="spring">春季</option><option value="summer">夏季</option><option value="autumn">秋季</option><option value="winter">冬季</option></select><button id="guideOpen">圖鑑 0/6</button></div><button id="expand">擴建</button><button id="remove" hidden>移除選取</button></div><button id="switchMode" hidden>返回主島</button></aside>
     <div class="camera"><button id="zoomIn" aria-label="放大">+</button><button id="zoomOut" aria-label="縮小">−</button><button id="home" aria-label="重置鏡頭">◎</button></div>
     <div class="telemetry"><span id="mode">載入中</span><span id="fps">— FPS</span></div>
-    <div id="toast" role="status" aria-live="polite">選擇植物，再點選島上的建造格，確認放置。</div>
+    <div id="newDiscovery" hidden role="status"></div><div id="toast" role="status" aria-live="polite">選擇植物，再點選島上的建造格，確認放置。</div>
     <div class="bottom">
       <button id="place" hidden>確認放置</button><div class="hint" id="hint">拖曳旋轉 · 雙指縮放和平移 · 點選預覽 · 再點確認</div>
       <nav class="toolbar" aria-label="建造工具">
@@ -24,6 +24,7 @@
       </nav>
     </div>
     <dialog id="confirm"><h2>重新開始這座島？</h2><p id="resetDescription">本次試玩的建造將被清除。</p><div><button id="cancelReset">取消</button><button id="doReset">重新開始</button></div></dialog>
+    <dialog id="guide"><div class="guideHead"><h2>生息圖鑑</h2><button id="guideClose" aria-label="關閉圖鑑">關閉</button></div><p id="guideSummary"></p><section id="speciesList" aria-label="生物圖鑑"></section></dialog>
   </main>
 </div>
 <script type="module" src="/src/main.js"></script>

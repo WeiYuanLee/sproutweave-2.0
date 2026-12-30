@@ -27,3 +27,6 @@ High-quality 52 draw calls, 43,556 triangles. Previous no-LOD full island low-qu
 - [Challenge regression](qa-dev.3-challenges.json): 32/32 solved with 3 stars; undo/Escape PASS.
 - [Sandbox and renderer regression](qa-dev.3-results.json): all four profiles + disabled WebGL PASS; 5 flowers loaded 13,332 triangles. Low quality samples desktop 30–38 FPS, portrait 44–60, landscape 30–60. Full island results above remain the more demanding test. 
 - All final tests ran sequentially after LOD revision; production build PASS. JS chunk >500 KB warning remains.
+
+## Published smoke (2026-12-30)
+Commit 29f5c39d480d56b1f5245710f8d2e7382c1e502d; [Actions run 52710091625](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52710091625), build/deploy success. Public Pages forced 2.5D: opened home (2/15), built tree (3/15), autosave indicator, reload retained 3/15 and 9 score. PASS. Public hardware WebGL unverified.
