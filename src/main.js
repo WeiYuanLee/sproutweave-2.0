@@ -141,9 +141,9 @@ function rebuild(){applyWorld();applyBiome();refreshGrid();bio=ecology(game.obje
  props.clear();
  for(const b of batches.values()){const m=new T.InstancedMesh(b.geometry,b.material,b.matrices.length);b.matrices.forEach((v,i)=>{m.setMatrixAt(i,v);m.setColorAt(i,b.colors[i])});m.userData.cellIds=b.cellIds;m.computeBoundingSphere();props.add(m)}
 }
-rebuild();
 // Renderer-independent input/state, and orthographic projection for the fallback.
 let renderer=null,ctx=null,canvas=null,mode='',quality=profile.settings.quality==='low'?'low':'high',tool='tree',selected=null,pending=null,zoom=1,yaw=.58,pitch=.76,panX=0,panY=0,W=1,H=1,base=12,dirty=true,frames=0,last=0,fps=0,raf=0;
+rebuild();
 const benchmark=query.has('bench'),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.15);
 function fallback(reason){pointers.clear();lastPinch=null;if(renderer){renderer.dispose();renderer=null}view.replaceChildren();canvas=document.createElement('canvas');ctx=canvas.getContext('2d');view.append(canvas);mode='2.5D';$('#stage').dataset.mode='2d';tx('#mode','2.5D');tx('#quality','2.5D 模式');$('#quality').disabled=true;bind();resize();notify(reason)}
 function init(){if(query.has('fallback')||profile.settings.quality==='2d')return fallback('2.5D 相容模式 · 建造功能不變');try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;canvas=renderer.domElement;view.append(canvas);mode='WebGL';$('#stage').dataset.mode='3d';tx('#mode','3D · WebGL');canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('3D 中斷，已切換至 2.5D')},{once:true});bind();resize()}catch(e){console.warn('WebGL unavailable:',e);fallback('裝置不支援 3D，已切換至 2.5D')}}
