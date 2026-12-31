@@ -5,7 +5,8 @@ Default mode may legitimately fall back to 2.5D, so report actual mode.
 import os,json,threading,functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
-from playwright.sync_api import sync_playwright,Error as PlaywrightError
+from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click,Error as PlaywrightError
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -32,7 +33,7 @@ try:
       assert snap()['mode'] in ['WebGL','2.5D']
       if suffix:assert snap()['mode']=='2.5D'
       if touch:
-       p.locator('#collapseMission').click()
+       collapse(p)
        a,b=p.evaluate('sproutDebug.cellScreen(0,0)');p.touchscreen.tap(a,b)
       else:
        p.locator('#view canvas').focus();p.keyboard.press('Enter')

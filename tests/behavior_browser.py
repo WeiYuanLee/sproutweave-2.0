@@ -3,6 +3,7 @@ import os,json,threading,functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -22,14 +23,14 @@ try:
    p.goto(url+'?home'+('&fallback' if fb else ''));p.wait_for_function('window.sproutDebug')
    before=snap(p);assert before['profile']['version']==8 and len(before['behavior'])==4
    p.wait_for_function('(old)=>JSON.stringify(sproutDebug.snapshot().behavior)!==JSON.stringify(old)',arg=before['behavior'],timeout=14000)
-   p.locator('#weatherToggle').click();assert 'rainnewt' in [v['id'] for v in snap(p)['visitors']]
+   home_click(p, '#weatherToggle');assert 'rainnewt' in [v['id'] for v in snap(p)['visitors']]
    assert snap(p)['profile']['journal']['rainnewt']['weather']=='rain'
-   p.locator('#season').select_option('autumn');p.locator('#timeToggle').click()
+   home_select(p, '#season', 'autumn');home_click(p, '#timeToggle')
    assert 'amberglow' in [v['id'] for v in snap(p)['visitors']]
-   p.locator('#season').select_option('winter');p.locator('#timeToggle').click()
+   home_select(p, '#season', 'winter');home_click(p, '#timeToggle')
    s=snap(p);assert 'moonheron' in [v['id'] for v in s['visitors']];assert len(s['profile']['collections'])==9
    assert s['profile']['journal']['moonheron']['time']=='night';assert s['objects']==before['objects']
-   p.locator('#guideOpen').click();assert p.locator('.species').count()==9;assert p.locator('.known').count()==9
+   home_click(p, '#guideOpen');assert p.locator('.species').count()==9;assert p.locator('.known').count()==9
    assert p.locator('[data-visitor=moonheron]').inner_text()=='休息'
    p.screenshot(path=out/f'living-stories-guide-{name}.png');p.locator('#guideClose').click()
    p.locator('#settingsOpen').click();p.locator('#motionToggle').check();p.locator('#settingsClose').click()

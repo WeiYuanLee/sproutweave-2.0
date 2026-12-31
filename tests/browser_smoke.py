@@ -4,6 +4,7 @@ import os, json, time, threading, functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1]
 out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
@@ -41,7 +42,7 @@ try:
       assert page.locator('#goal').inner_text()=='復育完成'
       loaded=sample(page);after=snapshot(page);page.screenshot(path=out/(name+'-built.png'))
       page.locator('#undo').click();assert snapshot(page)['planted']==4
-      page.locator('#zoomIn').click();assert snapshot(page)['zoom']>1
+      zoom_click(page, '#zoomIn');assert snapshot(page)['zoom']>1
       page.locator('#home').click();assert snapshot(page)['zoom']==1
       if touch:
         cdp=page.context.new_cdp_session(page)
@@ -58,9 +59,9 @@ try:
       if not force:
         page.locator('#quality').click();assert snapshot(page)['quality']=='low';low=sample(page)
       else:low=None
-      page.locator('#reset').click();page.keyboard.press('Space');page.keyboard.press('Enter');assert page.locator('#confirm').is_visible() and snapshot(page)['planted']==4
+      reset(page);page.keyboard.press('Space');page.keyboard.press('Enter');assert page.locator('#confirm').is_visible() and snapshot(page)['planted']==4
       page.locator('#cancelReset').click();assert snapshot(page)['planted']==4
-      page.locator('#reset').click();page.locator('#doReset').click();assert snapshot(page)['planted']==0
+      reset(page);page.locator('#doReset').click();assert snapshot(page)['planted']==0
       page.locator('[data-tool=water]').click()
       tap(page,0,0,touch);assert snapshot(page)['pending'] is not None and snapshot(page)['planted']==0
       page.keyboard.press('Escape');assert snapshot(page)['tool']=='inspect' and snapshot(page)['pending'] is None

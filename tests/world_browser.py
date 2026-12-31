@@ -3,6 +3,7 @@ import os,json,threading,functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -22,8 +23,8 @@ try:
    old=snap(p)['objects']
    for field,button,values in [('time','#timeToggle',['dusk','night']),('weather','#weatherToggle',['rain','mist'])]:
     for v in values:
-     p.locator(button).click();assert snap(p)['world'][field]==v;assert p.locator('#stage').get_attribute('data-'+field)==v
-   p.locator('#season').select_option('autumn');assert snap(p)['objects']==old
+     home_click(p,button);assert snap(p)['world'][field]==v;assert p.locator('#stage').get_attribute('data-'+field)==v
+   home_select(p, '#season', 'autumn');assert snap(p)['objects']==old
    if fb:assert p.locator('#view').evaluate('(e)=>getComputedStyle(e).filter')!='none'
    p.screenshot(path=out/f'world-{name}.png')
    p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['world']=={'time':'night','weather':'mist'}

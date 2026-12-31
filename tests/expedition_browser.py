@@ -3,6 +3,7 @@ import os,json,threading,functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -21,18 +22,18 @@ try:
    p.goto(url+'?home'+('&fallback' if fb else ''));p.wait_for_function('window.sproutDebug');old=snap(p)['objects']
    p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==5;p.screenshot(path=out/f'expedition-map-{name}.png');p.locator('.expedition-card').first.click();assert snap(p)['biome']=='tropical';assert not snap(p)['inHome']
    for i,(id,biome,solution) in enumerate(missions):
-    p.locator('#levelSelect').select_option('exp:'+id);s=snap(p);assert s['challenge']['special']=={'kind':'expedition','id':id};assert s['biome']==biome;assert p.locator('#stage').get_attribute('data-biome')==biome
+    level(p, 'exp:'+id);s=snap(p);assert s['challenge']['special']=={'kind':'expedition','id':id};assert s['biome']==biome;assert p.locator('#stage').get_attribute('data-biome')==biome
     for x,z in solution:
-     if p.locator('#collapseMission').get_attribute('aria-expanded')=='true':p.locator('#collapseMission').click()
+     if p.locator('#collapseMission').get_attribute('aria-expanded')=='true':collapse(p)
      sx,sy=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(sx,sy)
      assert snap(p)['pending']=={'x':x,'z':z},(id,x,z,snap(p)['pending']);p.locator('#place').click()
     assert snap(p)['challenge']['stars']==3
     if name in ['portrait','fallback']:p.screenshot(path=out/f'expedition-{biome}-{name}.png')
-    p.locator('#collapseMission').click();p.locator('#claim').click();p.locator('#claim').click();assert len(snap(p)['profile']['expeditions'])==i+1
+    collapse(p);p.locator('#claim').click();p.locator('#claim').click();assert len(snap(p)['profile']['expeditions'])==i+1
     p.locator('#undo').click();assert not snap(p)['challenge']['complete'];assert p.locator('#claim').is_hidden()
    assert not snap(p)['profile']['records'] and not snap(p)['profile']['challenges']
    p.locator('#switchMode').click();assert snap(p)['inHome'] and snap(p)['objects']==old and snap(p)['biome']=='home';assert '5' in p.locator('#homeStock').inner_text()
-   p.locator('#expand').click();assert snap(p)['profile']['home']['stage']==1
+   home_click(p, '#expand');assert snap(p)['profile']['home']['stage']==1
    p.reload();p.wait_for_function('window.sproutDebug');assert len(snap(p)['profile']['expeditions'])==5 and snap(p)['profile']['home']['stage']==1
    assert not errors,errors;results.append(dict(device=name,mode=snap(p)['mode'],solved=5,rewards=5,status='PASS'));print(results[-1],flush=True);p.close()
   b.close()

@@ -3,6 +3,7 @@ import os,json,threading,functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -16,7 +17,7 @@ def tap(p,x,z,touch):
 def build(p,x,z,touch):
  tap(p,x,z,touch);assert snap(p)['pending']=={'x':x,'z':z},(x,z,snap(p));p.locator('#place').click()
 def solve(p,i,touch):
- p.locator('#levelSelect').select_option(str(i))
+ level(p, str(i))
  for x,z in ([(0,0),(1,0),(2,0)] if i<2 else [(0,0),(1,0),(0,1)]):build(p,x,z,touch)
  assert snap(p)['challenge']['stars']==3
  p.locator('#claim').click()
@@ -34,7 +35,7 @@ try:
    assert ['1,0','rock'] in snap(p)['profile']['home']['objects']
    p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['inHome'];assert ['1,0','rock'] in snap(p)['objects']
    p.locator('#switchMode').click();solve(p,2,touch);assert len(snap(p)['profile']['challenges'])==2
-   p.locator('#switchMode').click();assert ['1,0','rock'] in snap(p)['objects'];p.locator('#expand').click();assert snap(p)['profile']['home']['stage']==1
+   p.locator('#switchMode').click();assert ['1,0','rock'] in snap(p)['objects'];home_click(p, '#expand');assert snap(p)['profile']['home']['stage']==1
    p.locator('[data-tool=water]').click();build(p,3,0,touch);assert ['3,0','water'] in snap(p)['objects']
    p.locator('#undo').click();assert ['3,0','water'] not in snap(p)['objects'];build(p,3,0,touch)
    p.locator('[data-tool=inspect]').click();tap(p,3,0,touch);p.locator('#remove').click();assert ['3,0','water'] not in snap(p)['objects']

@@ -4,6 +4,7 @@ from PIL import Image
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -22,16 +23,16 @@ try:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1,accept_downloads=True);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
    p.add_init_script("if(!localStorage.getItem('sproutweave.2.profile.v1'))localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(profile))+")")
    p.goto(url+'?home'+('&fallback' if fb else ''));p.wait_for_function('window.sproutDebug')
-   assert snap(p)['capacity']==59;p.locator('#expand').click();assert snap(p)['capacity']==79 and snap(p)['profile']['home']['stage']==3
+   assert snap(p)['capacity']==59;home_click(p, '#expand');assert snap(p)['capacity']==79 and snap(p)['profile']['home']['stage']==3
    score=snap(p)['ecology']['score']
-   p.locator('#decorOpen').click();assert p.locator('.decor-card').count()==4;p.screenshot(path=out/f'decor-menu-{name}.png');p.locator('#decorClose').click()
+   home_click(p, '#decorOpen');assert p.locator('.decor-card').count()==4;p.screenshot(path=out/f'decor-menu-{name}.png');p.locator('#decorClose').click()
    for i,(tool,x,z) in enumerate(items):
-    p.locator('#decorOpen').click();p.locator('.decor-card').nth(i).click();assert snap(p)['tool']==tool
-    p.locator('#collapseMission').click();sx,sy=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(sx,sy)
+    home_click(p, '#decorOpen');p.locator('.decor-card').nth(i).click();assert snap(p)['tool']==tool
+    collapse(p);sx,sy=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(sx,sy)
     assert snap(p)['pending']=={'x':x,'z':z},(name,tool,snap(p)['pending']);p.locator('#place').click();assert [f'{x},{z}',tool] in snap(p)['objects']
-    p.locator('#collapseMission').click()
+    collapse(p)
    assert snap(p)['ecology']['score']==score;p.locator('#undo').click();assert ['0,-4','terrace'] not in snap(p)['objects']
-   p.locator('#photoMode').click();assert snap(p)['photoMode'] and p.locator('.mission').is_hidden()
+   home_click(p, '#photoMode');assert snap(p)['photoMode'] and p.locator('.mission').is_hidden()
    p.screenshot(path=out/f'homestead-photo-{name}.png')
    with p.expect_download() as d:p.locator('#photoCapture').click()
    dl=d.value;raw=Path(dl.path()).read_bytes();assert raw[:8]==b'\x89PNG\r\n\x1a\n';assert struct.unpack('>II',raw[16:24])==(1200,800);assert len(raw)>1000

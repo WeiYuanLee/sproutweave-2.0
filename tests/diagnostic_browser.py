@@ -3,6 +3,7 @@ import os,threading,functools,json
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -24,8 +25,8 @@ try:
    assert not p.locator('#switchMode').is_visible()
    if not mode:
     p.locator('#quality').click();assert snap()['quality']=='low' and snap()['renderPixels']<=241000
-   p.locator('#season').select_option('winter')
-   p.locator('#reset').click();p.locator('#doReset').click();assert len(snap()['objects'])==2
+   home_select(p, '#season', 'winter')
+   reset(p);p.locator('#doReset').click();assert len(snap()['objects'])==2
    assert p.evaluate("saveCalls.length")==0
    assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")=='real-save-sentinel'
    p.reload();p.wait_for_function('window.sproutDebug');assert len(snap()['objects'])==59

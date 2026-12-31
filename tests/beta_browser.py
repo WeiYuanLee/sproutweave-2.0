@@ -3,6 +3,7 @@ import os,json,threading,functools,time
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -19,10 +20,10 @@ try:
   for w,h in [(270,960),(320,746),(390,844),(540,720),(600,600),(720,540),(844,390),(960,270)]:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,device_scale_factor=2)
    p.goto(url+'?fallback');p.wait_for_function('window.sproutDebug')
-   p.locator('#collapseMission').click();clickcell(p,0,0);assert snap(p)['pending']=={'x':0,'z':0},(w,h,snap(p))
+   collapse(p);clickcell(p,0,0);assert snap(p)['pending']=={'x':0,'z':0},(w,h,snap(p))
    p.locator('#place').click();assert snap(p)['planted']==1
    p.set_viewport_size({'width':h,'height':w});assert snap(p)['planted']==1
-   p.locator('#collapseMission').click();p.locator('#settingsOpen').click();assert p.locator('#settingsTitle').is_visible();p.keyboard.press('Escape');assert not p.locator('#settings').is_visible()
+   collapse(p);p.locator('#settingsOpen').click();assert p.locator('#settingsTitle').is_visible();p.keyboard.press('Escape');assert not p.locator('#settings').is_visible()
    p.screenshot(path=out/f'beta-ratio-{w}x{h}.png');results.append(dict(case=f'{w}x{h}',status='PASS'));print(results[-1],flush=True);p.close()
   for force in [False,True]:
    p=b.new_page(viewport={'width':1280,'height':800});p.goto(url+('?fallback' if force else ''));p.wait_for_function('window.sproutDebug');p.locator('#view canvas').focus();p.keyboard.press('Enter');assert snap(p)['pending']=={'x':0,'z':0};p.keyboard.press('Enter');assert snap(p)['planted']==1

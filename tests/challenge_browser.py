@@ -3,6 +3,7 @@ import os, json, threading, functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args): pass
@@ -21,7 +22,7 @@ try:
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(f'http://127.0.0.1:{server.server_port}/'+('?fallback' if force else ''));page.wait_for_function('window.sproutDebug')
    for i,solution in enumerate(solutions):
-    page.locator('#levelSelect').select_option(str(i))
+    level(page, str(i))
     for j,(x,z) in enumerate(solution):
      a,bb=page.evaluate(f'sproutDebug.cellScreen({x},{z})')
      (page.touchscreen.tap if touch else page.mouse.click)(a,bb)

@@ -3,6 +3,7 @@ import os,json,threading,functools,subprocess
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -21,7 +22,7 @@ try:
    p.locator('#settingsOpen').click();p.locator('#language').select_option('en');assert p.locator('#settingsTitle').inner_text()=='Settings';p.locator('#soundToggle').check();p.locator('#motionToggle').check();p.locator('#tutorialOpen').click();assert p.locator('#tutorialTitle').inner_text()=='How to play';p.locator('#tutorialClose').click()
    assert p.locator('#missionTitle').inner_text()=='Forest Sprout'
    for kind,solution in solutions.items():
-    p.locator('#levelSelect').select_option(kind);assert snap(p)['challenge']['special']['kind']==kind
+    level(p, kind);assert snap(p)['challenge']['special']['kind']==kind
     for x,z in solution:
      for attempt in range(6):
       a,bb=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,bb)
@@ -32,8 +33,8 @@ try:
     assert snap(p)['challenge']['stars']==3;p.locator('#claim').click();p.locator('#claim').click()
    assert len(snap(p)['profile']['records'])==2 and not snap(p)['profile']['challenges']
    p.locator('#settingsOpen').click();p.locator('#achievementsOpen').click();assert p.locator('#achievementList .known').count()==2;p.screenshot(path=out/f'dev5-achievements-{name}.png');p.locator('#achievementsClose').click()
-   p.locator('#collapseMission').click();assert not p.locator('#challengeInfo').is_visible();p.locator('#collapseMission').click();assert p.locator('#challengeInfo').is_visible();p.locator('#switchMode').click();assert snap(p)['inHome'];assert p.locator('#missionTitle').inner_text()=='Sprout Bay'
-   with p.expect_download() as d:p.locator('#shareIsland').click()
+   collapse(p,False);assert not p.locator('#challengeInfo').is_visible();collapse(p,True);assert p.locator('#challengeInfo').is_visible();p.locator('#switchMode').click();assert snap(p)['inHome'];assert p.locator('#missionTitle').inner_text()=='Sprout Bay'
+   with p.expect_download() as d:home_click(p, '#shareIsland')
    d.value.save_as(out/f'dev5-share-{name}.png')
    assert (out/f'dev5-share-{name}.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
    p.locator('#settingsOpen').click();p.locator('#displayQuality').select_option('2d');p.locator('#settingsClose').click();assert snap(p)['mode']=='2.5D'

@@ -3,6 +3,7 @@ import os,json,threading,functools
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -23,7 +24,7 @@ try:
     a=[]
     for _ in range(5):p.wait_for_timeout(1100);a.append(p.evaluate('sproutDebug.snapshot().fps'))
     return a
-   high=sample();p.locator('#collapseMission').click();p.screenshot(path=out/f'expanded-high-{name}.png');low=None
+   high=sample();collapse(p);p.screenshot(path=out/f'expanded-high-{name}.png');low=None
    if not fb:
     p.locator('#quality').click();p.wait_for_timeout(4000);low=sample();assert p.evaluate('sproutDebug.snapshot().renderPixels')<=241000
     p.screenshot(path=out/f'expanded-low-{name}.png')

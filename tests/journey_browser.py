@@ -3,6 +3,7 @@ import os,json,threading,functools,subprocess
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import home_click,home_select,level,reset,collapse,zoom_click
 root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -25,7 +26,7 @@ try:
    assert p.locator('#journeyTitle').inner_text()=='Journey';assert p.locator('.journey-card[data-kind="seasonal"]').inner_text().count('UTC')==1
    p.screenshot(path=out/f'journey-start-{name}.png');p.locator('.journey-card[data-kind="seasonal"]').click()
    assert snap(p)['challenge']['special']=={'kind':'seasonal','id':r['id']} and snap(p)['biome']==r['level']['biome']
-   p.locator('#collapseMission').click()
+   collapse(p)
    for x,z in r['level']['solution']:
     for attempt in range(6):
      a,bb=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,bb)
@@ -33,7 +34,7 @@ try:
      tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
      for _ in range(9):p.keyboard.press('ArrowLeft')
     assert snap(p)['pending']=={'x':x,'z':z},(name,x,z,snap(p)['pending']);p.locator('#place').click()
-   assert snap(p)['challenge']['stars']==3;p.locator('#collapseMission').click();p.locator('#claim').click();p.locator('#claim').click()
+   assert snap(p)['challenge']['stars']==3;collapse(p);p.locator('#claim').click();p.locator('#claim').click()
    token=int(r['id'].split('-')[1]);q=snap(p)['profile'];assert q['records'][r['id']]==3 and q['journey']['seasonal']==[[token,token]] and not q['challenges'] and not q['expeditions']
    p.locator('#journeyOpenChallenge').click();assert p.locator('#seasonStamps .known').count()==1 and '★★★' in p.locator('.journey-card[data-kind="seasonal"]').inner_text()
    p.screenshot(path=out/f'journey-complete-{name}.png');p.locator('#journeyAchievements').click();assert p.locator('#achievementList article').count()==12 and p.locator('#achievementList .known').count()==2;p.locator('#achievementsClose').click()

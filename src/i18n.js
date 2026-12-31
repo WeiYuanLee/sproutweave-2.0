@@ -147,6 +147,7 @@ Object.assign(EN,{
  '生命觀察家':'Life Observer','發現全部九種生物':'Discover all nine species',
  '夢想家園':'Dream Homestead','完成主島第三次擴建':'Finish the third home expansion'
 });
+Object.assign(EN,{'鏡頭控制':'Camera controls','主島管理':'Manage home','關卡':'Levels','再次點選或確認放置':'Tap again or confirm','點選物件探索':'Tap an object to explore','點選空地預覽':'Tap empty ground to preview','島嶼導覽':'Island navigation'});
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 export const translate=(s,lang)=>lang==='en'?String(s).replace(matcher,x=>EN[x]):String(s);
