@@ -6,7 +6,7 @@
 
 ## 開發狀態
 
-- 目前：2.5-dev.3 棲地教學與動物回饋 開發候選版；2.0 正式發布的實機、玩家驗收仍未完成。
+- 目前：2.5-dev.4 生態動畫 開發候選版；2.0 正式發布的實機、玩家驗收仍未完成。
 - 2.1–2.5 核心開發里程碑完成；後續實機、玩家及正式發布另遵守 [發布門檻](docs/RELEASE-CHECKLIST.md)。
 - [ROADMAP.md](ROADMAP.md)：產品方向、版本規劃、技術提案、QA 與新對話交接。
 - [CHANGELOG.md](CHANGELOG.md)：版本紀錄。
@@ -18,7 +18,7 @@
 
 2.0 採獨立開發，不覆蓋舊專案、不自動遷移舊存檔。優先原創視覺、清楚的生態變化及跨裝置流暢操作；3D 技術須先通過原型驗證。
 
-## 2.5-dev.3 — 試玩
+## 2.5-dev.4 — 試玩
 
 - [公開試玩](https://weiyuanlee.github.io/sproutweave-2.0/) · [FPS 測試](https://weiyuanlee.github.io/sproutweave-2.0/?bench) · [2.5D 測試](https://weiyuanlee.github.io/sproutweave-2.0/?fallback)
 
@@ -26,6 +26,7 @@
 - Production：`npm run build`、`npm run preview`。已啟用 GitHub Pages Actions 部署。
 - 點選樹木、野花、岩石、湖泊，點空格預覽，再點同格或確認放置；挑戰依序提供工具，連通樹木、花草與水域形成棲地，依生態分數與條件取得三星。最後一回合仍可復原。網址加 `?sandbox` 保留 dev.1 的自由試玩模式。探索工具隱藏建造格。
 - 挑戰中的金色建造格提供海岸與相鄰棲地提示；預覽同時顯示目標與分數變化。動物清單說明林鳥、蝴蝶與青蛙的條件，可直接定位。旅程及群島挑戰保留所屬分頁。
+- 所有島嶼的蝴蝶拍翅繞飛，鳥類巡飛，青蛙在連通湖泊跳躍；動物定位跟隨實際動畫位置，支援減少動態。
 - 拖曳旋轉，滑輪/雙指縮放，Shift 或右鍵拖曳平移；雙指移動平移；Esc 取消建造，支援復原/確認重開。
 - 網址附 `?bench` 連續渲染效能量測；`?fallback` 強制 2.5D。無 WebGL 或 context loss 自動降級。
 - [2.5-dev.3 測試報告](docs/QA-2.5-dev.3.md) · [Beta.2 測試報告](docs/QA-beta.2.md) · [Beta 初始測試報告](docs/QA-beta.md) · [Playables 候選版](docs/PLAYABLES.md) · [UX & Content 測試報告](docs/QA-dev.5.md) · [Discoveries 測試報告](docs/QA-dev.4.md) · [Home Island 測試報告](docs/QA-dev.3.md) · [Restoration Loop 測試報告](docs/QA-dev.2.md) · [Living Terrain 測試報告](docs/QA-dev.1.md) · [Foundation 測試報告](docs/QA-dev.0.md) · [架構說明](docs/ARCHITECTURE.md)

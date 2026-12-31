@@ -180,4 +180,8 @@ Each version: original playable build, rules and browser/mobile/fallback tests, 
 
 根據玩家海岸岩石及每週訪客挑戰的回饋，加入來源分頁狀態、有效建造格提示、預覽目標、動物棲地説明與定位。不變更原關卡及存檔。[QA](docs/QA-2.5-dev.3.md) 三組 CI 回歸通過。
 
+### 2.5-dev.4 Living wildlife animation
+
+玩家回饋蝴蝶到訪後沒有可見飛行。各模式啟用程序化飛行及拍翅，青蛙在湖泊跳躍，動物定位跟隨實際姿態；維持原規則及減少動態。
+
 後續提案（尚未實作）：2.6 原創 3D 美術升級、2.7 生態深化、2.8 島嶼與內容、2.9 遊戲平衡與效能、3.0-beta 跨平台/真人玩家/長時間驗收。正式發布及 Playables 送審仍遵循原門檻。
