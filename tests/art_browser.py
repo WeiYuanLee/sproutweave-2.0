@@ -66,26 +66,41 @@ try:
   assert len(set(positions))>1,'visitor positions did not change across frames'
   assert not frame_errors,frame_errors
   p.close()
-  # SW27-01 browser case: home link lifecycle + challenge isolation
-  p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
-  link_errors=[];p.on('pageerror',lambda e:link_errors.append(str(e)))
-  p.goto(f'http://127.0.0.1:{server.server_port}/');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
-  assert snap(p)['links']==0
-  place(p,0,0);p.locator('[data-tool=flower]').click();place(p,1,0)
-  assert snap(p)['links']>=1,snap(p)['links']
-  p.screenshot(path=out/'links-home.png')
-  p.locator('[data-tool=inspect]').click()
-  X,Y=p.evaluate('sproutDebug.cellScreen(1,0)');p.touchscreen.tap(X,Y);p.wait_for_timeout(300)
-  if p.locator('#remove').is_visible():p.locator('#remove').click();p.wait_for_timeout(300)
-  p.locator('#undo').click();p.wait_for_timeout(300)
-  assert snap(p)['links']>=1
-  p.reload();p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
-  assert snap(p)['links']>=1,'links persist after reload'
-  p.locator('#switchMode').click();p.wait_for_timeout(800)
-  assert snap(p)['links']==0,'challenge isolation'
-  assert not link_errors,link_errors
-  p.screenshot(path=out/'links-challenge.png')
-  p.close();b.close()
+  # SW27-01 browser case: unlocked v8 fixture, exact link lifecycle, both renderers
+  unlocked={'version':6,'journal':{},'expeditions':{},'records':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':'zh-Hant','sound':False,'reducedMotion':False,'quality':'high'},'home':{'stage':2,'objects':[]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(6)},'collections':[]}
+  link_results=[]
+  for renderer in ('webgl','fallback'):
+   p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+   link_errors=[];p.on('pageerror',lambda e:link_errors.append(str(e)))
+   p.add_init_script("localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(unlocked))+")")
+   p.goto(f'http://127.0.0.1:{server.server_port}/'+('?fallback' if renderer=='fallback' else ''))
+   p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
+   assert snap(p)['mode']=='home' or snap(p)['links']==0
+   assert p.locator('[data-tool=flower]').is_visible() and p.locator('[data-tool=flower]').is_enabled()
+   p.screenshot(path=out/f'links-{renderer}-none.png')
+   place(p,0,0);p.locator('[data-tool=flower]').click();place(p,1,0)
+   p.screenshot(path=out/f'links-{renderer}-linked.png')
+   assert snap(p)['links']==1,snap(p)['links']
+   p.locator('[data-tool=inspect]').click()
+   X,Y=p.evaluate('sproutDebug.cellScreen(1,0)');p.touchscreen.tap(X,Y);p.wait_for_timeout(300)
+   assert p.locator('#remove').is_visible(),'remove must be operable'
+   p.locator('#remove').click();p.wait_for_timeout(300)
+   p.screenshot(path=out/f'links-{renderer}-removed.png')
+   assert snap(p)['links']==0
+   p.locator('#undo').click();p.wait_for_timeout(300)
+   assert snap(p)['links']==1
+   p.reload();p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
+   assert snap(p)['links']==1,'links persist after reload'
+   p.locator('#switchMode').click();p.wait_for_timeout(800)
+   p.screenshot(path=out/f'links-{renderer}-challenge.png')
+   assert snap(p)['links']==0,'challenge isolation'
+   p.locator('#switchMode').click();p.wait_for_timeout(800)
+   assert snap(p)['links']==1,'back home'
+   assert not link_errors,link_errors
+   link_results.append({'renderer':renderer,'status':'PASS'})
+   p.close()
+  (out/'links-results.json').write_text(json.dumps(link_results,indent=2))
+  b.close()
 finally:
   server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
 
