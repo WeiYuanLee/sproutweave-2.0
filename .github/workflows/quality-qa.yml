@@ -1,0 +1,22 @@
+name: P1 quality reproduction
+on:
+  push:
+    branches: [dev/2.6-quality]
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - run: node --test tests/quality_p1.test.js
+      - uses: actions/setup-python@v5
+        if: always()
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+        if: always()
+      - run: python tests/quality_p1_browser.py
+        if: always()
