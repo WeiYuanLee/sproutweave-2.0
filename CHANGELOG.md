@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7-dev.0 — living connections candidate (SW27-01)
+
+- dev.3 軟體候選驗收：3775f39 / CI 53014118136 9/9，30 分鐘長測 31 samples 全程 0 saveCalls/loss/errors（qa-animation 18351603924）；實機/真人/SDK 仍 BLOCKED。
+- 主島森林/草甸/濕地四方向異類互鄰形成可見共生連結（derived connectivity 純函式＋unit test＋固定 fixture）；WebGL 合批、low cap 24、2.5D 等效線條、reduced 靜態。分數/種子/v8/挑戰不變，不新增工具/物種。
+- 同步 main 328deed TODO backlog；SW26-03/04 候選通過、SW26-05 軟體 PASS 實機 BLOCKED。
+
 ## 2.6-dev.3 — natural art and long-run stability candidate
 
 - P2 正式驗收：b2ea830 / CI 52990250163 9/9 PASS，qa-p2 18339708040 15/15，ABBA 18340311791 全 gate PASS。

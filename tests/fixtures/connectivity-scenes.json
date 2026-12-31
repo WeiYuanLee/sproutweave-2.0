@@ -1,0 +1,235 @@
+[
+  {
+    "name": "no-links-scattered",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        2,
+        0,
+        "flower"
+      ],
+      [
+        0,
+        2,
+        "water"
+      ],
+      [
+        -2,
+        -2,
+        "tree"
+      ]
+    ],
+    "expectedLinks": 0
+  },
+  {
+    "name": "two-kinds-adjacent",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        1,
+        0,
+        "flower"
+      ]
+    ],
+    "expectedLinks": 1
+  },
+  {
+    "name": "three-kinds-mutual",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        1,
+        0,
+        "flower"
+      ],
+      [
+        0,
+        1,
+        "water"
+      ]
+    ],
+    "expectedLinks": 2
+  },
+  {
+    "name": "same-kind-not-counted",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        1,
+        0,
+        "tree"
+      ],
+      [
+        0,
+        1,
+        "flower"
+      ],
+      [
+        1,
+        1,
+        "flower"
+      ]
+    ],
+    "expectedLinks": 2
+  },
+  {
+    "name": "diagonal-not-counted",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        1,
+        1,
+        "flower"
+      ],
+      [
+        -1,
+        -1,
+        "water"
+      ]
+    ],
+    "expectedLinks": 0
+  },
+  {
+    "name": "before-removal",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        1,
+        0,
+        "flower"
+      ],
+      [
+        2,
+        0,
+        "water"
+      ]
+    ],
+    "expectedLinks": 2
+  },
+  {
+    "name": "after-removal",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        2,
+        0,
+        "water"
+      ]
+    ],
+    "expectedLinks": 0
+  },
+  {
+    "name": "checkerboard-4x4-no-duplicate-edges",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        0,
+        1,
+        "flower"
+      ],
+      [
+        0,
+        2,
+        "tree"
+      ],
+      [
+        0,
+        3,
+        "flower"
+      ],
+      [
+        1,
+        0,
+        "flower"
+      ],
+      [
+        1,
+        1,
+        "tree"
+      ],
+      [
+        1,
+        2,
+        "flower"
+      ],
+      [
+        1,
+        3,
+        "tree"
+      ],
+      [
+        2,
+        0,
+        "tree"
+      ],
+      [
+        2,
+        1,
+        "flower"
+      ],
+      [
+        2,
+        2,
+        "tree"
+      ],
+      [
+        2,
+        3,
+        "flower"
+      ],
+      [
+        3,
+        0,
+        "flower"
+      ],
+      [
+        3,
+        1,
+        "tree"
+      ],
+      [
+        3,
+        2,
+        "flower"
+      ],
+      [
+        3,
+        3,
+        "tree"
+      ]
+    ],
+    "expectedLinks": 24
+  }
+]

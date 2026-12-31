@@ -10,6 +10,7 @@
 - 2.1–2.5 核心開發里程碑完成；後續實機、玩家及正式發布另遵守 [發布門檻](docs/RELEASE-CHECKLIST.md)。
 - [ROADMAP.md](ROADMAP.md)：產品方向、版本規劃、技術提案、QA 與新對話交接。
 - [CHANGELOG.md](CHANGELOG.md)：版本紀錄。
+- [TODO.md](TODO.md)：2.6–5.0 逐項可執行待辦、驗收門檻與跨 Agent 交接（新接手者必讀）。
 
 ## 1.x 穩定版
 

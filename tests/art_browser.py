@@ -61,6 +61,7 @@ try:
   (out/'wildlife-frames.json').write_text(json.dumps(frames,indent=2))
   kinds={v.get('kind') for f in frames for v in f['visitors']}
   assert frames[0]['visitors'],frames
+  assert snap(p)['links']>0,'home full79 should show habitat links'
   positions=[tuple((round(v['point'][0],1),round(v['point'][1],1)) for v in f['visitors']) for f in frames]
   assert len(set(positions))>1,'visitor positions did not change across frames'
   assert not frame_errors,frame_errors
@@ -70,5 +71,5 @@ finally:
 
 # 2.6-dev.3: 30-minute long-run only when explicitly requested (runner limits).
 import os as _os, subprocess as _sp, sys as _sys
-if not _os.getenv('SW_SKIP_LONG'):
+if _os.getenv('SW_LONG_RUN'):
     _sp.run([_sys.executable, str(root/'tests'/'longrun_browser.py')], check=True)
