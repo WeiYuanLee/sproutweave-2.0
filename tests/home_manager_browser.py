@@ -10,7 +10,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=roo
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/?home&fallback';results=[]
 def profile(stage,claimed,lang='zh-Hant'):
- return {'version':6,'journal':{},'expeditions':{},'records':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':lang,'sound':False,'reducedMotion':True},'home':{'stage':stage,'objects':[['0,0','tree'],['0,1','flower']]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(claimed)},'collections':[]}
+ return {'version':6,'journal':{},'expeditions':{},'records':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':lang,'sound':False,'reducedMotion':True,'quality':'high'},'home':{'stage':stage,'objects':[['0,0','tree'],['0,1','flower']]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(claimed)},'collections':[]}
 def setup(b,w,h,touch,pr):
  p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
  p.add_init_script("if(!localStorage.getItem('sproutweave.2.profile.v1'))localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(pr))+")")
@@ -23,7 +23,7 @@ try:
   b=pw.chromium.launch(**opts)
   for name,w,h,touch,lang in [('portrait',390,844,True,'zh-Hant'),('compact',320,640,True,'zh-Hant'),('landscape',844,390,True,'zh-Hant'),('desktop',1280,800,False,'zh-Hant'),('english',320,640,True,'en')]:
    p,errors=setup(b,w,h,touch,profile(2,6,lang))
-   assert '1 / 4' in p.locator('#homeStock').inner_text()
+   assert '1 / 4' in p.locator('#homeStock').inner_text(),(name,p.locator('#homeStock').inner_text())
    assert '3' in p.locator('#homeExpansionHint').inner_text()
    assert p.locator('#expand').is_disabled() and p.locator('#earnSeeds').is_visible()
    assert p.locator('#homeInfo').evaluate("(el)=>getComputedStyle(el).display")=='grid'
@@ -41,6 +41,11 @@ try:
    assert p.evaluate('sproutDebug.snapshot().profile.home.stage')==2
    assert not errors,errors
    results.append({'device':name,'status':'PASS','metrics':metrics});print(name,'PASS',flush=True);p.close()
+  p,errors=setup(b,390,844,True,profile(2,8))
+  assert p.locator('#earnSeeds').inner_text()=='前往群島'
+  p.locator('#earnSeeds').click()
+  assert p.locator('.expedition-card').count()==5 and p.evaluate('sproutDebug.snapshot().inHome')
+  assert not errors,errors;results.append({'device':'expedition shortcut','status':'PASS'});print('expedition shortcut PASS',flush=True);p.close()
   p,errors=setup(b,390,844,True,profile(1,5))
   assert '3 / 3' in p.locator('#homeStock').inner_text();assert p.locator('#expand').is_enabled() and p.locator('#earnSeeds').is_hidden()
   p.locator('#expand').click();assert p.evaluate('sproutDebug.snapshot().profile.home.stage')==2
