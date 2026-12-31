@@ -1,0 +1,98 @@
+name: Validate 2.6-dev.2 P2 candidate
+on:
+  push:
+    branches: [dev/2.6-p2-ux]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [animation, guidance, core, extended, desktop-smoke, quality-p1, p2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build && npm run build:playables
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Browser acceptance
+        shell: bash
+        run: |
+          set -euxo pipefail
+          case "${{ matrix.suite }}" in
+            animation) suites="art_browser wildlife_browser" ;;
+            guidance) suites="guidance_browser ux_browser home_manager_browser" ;;
+            core) suites="challenge_browser journey_browser content_browser expedition_browser world_browser home_browser" ;;
+            extended) suites="homestead_browser behavior_browser platform_browser discovery_browser beta_browser diagnostic_browser" ;;
+            desktop-smoke) suites="browser_smoke" ;;
+            quality-p1) suites="quality_p1_browser" ;;
+            p2) suites="p2_browser" ;;
+          esac
+          for script in $suites; do python "tests/$script.py"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-${{ matrix.suite }}
+          path: test-results/
+  compare-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: f08288ea6f109ee2f36dd30f8af7a5793fdb6ea5
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - run: cd baseline && npm ci && npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python tests/art_compare.py portrait baseline/dist
+        env:
+          SW_PAIRED_REPEAT: 1
+          BASELINE_LABEL: 2.6-dev.1 baseline
+          CANDIDATE_LABEL: 2.6-dev.2 candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-mobile-compare
+          path: test-results/
+  compare-shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: f08288ea6f109ee2f36dd30f8af7a5793fdb6ea5
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - run: cd baseline && npm ci && npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python tests/p2_browser.py baseline/dist before --shots-only
+      - run: python tests/p2_browser.py dist after --shots-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-before-after
+          path: test-results/
