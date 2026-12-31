@@ -34,8 +34,9 @@ try:
   b=pw.chromium.launch(**opts)
   for scene in ('living','full79'):
    for mode in ('high','low','2.5D'):
-    records=[]
-    for version in ('before','after'):
+    runs={'before':[],'after':[]}
+    order=('before','after','after','before') if os.getenv('SW_PAIRED_REPEAT') and scene=='living' and mode=='high' else ('before','after')
+    for version in order:
      p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
      p.add_init_script("localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(profile))+");window.canvasClears=0;const orig=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.parentElement?.id==='view')window.canvasClears++;return orig.apply(this,a)}")
      suffix='?bench&home' if scene=='living' else '?bench&full&expanded'
@@ -53,9 +54,14 @@ try:
       samples.append(snap(p)['fps']);clears.append(round((end['n']-start['n'])*1000/(end['t']-start['t']),1))
      p.screenshot(path=out/f'{device}-{scene}-{mode}-{version}.png')
      # Actual screenshots with natural motion, no debug mutation.
-     records.append(dict(version=version,raf=samples,median_raf=statistics.median(samples),canvas2d_draws=clears if mode=='2.5D' else None,render_pixels=st['renderPixels'],drawCalls=st['drawCalls'],triangles=st['triangles'],objects=len(st['objects']),ecology=st['ecology']['score'],visitors=len(st['visitors'])))
+     run=dict(version=version,raf=samples,median_raf=statistics.median(samples),canvas2d_draws=clears if mode=='2.5D' else None,render_pixels=st['renderPixels'],drawCalls=st['drawCalls'],triangles=st['triangles'],objects=len(st['objects']),ecology=st['ecology']['score'],visitors=len(st['visitors']))
+     runs[version].append(run);print(device,scene,mode,version,'samples',samples,'drawCalls',st['drawCalls'],'triangles',st['triangles'],'pixels',st['renderPixels'],flush=True)
      assert not errors,errors;p.close()
-    row=compare_rows(mode,scene,records);results.append(row);print(device,scene,mode,'median RAF',records[0]['median_raf'],'→',records[1]['median_raf'],'ratio',row['ratio'],flush=True)
+    records=[]
+    for version in ('before','after'):
+     combined=[v for run in runs[version] for v in run['raf']]
+     records.append(dict(runs[version][-1],raf=combined,median_raf=statistics.median(combined),repeated_runs=runs[version]))
+    row=compare_rows(mode,scene,records);row['order']=order;results.append(row);print(device,scene,mode,'median RAF',records[0]['median_raf'],'→',records[1]['median_raf'],'ratio',row['ratio'],flush=True)
     imgs=[Image.open(out/f'{device}-{scene}-{mode}-{v}.png').convert('RGB') for v in ('before','after')]
     canvas=Image.new('RGB',(imgs[0].width*2,imgs[0].height+32),'#e9eadf');d=ImageDraw.Draw(canvas)
     for i,img in enumerate(imgs):

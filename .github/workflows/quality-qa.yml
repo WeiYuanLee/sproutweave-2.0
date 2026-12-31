@@ -62,6 +62,7 @@ jobs:
       - run: pip install playwright pillow && python -m playwright install --with-deps chromium
       - run: python tests/art_compare.py portrait baseline/dist
         env:
+          SW_PAIRED_REPEAT: 1
           BASELINE_LABEL: 2.6-dev.0 baseline
           CANDIDATE_LABEL: 2.6-dev.1 candidate
       - uses: actions/upload-artifact@v4
