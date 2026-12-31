@@ -78,6 +78,12 @@ try:
             assert '三星門檻' in p.locator('#score').inner_text()
             assert '剩餘工具' in p.locator('#remainingTools').inner_text()
             assert p.locator('#remainingTools').is_visible(), 'remaining tools must not be collapsed'
+            hit = p.evaluate("""() => {const [x,y]=sproutDebug.cellScreen(0,0);const el=document.elementFromPoint(x,y);
+              const home=document.querySelector('#home').getBoundingClientRect();
+              const hel=document.elementFromPoint(home.x+home.width/2,home.y+home.height/2);
+              return {cell:el&&el.tagName,home:hel&&hel.id}}()""")
+            assert hit['cell'] == 'CANVAS', (name, hit)
+            assert hit['home'] == 'home', (name, hit)
             guide_box = p.locator('#placementGuide').bounding_box()
             assert guide_box['y'] + guide_box['height'] <= h, (name, guide_box)
             # two-step input A: tap preview, tap same cell to confirm
