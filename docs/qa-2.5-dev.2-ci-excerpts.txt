@@ -1,0 +1,126 @@
+RUN 1
+2026-12-31T01:08:53.6445244Z ℹ tests 24
+2026-12-31T01:08:53.6446438Z ℹ pass 24
+2026-12-31T01:08:53.6447093Z ℹ fail 0
+2026-12-31T01:09:19.1349541Z === ux_browser ===
+2026-12-31T01:09:23.4943254Z {'device': 'desktop', 'status': 'PASS', 'missionHeight': 124.1875, 'mission_fraction': 0.155, 'mode': 'WebGL'}
+2026-12-31T01:09:26.6539192Z {'device': 'portrait', 'status': 'PASS', 'missionHeight': 109.1875, 'mission_fraction': 0.129, 'mode': 'WebGL'}
+2026-12-31T01:09:29.6986050Z {'device': 'landscape', 'status': 'PASS', 'missionHeight': 108, 'mission_fraction': 0.277, 'mode': 'WebGL'}
+2026-12-31T01:09:32.9748826Z {'device': 'compact', 'status': 'PASS', 'missionHeight': 109.1875, 'mission_fraction': 0.146, 'mode': '2.5D'}
+2026-12-31T01:09:36.5922755Z {'device': 'fallback', 'status': 'PASS', 'missionHeight': 109.1875, 'mission_fraction': 0.129, 'mode': '2.5D'}
+2026-12-31T01:09:37.4542107Z === challenge_browser ===
+2026-12-31T01:09:46.0963761Z {'device': 'desktop', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+2026-12-31T01:09:51.6627654Z {'device': 'portrait', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+2026-12-31T01:09:57.6961499Z {'device': 'landscape', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+2026-12-31T01:10:06.0450395Z {'device': 'fallback', 'levels': 8, 'stars': 24, 'undo': 'PASS', 'status': 'PASS'}
+2026-12-31T01:10:06.3744851Z === home_browser ===
+2026-12-31T01:10:12.9011861Z {'device': 'desktop', 'status': 'PASS'}
+2026-12-31T01:10:17.0831650Z {'device': 'portrait', 'status': 'PASS'}
+2026-12-31T01:10:21.1650256Z {'device': 'landscape', 'status': 'PASS'}
+2026-12-31T01:10:26.4672879Z {'device': 'fallback', 'status': 'PASS'}
+2026-12-31T01:10:28.2499643Z === homestead_browser ===
+2026-12-31T01:10:33.3591925Z {'device': 'desktop', 'mode': 'WebGL', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+2026-12-31T01:10:37.0237519Z {'device': 'portrait', 'mode': 'WebGL', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+2026-12-31T01:10:40.3729258Z {'device': 'landscape', 'mode': 'WebGL', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+2026-12-31T01:10:44.6335194Z {'device': 'fallback', 'mode': '2.5D', 'capacity': 79, 'photo': '1200x800 PNG', 'status': 'PASS'}
+2026-12-31T01:10:45.4616389Z === behavior_browser ===
+2026-12-31T01:10:52.6594147Z {'device': 'desktop', 'mode': 'WebGL', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+2026-12-31T01:10:57.9665651Z {'device': 'portrait', 'mode': 'WebGL', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+2026-12-31T01:11:02.8121526Z {'device': 'landscape', 'mode': 'WebGL', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+2026-12-31T01:11:10.7205436Z {'device': 'fallback', 'mode': '2.5D', 'species': 9, 'reduced_motion': 'PASS', 'status': 'PASS'}
+2026-12-31T01:11:11.6040378Z === expedition_browser ===
+2026-12-31T01:11:19.9492322Z {'device': 'desktop', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+2026-12-31T01:11:27.1927949Z {'device': 'portrait', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+2026-12-31T01:11:32.5453180Z {'device': 'landscape', 'mode': 'WebGL', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+2026-12-31T01:11:41.6618697Z {'device': 'fallback', 'mode': '2.5D', 'solved': 5, 'rewards': 5, 'status': 'PASS'}
+2026-12-31T01:11:42.5698313Z === world_browser ===
+2026-12-31T01:11:46.1959942Z {'device': 'desktop', 'status': 'PASS', 'mode': 'WebGL'}
+2026-12-31T01:11:48.5341134Z {'device': 'portrait', 'status': 'PASS', 'mode': 'WebGL'}
+2026-12-31T01:11:50.5813458Z {'device': 'landscape', 'status': 'PASS', 'mode': 'WebGL'}
+2026-12-31T01:11:52.9764687Z {'device': 'fallback', 'status': 'PASS', 'mode': '2.5D'}
+2026-12-31T01:11:53.7674042Z === platform_browser ===
+2026-12-31T01:11:56.5853086Z {'case': 'mock-success', 'status': 'PASS'}
+2026-12-31T01:11:57.6993214Z {'case': 'mock-load-error', 'status': 'PASS'}
+2026-12-31T01:11:57.9843936Z {'case': 'missing-platform', 'status': 'PASS'}
+2026-12-31T01:11:58.4654245Z === content_browser ===
+2026-12-31T01:12:04.8794738Z {'device': 'desktop', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+2026-12-31T01:12:08.7497910Z {'device': 'portrait', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+2026-12-31T01:12:12.5480000Z {'device': 'landscape', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+2026-12-31T01:12:17.1567199Z {'device': 'fallback', 'status': 'PASS', 'rotating': 2, 'locale': 'zh-Hant/en'}
+2026-12-31T01:12:17.3191573Z === discovery_browser ===
+2026-12-31T01:12:22.8888087Z {'device': 'desktop', 'discovered': 6, 'status': 'PASS'}
+2026-12-31T01:12:26.6701336Z {'device': 'portrait', 'discovered': 6, 'status': 'PASS'}
+2026-12-31T01:12:30.3185146Z {'device': 'landscape', 'discovered': 6, 'status': 'PASS'}
+2026-12-31T01:12:35.1902629Z {'device': 'fallback', 'discovered': 6, 'status': 'PASS'}
+2026-12-31T01:12:36.0126529Z === beta_browser ===
+2026-12-31T01:12:38.4577891Z {'case': '270x960', 'status': 'PASS'}
+2026-12-31T01:12:39.3554633Z {'case': '320x746', 'status': 'PASS'}
+2026-12-31T01:12:40.6928004Z {'case': '390x844', 'status': 'PASS'}
+2026-12-31T01:12:41.9032134Z {'case': '540x720', 'status': 'PASS'}
+2026-12-31T01:12:43.0482556Z {'case': '600x600', 'status': 'PASS'}
+2026-12-31T01:12:44.2486412Z {'case': '720x540', 'status': 'PASS'}
+2026-12-31T01:12:45.3384529Z {'case': '844x390', 'status': 'PASS'}
+2026-12-31T01:12:46.2006105Z {'case': '960x270', 'status': 'PASS'}
+2026-12-31T01:12:50.6047765Z {'case': 'cold-1280-WebGL', 'seconds': 2.18, 'status': 'PASS'}
+2026-12-31T01:12:52.8868154Z {'case': 'cold-390-WebGL', 'seconds': 2.23, 'status': 'PASS'}
+2026-12-31T01:12:55.2938222Z {'case': 'cold-390-fallback', 'seconds': 2.15, 'status': 'PASS'}
+2026-12-31T01:13:09.8370045Z {'case': '60 build/undo cycles', 'heap_before': 10000000, 'heap_after': 10000000, 'status': 'PASS'}
+2026-12-31T01:13:10.4288156Z === browser_smoke ===
+2026-12-31T01:13:32.6979609Z {"device": "desktop", "mode": "WebGL", "baseline": [12, 11, 12], "loaded": [10, 12, 11], "low": [9, 28, 29], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+2026-12-31T01:13:51.8233457Z {"device": "mobile", "mode": "WebGL", "baseline": [20, 20, 20], "loaded": [20, 19, 19], "low": [35, 48, 48], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+2026-12-31T01:14:35.6459354Z playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+2026-12-31T01:14:35.6464639Z       - <span id="fps">15 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6468758Z       - <span id="fps">15 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6472389Z       - <span id="fps">14 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6475900Z       - <span id="fps">18 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6479776Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6483432Z       - <span id="fps">17 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6487201Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6493529Z       - <span id="fps">17 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6498383Z       - <span id="fps">17 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6501218Z       - <span id="fps">17 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6503908Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6506418Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6509322Z       - <span id="fps">17 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6511764Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6514237Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6516694Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6519348Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6521929Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6524511Z       - <span id="fps">17 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6527260Z       - <span id="fps">17 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6529739Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6532173Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6534639Z       - <span id="fps">16 FPS</span> from <div class="telemetry">…</div> subtree intercepts pointer events
+2026-12-31T01:14:35.6714867Z === diagnostic_browser ===
+2026-12-31T01:14:43.2946335Z [{'mode': 'WebGL', 'status': 'PASS'}, {'mode': 'fallback', 'status': 'PASS'}]
+
+RUN 2
+2026-12-31T01:15:57.2102847Z ℹ tests 24
+2026-12-31T01:15:57.2103828Z ℹ pass 24
+2026-12-31T01:15:57.2104216Z ℹ fail 0
+2026-12-31T01:16:29.7457096Z === ux_browser ===
+2026-12-31T01:16:32.9357421Z {'device': 'desktop', 'status': 'PASS', 'missionHeight': 124.1875, 'mission_fraction': 0.155, 'mode': 'WebGL'}
+2026-12-31T01:16:35.4092174Z {'device': 'portrait', 'status': 'PASS', 'missionHeight': 109.1875, 'mission_fraction': 0.129, 'mode': 'WebGL'}
+2026-12-31T01:16:37.5431115Z {'device': 'landscape', 'status': 'PASS', 'missionHeight': 108, 'mission_fraction': 0.277, 'mode': 'WebGL'}
+2026-12-31T01:16:39.8197805Z {'device': 'compact', 'status': 'PASS', 'missionHeight': 109.1875, 'mission_fraction': 0.146, 'mode': '2.5D'}
+2026-12-31T01:16:42.7696855Z {'device': 'fallback', 'status': 'PASS', 'missionHeight': 109.1875, 'mission_fraction': 0.129, 'mode': '2.5D'}
+2026-12-31T01:16:43.2339543Z === journey_browser ===
+2026-12-31T01:16:46.1946795Z {'device': 'desktop', 'status': 'PASS', 'period': 'seasonal-8107', 'biome': 'tropical', 'migration': 'v7 to v8', 'stamps': 1}
+2026-12-31T01:16:48.1008832Z {'device': 'portrait', 'status': 'PASS', 'period': 'seasonal-8107', 'biome': 'tropical', 'migration': 'v7 to v8', 'stamps': 1}
+2026-12-31T01:16:49.8980462Z {'device': 'landscape', 'status': 'PASS', 'period': 'seasonal-8107', 'biome': 'tropical', 'migration': 'v7 to v8', 'stamps': 1}
+2026-12-31T01:16:51.9879436Z {'device': 'fallback', 'status': 'PASS', 'period': 'seasonal-8107', 'biome': 'tropical', 'migration': 'v7 to v8', 'stamps': 1}
+2026-12-31T01:16:52.7864152Z === browser_smoke ===
+2026-12-31T01:17:11.7595368Z {"device": "desktop", "mode": "WebGL", "baseline": [18, 17, 18], "loaded": [17, 18, 17], "low": [24, 42, 42], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+2026-12-31T01:17:29.0341757Z {"device": "mobile", "mode": "WebGL", "baseline": [30, 31, 30], "loaded": [27, 28, 28], "low": [50, 60, 60], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+2026-12-31T01:17:46.4308788Z {"device": "landscape", "mode": "WebGL", "baseline": [28, 28, 28], "loaded": [26, 26, 26], "low": [34, 60, 60], "calls_before": 28, "calls_after": 30, "triangles_after": 13372, "status": "PASS"}
+2026-12-31T01:17:58.5537545Z {"device": "fallback", "mode": "2.5D", "baseline": [60, 60, 60], "loaded": [60, 60, 60], "low": null, "calls_before": null, "calls_after": null, "triangles_after": null, "status": "PASS"}
+2026-12-31T01:18:01.7625711Z === diagnostic_browser ===
+2026-12-31T01:18:06.7958659Z [{'mode': 'WebGL', 'status': 'PASS'}, {'mode': 'fallback', 'status': 'PASS'}]
+2026-12-31T01:18:28.9518397Z {'device': 'desktop', 'objects': 59, 'high': [12, 11, 11, 11, 11], 'low': [34, 34, 33, 33, 34], 'drawCalls': 43, 'triangles': 38612, 'lowDrawCalls': 41, 'lowTriangles': 12592, 'lowPixels': 239553}
+2026-12-31T01:18:50.2760064Z {'device': 'portrait', 'objects': 59, 'high': [16, 17, 16, 17, 17], 'low': [50, 50, 51, 51, 50], 'drawCalls': 43, 'triangles': 38612, 'lowDrawCalls': 41, 'lowTriangles': 12592, 'lowPixels': 237327}
+2026-12-31T01:19:11.5693333Z {'device': 'landscape', 'objects': 59, 'high': [15, 15, 15, 15, 15], 'low': [48, 48, 47, 48, 48], 'drawCalls': 43, 'triangles': 38612, 'lowDrawCalls': 41, 'lowTriangles': 12592, 'lowPixels': 237327}
+2026-12-31T01:19:34.0829776Z {'device': 'desktop', 'objects': 79, 'high': [11, 11, 11, 11, 11], 'low': [32, 32, 32, 32, 32], 'drawCalls': 45, 'triangles': 40348, 'status': 'PASS'}
+2026-12-31T01:19:55.2349503Z {'device': 'portrait', 'objects': 79, 'high': [16, 17, 17, 17, 17], 'low': [46, 45, 47, 47, 45], 'drawCalls': 45, 'triangles': 40348, 'status': 'PASS'}
+2026-12-31T01:20:16.4255481Z {'device': 'landscape', 'objects': 79, 'high': [15, 15, 15, 15, 15], 'low': [44, 45, 44, 45, 45], 'drawCalls': 45, 'triangles': 40348, 'status': 'PASS'}
+2026-12-31T01:20:27.9707467Z {'device': 'fallback', 'objects': 79, 'high': [12, 60, 60, 60, 60], 'low': None, 'drawCalls': None, 'triangles': None, 'status': 'PASS'}
