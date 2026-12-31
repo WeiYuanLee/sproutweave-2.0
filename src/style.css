@@ -131,3 +131,19 @@ dialog{background:var(--ui-paper);color:var(--ui-ink);border:1px solid var(--ui-
 /* Diagnostic text must never consume touches or cover the camera controls. */
 .telemetry{pointer-events:none}
 @media(max-height:520px) and (orientation:landscape){.diagnosticUI .telemetry{top:auto;bottom:8px;right:8px;flex-direction:row}}
+/* 2.5-dev.3: actual route, optional habitat hints and visible wildlife. */
+.worldNav #currentNav{background:transparent;color:var(--ui-ink)}
+#stage .worldNav button[aria-current=page]{background:var(--ui-green);color:#fff}
+.mission #wildlifeOpen{margin-left:auto;min-height:44px;min-width:44px;padding:5px 8px;border-radius:10px;background:var(--ui-soft);color:var(--ui-ink);font-size:11px;font-weight:750;white-space:nowrap}
+#stage[data-play-mode=challenge] #hint{max-width:100%;text-align:center}
+#wildlifeDialog{width:min(420px,calc(100% - 24px));max-height:80dvh;overflow:auto}
+#wildlifeDialog h3{font-size:15px;margin:16px 0 8px}
+#habitatRules{padding-left:20px;font-size:13px;line-height:1.7;color:var(--ui-muted)}
+.wildlife-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--ui-line)}
+#animalMarker{position:absolute;z-index:2;transform:translate(-50%,calc(-100% - 12px));pointer-events:none;background:#fff8d7;color:#264d37;border:1px solid #d3b765;border-radius:11px;padding:7px 10px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 2px 12px #274a3850}
+#animalMarker::after{content:'';position:absolute;left:50%;bottom:-17px;width:17px;height:17px;transform:translateX(-50%);border:2px solid #fff0a2;border-radius:50%;box-shadow:0 0 0 2px #3c705b}
+#animalMarker.arrival::after{animation:animalPulse .8s ease-out 3}
+@keyframes animalPulse{0%{box-shadow:0 0 0 2px #3c705b}100%{box-shadow:0 0 0 13px transparent}}
+@media(prefers-reduced-motion:reduce){#animalMarker.arrival::after{animation:none}}
+body.reduced #animalMarker.arrival::after{animation:none}
+@media(max-height:520px) and (orientation:landscape){#stage[data-play-mode=challenge] #hint{display:block;font-size:10px;padding:3px 8px}.mission #wildlifeOpen{padding:3px 5px;font-size:10px}}
