@@ -1,22 +1,44 @@
-name: P1 quality reproduction
+name: Validate 2.6-dev.1 quality candidate
 on:
   push:
     branches: [dev/2.6-quality]
+permissions:
+  contents: read
 jobs:
-  baseline:
+  regression:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [animation, guidance, core, extended, desktop-smoke, quality-p1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci && npm run build
-      - run: node --test tests/quality_p1.test.js
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build && npm run build:playables
       - uses: actions/setup-python@v5
-        if: always()
         with:
           python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Browser acceptance
+        shell: bash
+        run: |
+          set -euxo pipefail
+          case "${{ matrix.suite }}" in
+            animation) suites="art_browser wildlife_browser" ;;
+            guidance) suites="guidance_browser ux_browser home_manager_browser" ;;
+            core) suites="challenge_browser journey_browser content_browser expedition_browser world_browser home_browser" ;;
+            extended) suites="homestead_browser behavior_browser platform_browser discovery_browser beta_browser diagnostic_browser" ;;
+            desktop-smoke) suites="browser_smoke" ;;
+            quality-p1) suites="quality_p1_browser" ;;
+          esac
+          for script in $suites; do python "tests/$script.py"; done
+      - uses: actions/upload-artifact@v4
         if: always()
-      - run: python tests/quality_p1_browser.py
-        if: always()
+        with:
+          name: qa-${{ matrix.suite }}
+          path: test-results/

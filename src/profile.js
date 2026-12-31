@@ -31,8 +31,23 @@ export function validate(raw){
  // Collection identifiers are isolated from challenge placement or reward records.
  if(raw.collections.some(k=>typeof k!=='string'||!SPECIES.some(s=>s.id===k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];if(raw.version>=6){if(!raw.journal||typeof raw.journal!=='object'||Array.isArray(raw.journal))throw Error('Invalid journal');for(const [id,entry] of Object.entries(raw.journal)){if(!p.collections.includes(id)||!entry||!Object.hasOwn(SEASONS,entry.season))throw Error('Invalid observation');p.journal[id]={season:entry.season,...validateWorld(entry)}}}return p
 }
-export function read(storage){try{const raw=storage.getItem(SAVE_KEY);return {profile:raw?validate(JSON.parse(raw)):fresh(),error:null}}catch(e){return{profile:fresh(),error:'存檔無法讀取，暫時以新島遊玩；原存檔不會被覆寫。'}}}
-export function write(storage,p){try{storage.setItem(SAVE_KEY,JSON.stringify(validate(p)));return true}catch{return false}}
+export function read(storage){let raw;try{raw=storage.getItem(SAVE_KEY)??null;return {profile:raw===null?fresh():validate(JSON.parse(raw)),error:null,raw}}catch{return{profile:fresh(),raw,error:'存檔無法讀取，暫時以新島遊玩；原存檔不會被覆寫。'}}}
+export function write(storage,p,expected){try{if(arguments.length>=3&&(storage.getItem(SAVE_KEY)??null)!==expected)return false;storage.setItem(SAVE_KEY,JSON.stringify(validate(p)));return true}catch{return false}}
+// A session owns the exact raw bytes it read or last committed. Never adopt
+// another tab's revision automatically; Web Locks serializes cooperating tabs.
+export function localSaveSession(storage,loaded,lock=fn=>fn()){
+ let expected=loaded.raw,blocked=Boolean(loaded.error);
+ return {get expected(){return expected},get blocked(){return blocked},
+  save(p,{reset=false}={}){return lock(()=>{
+   if(expected===undefined||blocked&&!reset)return {ok:false,reason:'protected'};
+   try{
+    if((storage.getItem(SAVE_KEY)??null)!==expected)return {ok:false,reason:'conflict'};
+    const raw=JSON.stringify(validate(p));storage.setItem(SAVE_KEY,raw);expected=raw;blocked=false;return {ok:true};
+   }catch{return {ok:false,reason:'failed'}}
+  })},
+  original(){try{return storage.getItem(SAVE_KEY)??null}catch{return null}}
+ };
+}
 export function claim(p,challenge){if(!challenge.complete||challenge.stars<2)return false;if(challenge.special?.kind==='expedition'){const k=challenge.special.id;if(!expeditionById(k))return false;const old=p.expeditions[k];p.expeditions[k]=Math.max(old||0,challenge.stars);return !old}if(challenge.special){const k=challenge.special.id,parsed=parsePeriodId(k);if(!parsed||parsed.kind!==challenge.special.kind)return false;const first=addPeriod(p.journey,parsed.kind,parsed.token),old=p.records[k];p.records[k]=Math.max(old||0,challenge.stars);for(const kind of KINDS.map(k=>k+'-')){const keys=Object.keys(p.records).filter(k=>k.startsWith(kind)).sort((a,b)=>Number(a.split('-')[1])-Number(b.split('-')[1]));for(const drop of keys.slice(0,Math.max(0,keys.length-60)))delete p.records[drop]}return first}const k=String(challenge.index),old=p.challenges[k];p.challenges[k]={stars:Math.max(old?.stars||0,challenge.stars),claimed:true};return !old}
 export function expand(p){const next=p.home.stage;if(next>=MAX_HOME_STAGE||currency(p)<EXPANSION_COST[next])return false;p.home.stage++;return true}
 export class HomeIsland extends Island{

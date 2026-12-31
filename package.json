@@ -1,6 +1,6 @@
 {
   "name": "sproutweave-2-0",
-  "version": "2.6.0-dev.0",
+  "version": "2.6.0-dev.1",
   "description": "",
   "directories": {
     "doc": "docs",
@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/rules.test.js",
+    "test": "node --test tests/*.test.js",
     "build:playables": "vite build --mode playables --outDir dist-playables",
     "package:playables": "npm run build:playables && python3 scripts/package_playables.py"
   },

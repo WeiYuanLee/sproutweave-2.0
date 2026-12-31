@@ -3,14 +3,14 @@ import {fresh,validate} from './profile.js';
 export function createCloudAdapter(api){
  let loaded=false,tail=Promise.resolve(),last=null,language='en',langTag='en',audio=true;
  const active=Boolean(api?.IN_PLAYABLES_ENV);
- const state={active,profile:null,error:null,get audio(){return audio},get language(){return language},get loaded(){return loaded}};
+ const state={active,profile:null,error:null,raw:undefined,get audio(){return audio},get language(){return language},get loaded(){return loaded}};
  state.prepare=async()=>{
   if(!active)return state;
   api.game.firstFrameReady();
   try{langTag=await api.system.getLanguage();language=/^zh(?:-Hant|-TW|-HK|-MO)/i.test(langTag)?'zh-Hant':'en'}catch{language='en'}
   try{audio=api.system.isAudioEnabled()!==false}catch{audio=false}
   try{
-   const raw=await api.game.loadData();const p=raw?JSON.parse(raw):fresh();if(p.version>=3)p.settings={...p.settings,lang:language};state.profile=validate(p);state.profile.settings.lang=language;loaded=true;
+   const raw=await api.game.loadData();state.raw=raw;const p=raw?JSON.parse(raw):fresh();if(p.version>=3)p.settings={...p.settings,lang:language};state.profile=validate(p);state.profile.settings.lang=language;loaded=true;
   }catch{state.profile=fresh();state.profile.settings.lang=language;state.error='雲端存檔無法讀取 · 本次進度僅保留在記憶體'}
   return state;
  };
