@@ -58,6 +58,7 @@ try:
         if os.environ.get('CHROMIUM_PATH'): opts['executable_path'] = os.environ['CHROMIUM_PATH']
         b = pw.chromium.launch(**opts)
         for name, w, h, touch, fb in sizes:
+            failures_before = len(failures)
             p = b.new_page(viewport={'width': w, 'height': h}, has_touch=touch,
                            is_mobile=touch, device_scale_factor=1)
             errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
@@ -104,6 +105,9 @@ try:
               const b=document.querySelector('.camera').getBoundingClientRect();
               return a.width&&b.width&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height})()""")
             if pc: failures.append((name, 'placeOverCamera'))
+            center_hit = p.evaluate("""(() => {const r=document.querySelector('#place').getBoundingClientRect();
+              const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return el&&el.id})()""")
+            if center_hit != 'place': failures.append((name, 'placeCenterHit', center_hit))
             shot(p, f'{name}-preview')
             tap_cell(p, 0, 0, touch)
             assert snap(p)['planted'] == 1, 'tap-same-cell confirm failed'
@@ -205,7 +209,7 @@ try:
             assert 'sunreef' not in snap(p)['profile']['expeditions'], 'discard must not credit'
             assert not snap(p)['challenge']['complete']
             assert not errors, errors
-            results.append(dict(device=name, status='PASS', mode=snap(p)['mode']))
+            results.append(dict(device=name, status='PASS' if len(failures) == failures_before else 'FAIL', mode=snap(p)['mode'], failures=failures[failures_before:]))
             print(results[-1], flush=True); p.close()
         # journey: real rotating solutions, unclaimed-leave guard, no seeds
         if not shots_only:
@@ -269,6 +273,10 @@ try:
             cdp.send('Input.dispatchTouchEvent', {'type': 'touchCancel', 'touchPoints': []})
             p.wait_for_timeout(150)
             assert snap(p)['planted'] == 3
+            toast_overlap = p.evaluate("""(() => {const t=document.querySelector('#toast').getBoundingClientRect();
+              const c=document.querySelector('.camera').getBoundingClientRect();
+              return t.width&&c.width&&t.x<c.x+c.width&&c.x<t.x+t.width&&t.y<c.y+c.height&&c.y<t.y+t.height})()""")
+            if toast_overlap: failures.append(('gesture-960x270', 'toastOverCamera'))
             shot(p, 'gesture-960x270-done')
             assert not errors, errors
             results.append(dict(device='gesture-960x270', status='PASS'))

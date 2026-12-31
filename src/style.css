@@ -285,5 +285,9 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
  #homeScore{display:none}
 }
 @media (max-height:520px){
- #toast,#toast:has(+ .bottom #place:not([hidden])){left:auto;right:12px;top:auto;bottom:calc(168px + env(safe-area-inset-bottom));max-width:36vw;text-align:right}
+ #toast,#toast:has(+ .bottom #place:not([hidden])){left:auto;right:calc(max(8px,env(safe-area-inset-right)) + 56px);top:auto;bottom:calc(168px + env(safe-area-inset-bottom));max-width:min(36vw,320px);text-align:right}
+}
+
+@media (max-width:430px) and (orientation:portrait){
+ .bottom>.contextActions{left:0;right:auto}
 }
