@@ -34,3 +34,7 @@ CI artifact `qa-p2`（各尺寸 first／preview／complete／leave-confirm／hom
 - 第 9 輪 `52964234916`（9f8e6e6）：9/9 PASS、P2 15/15、效能 gate 全過；qa-p2 18330106602 人工實看發現 320×568 完成畫面三棵樹仍被任務卡遮住、確認鈕與鏡頭鈕重疊，960×270 toast／動物標籤疊 nav。收尾修正：極小直向全寬矮任務條、framing 依 header/mission/bottom 實際 rect 計算（resize/route 更新、玩家 pan/zoom 不覆蓋、pending 不跳鏡頭）、確認／鏡頭／toast 固定分區、測試改測樹冠 propScreen 與 HUD rect 重疊。結果待本輪 CI 與截圖實看。
 - 第 10 輪 `52972693130`（2587f61）：8/9，P2 僅 compact markerOverMission。
 - 第 11 輪 `52981386023`（a5bc944）：8/9，P2 僅 portrait/fallback 390×844 placeOverCamera（確認列右側定位未涵蓋高直向）；320 ring／樹冠／容量 2/15 已改善。修正：確認列左側定位獨立為 max-width:430 直向不限高；短橫向 toast 右側預留 camera 56px；測試逐 case 寫 PASS/FAIL 與 rect、pending 時驗 place 中心命中、960 toast 與 camera 不疊。9/9 且無可操作性阻礙即結束 P2。
+
+## 正式驗收
+
+- b2ea830 / CI `52990250163`：9/9 PASS；qa-p2 18339708040 15/15 PASS，320/390 直向、844/960 橫向、桌機、兩種滿島 PNG 人工實看通過。ABBA 18340311791 全 6 場景 gate PASS：living high 32.5→32、low 56.5→56、full79 high 21→21、low 37→37、2.5D 皆 60→60（SwiftShader 軟體渲染）。**P2 候選通過**，未合併 main、未發布。

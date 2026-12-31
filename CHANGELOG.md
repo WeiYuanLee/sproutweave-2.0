@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6-dev.3 — natural art and long-run stability candidate
+
+- P2 正式驗收：b2ea830 / CI 52990250163 9/9 PASS，qa-p2 18339708040 15/15，ABBA 18340311791 全 gate PASS。
+- 樹冠 2–3 種非純球輪廓與高度、固定 seed 自然偏移；草甸花叢位置/高度變化；水岸蘆草依連通邊界。只改視覺，不改規則、格位、命中、物種、計分或 v8 存檔；低畫質不堆模型。
+- 新增 `tests/longrun_browser.py` 30 分鐘滿 79 長測（每分鐘 RAF/P50/P95/heap/drawCalls/tri/pixels/saveCalls=0，含 pan/zoom、季節、前後景恢復）；以 `SW_LONG_RUN=1` 顯式執行，CI runner 不跑長測，實機仍為 release gate。
+
 ## 2.6-dev.2 — P2 onboarding and navigation candidate
 
 - 常駐兩段放置提示（點格預覽 → 再點同格或按確認放置），預覽時高亮第二步，不遮擋島嶼中心；觸控與鍵盤 Enter 兩種確認方式一致。

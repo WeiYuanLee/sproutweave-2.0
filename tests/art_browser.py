@@ -50,3 +50,8 @@ try:
   b.close()
 finally:
  server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
+
+# 2.6-dev.3: 30-minute long-run only when explicitly requested (runner limits).
+import os as _os, subprocess as _sp, sys as _sys
+if _os.getenv('SW_LONG_RUN'):
+    _sp.run([_sys.executable, str(root/'tests'/'longrun_browser.py')], check=True)

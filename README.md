@@ -6,7 +6,7 @@
 
 ## 開發狀態
 
-- 目前開發候選：2.6-dev.2 P2 操作可讀性（獨立分支 `dev/2.6-p2-ux`，以 main `f08288e` 2.6-dev.1 為基準，未合併 main；第 8 輪 CI 9/9 PASS，視覺收尾中）；2.0 正式發布的實機、玩家驗收仍未完成。
+- 目前開發候選：2.6-dev.3 原創自然美術與長時穩定性（獨立分支 `dev/2.6-p2-ux`，P2 已驗收 b2ea830 / CI 52990250163 9/9，未合併 main）；2.0 正式發布的實機、玩家驗收仍未完成。
 - 2.1–2.5 核心開發里程碑完成；後續實機、玩家及正式發布另遵守 [發布門檻](docs/RELEASE-CHECKLIST.md)。
 - [ROADMAP.md](ROADMAP.md)：產品方向、版本規劃、技術提案、QA 與新對話交接。
 - [CHANGELOG.md](CHANGELOG.md)：版本紀錄。
@@ -18,7 +18,7 @@
 
 2.0 採獨立開發，不覆蓋舊專案、不自動遷移舊存檔。優先原創視覺、清楚的生態變化及跨裝置流暢操作；3D 技術須先通過原型驗證。
 
-## 2.6-dev.2 — 試玩（候選分支）
+## 2.6-dev.3 — 試玩（候選分支）
 
 - [公開試玩](https://weiyuanlee.github.io/sproutweave-2.0/) · [FPS 測試](https://weiyuanlee.github.io/sproutweave-2.0/?bench) · [2.5D 測試](https://weiyuanlee.github.io/sproutweave-2.0/?fallback)
 

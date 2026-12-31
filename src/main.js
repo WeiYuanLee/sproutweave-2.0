@@ -232,26 +232,28 @@ function makeProp(x,z,tool,parent=props,objects=game.objects){
    mesh(lakeGeometry(x,z,.085,objects),0x368f9f,0,0,0,1,1,1,g);
    // Subtle highlights, shared shape/material for all cells.
    const streak=flatDisc(0xc6efdf,.10,.008,-.14,.17,.022,g);streak.userData.motion='water';
-   if(!economical){const streak2=flatDisc(0x8fded6,-.12,.007,.18,.12,.018,g);streak2.userData.motion='water'}
+   if(!economical){const streak2=flatDisc(0x8fded6,-.12,.007,.18,.12,.018,g);streak2.userData.motion='water';
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(objects.get(key(x+dx,z+dz))!=='water'&&unitRandom(x+dx,z+dz,53)>.45){
+    const reed=mesh(pineLow,0x6f9a52,dx*.44,.16,dz*.44,.05,.3,.05,g);reed.rotation.z=dx*.18;reed.rotation.x=-dz*.18}}
    return g;
  }
  flatDisc(0x57864f,0,.009,0,.39,.30,g);
 
  if(tool==='tree'){
-   const v=unitRandom(x,z),look=visualPlant(x,z,objects);const growth=look.scale;g.scale.setScalar(growth);
+   const v=unitRandom(x,z),look=visualPlant(x,z,objects);const growth=look.scale*(0.88+unitRandom(x,z,7)*0.3);g.scale.set(growth,growth*(0.9+unitRandom(x,z,11)*0.35),growth);g.position.x+=(unitRandom(x,z,13)-.5)*.13;g.position.z+=(unitRandom(x,z,17)-.5)*.13;
    g.rotation.y=v*6.28;
    mesh(cyl,0x95623e,0,.44,0,.88,.85,.88,g);
    const foliage=(shape,col,x,y,z,sx,sy,sz)=>{const m=mesh(shape,col,x,y,z,sx,sy,sz,g);m.userData.motion='tree';return m};
    if(look.shape===1){const cone=economical?pineLow:pine;foliage(cone,look.canopy[0],0,.96,0,.52,.55,.52);foliage(cone,look.canopy[1],0,1.30,0,.40,.48,.40);if(!economical)foliage(cone,look.canopy[2],0,1.57,0,.26,.35,.26);return g}
-   foliage(crown,look.canopy[0],0,1.02,0,look.shape===2?.57:.46,.49,.47);
+   foliage(crown,look.canopy[0],(unitRandom(x,z,19)-.5)*.14,1.02,(unitRandom(x,z,23)-.5)*.14,look.shape===2?.60:.44,look.shape===2?.40:.54,look.shape===2?.58:.45);
    if(!economical)foliage(crown,look.canopy[1],-.28,1.19,.05,.34,.35,.32);
-   foliage(crown,look.canopy[2],.17,1.39,-.08,.30,.36,.30);
+   foliage(crown,look.canopy[2],.10+unitRandom(x,z,29)*.18,1.34+unitRandom(x,z,31)*.16,-.14+unitRandom(x,z,37)*.16,.27+unitRandom(x,z,41)*.1,.38,.27);
    if(!economical)foliage(crown,look.canopy[1],.28,1.09,.15,.29,.28,.29);
    for(const [dx,dz] of economical?[]:neighbors(objects,x,z,'tree')){ // a small understory joins adjacent trees, not new occupiers
      mesh(sphereLow,look.canopy[1],dx*.39,.15,dz*.39,.20,.17,.20,g);
    }
  }else if(tool==='flower'){
-   const look=visualPlant(x,z,objects),flower=(shape,col,x,y,z,sx,sy,sz)=>{const m=mesh(shape,col,x,y,z,sx,sy,sz,g);m.userData.motion='flower';return m};for(let i=0;i<(economical?2:3);i++){let a=i*2.4+unitRandom(x,z,91),r=.23;let px=Math.cos(a)*r,pz=Math.sin(a)*r,y=.19+(i%3)*.09;flower(cyl,0x487b48,px,y/2,pz,.20,y,.20);const leaf=flower(petal,0x74af59,px+.055,y*.48,pz,.12,.028,.045);leaf.rotation.z=.35;for(let j=0;j<(economical?4:5);j++){const t=j*2*Math.PI/(economical?4:5),m=flower(petal,look.petals[(i+look.shape)%3],px+Math.cos(t)*.075,y,pz+Math.sin(t)*.075,.083,.033,.043);m.rotation.y=-t}flower(petal,0xf7d56c,px,y+.022,pz,.052,.039,.052)}
+   const look=visualPlant(x,z,objects),flower=(shape,col,x,y,z,sx,sy,sz)=>{const m=mesh(shape,col,x,y,z,sx,sy,sz,g);m.userData.motion='flower';return m};for(let i=0;i<(economical?2:3);i++){let a=i*2.4+unitRandom(x,z,91+i),r=.14+unitRandom(x,z,97+i)*.2;let px=Math.cos(a)*r,pz=Math.sin(a)*r,y=.15+unitRandom(x,z,101+i)*.22;flower(cyl,0x487b48,px,y/2,pz,.20,y,.20);const leaf=flower(petal,0x74af59,px+.055,y*.48,pz,.12,.028,.045);leaf.rotation.z=.35;for(let j=0;j<(economical?4:5);j++){const t=j*2*Math.PI/(economical?4:5),m=flower(petal,look.petals[(i+look.shape)%3],px+Math.cos(t)*.075,y,pz+Math.sin(t)*.075,.083,.033,.043);m.rotation.y=-t}flower(petal,0xf7d56c,px,y+.022,pz,.052,.039,.052)}
  }else{let r=mesh(rockGeo,0x9daea4,0,.22,0,.48,.35,.37,g,true);r.rotation.y=.4;mesh(rockGeo,0xc8c9af,.29,.12,.17,.21,.17,.19,g,true)}
  return g;
 }
