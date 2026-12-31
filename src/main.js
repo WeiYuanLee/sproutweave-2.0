@@ -332,7 +332,17 @@ function choose(t){if(t!=='inspect'&&(inHome?!unlocked(profile).includes(t):!san
 function pick(x,y){
  const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),camera);
  // 3D frontmost visible prop always wins over ground; fallback uses same projected object bounds.
- if(renderer){scene.updateMatrixWorld(true);const hit=ray.intersectObjects(props.children,true)[0];if(hit&&hit.instanceId!==undefined)return hit.object.userData.cellIds[hit.instanceId]}
+ if(renderer){scene.updateMatrixWorld(true);const hit=ray.intersectObjects(props.children,true)[0];if(hit&&hit.instanceId!==undefined)return hit.object.userData.cellIds[hit.instanceId];
+  // During the short visual growth animation preserve the mature hit area.
+  // Only use it if no visible model was hit; never steal a hit from another object.
+  if(growths.size){const proxy=new T.Mesh();proxy.matrixAutoUpdate=false;let best=null;
+   for(const {mesh:m,matrices,parts} of sceneryTemplates){proxy.geometry=m.geometry;proxy.material=m.material;
+    for(let i=0;i<parts.length;i++){const cell=parts[i].cell;if(!growths.has(key(cell.x,cell.z)))continue;
+     proxy.matrixWorld.copy(matrices[i]);const h=ray.intersectObject(proxy,false)[0];if(h&&(!best||h.distance<best.distance))best={distance:h.distance,cell}
+    }
+   }if(best)return best.cell
+  }
+ }
  else{const s=H/(base/zoom),hits=[...game.objects].filter(([,t])=>t!=='water').map(([k,t])=>{let [x,z]=k.split(',').map(Number),p=project(x,ground(x,z)+(t==='tree'||t==='pavilion'?.9:.15),z);return{x,z,p,t}}).filter(o=>Math.hypot(x-r.left-o.p[0],y-r.top-o.p[1])<s*(o.t==='tree'||o.t==='pavilion'?.52:.36)).sort((a,b)=>a.p[2]-b.p[2]);if(hits.length)return hits[0]}
  scene.updateMatrixWorld(true);const hit=ray.intersectObject(groundMesh)[0];if(!hit)return null;let a=Math.round(hit.point.x),b=Math.round(hit.point.z);return (isCell(a,b)||inHome&&game.allowed(a,b))?{x:a,z:b}:null
 }

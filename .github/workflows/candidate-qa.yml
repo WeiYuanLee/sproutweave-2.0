@@ -1,4 +1,4 @@
-name: Validate 2.6-dev.0 animation recheck
+name: Validate 2.6-dev.0 final regression
 on:
   push:
     branches: [dev/2.6-living-art]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [animation]
+        suite: [animation, guidance, core, extended, desktop-smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
