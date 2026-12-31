@@ -66,40 +66,54 @@ try:
   assert len(set(positions))>1,'visitor positions did not change across frames'
   assert not frame_errors,frame_errors
   p.close()
-  # SW27-01 browser case: unlocked v8 fixture, exact link lifecycle, both renderers
+  # SW27-01 browser case: ?home entry, non-overwriting fixture, exact lifecycle
   unlocked={'version':6,'journal':{},'expeditions':{},'records':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':'zh-Hant','sound':False,'reducedMotion':False,'quality':'high'},'home':{'stage':2,'objects':[]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(6)},'collections':[]}
+  def place_real(p,x,z):
+   X,Y=p.evaluate(f'sproutDebug.cellScreen({x},{z})');p.touchscreen.tap(X,Y)
+   assert snap(p)['pending']=={'x':x,'z':z},snap(p)['pending']
+   p.locator('#place').click();p.wait_for_timeout(300)
+  def wait_saved(p):
+   p.wait_for_function("(()=>{const s=sproutDebug.snapshot();return !s.save.pending&&!s.save.dirty&&!s.save.busy&&s.save.issue===null})()",timeout=8000)
   link_results=[]
-  for renderer in ('webgl','fallback'):
-   p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
-   link_errors=[];p.on('pageerror',lambda e:link_errors.append(str(e)))
-   p.add_init_script("localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(unlocked))+")")
-   p.goto(f'http://127.0.0.1:{server.server_port}/'+('?fallback' if renderer=='fallback' else ''))
-   p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
-   assert snap(p)['mode']=='home' or snap(p)['links']==0
-   assert p.locator('[data-tool=flower]').is_visible() and p.locator('[data-tool=flower]').is_enabled()
-   p.screenshot(path=out/f'links-{renderer}-none.png')
-   place(p,0,0);p.locator('[data-tool=flower]').click();place(p,1,0)
-   p.screenshot(path=out/f'links-{renderer}-linked.png')
-   assert snap(p)['links']==1,snap(p)['links']
-   p.locator('[data-tool=inspect]').click()
-   X,Y=p.evaluate('sproutDebug.cellScreen(1,0)');p.touchscreen.tap(X,Y);p.wait_for_timeout(300)
-   assert p.locator('#remove').is_visible(),'remove must be operable'
-   p.locator('#remove').click();p.wait_for_timeout(300)
-   p.screenshot(path=out/f'links-{renderer}-removed.png')
-   assert snap(p)['links']==0
-   p.locator('#undo').click();p.wait_for_timeout(300)
-   assert snap(p)['links']==1
-   p.reload();p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
-   assert snap(p)['links']==1,'links persist after reload'
-   p.locator('#switchMode').click();p.wait_for_timeout(800)
-   p.screenshot(path=out/f'links-{renderer}-challenge.png')
-   assert snap(p)['links']==0,'challenge isolation'
-   p.locator('#switchMode').click();p.wait_for_timeout(800)
-   assert snap(p)['links']==1,'back home'
-   assert not link_errors,link_errors
-   link_results.append({'renderer':renderer,'status':'PASS'})
-   p.close()
+  for renderer,expected in (('webgl','WebGL'),('fallback','2.5D')):
+   stage='init'
+   try:
+    p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+    link_errors=[];p.on('pageerror',lambda e:link_errors.append(str(e)))
+    p.add_init_script("if(localStorage.getItem('sproutweave.2.profile.v1')===null)localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(unlocked))+")")
+    p.goto(f'http://127.0.0.1:{server.server_port}/?home'+('&fallback' if renderer=='fallback' else ''))
+    p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
+    stage='entry';s=snap(p)
+    p.screenshot(path=out/f'links-{renderer}-none.png')
+    assert s['inHome'] is True and s['mode']==expected and s['links']==0 and s['objects']==[] and s['save']['issue'] is None,s
+    assert p.locator('[data-tool=flower]').is_visible() and p.locator('[data-tool=flower]').is_enabled()
+    stage='place';p.locator('[data-tool=tree]').click();place_real(p,0,0)
+    p.locator('[data-tool=flower]').click();place_real(p,1,0);wait_saved(p)
+    p.screenshot(path=out/f'links-{renderer}-linked.png')
+    assert snap(p)['links']==1
+    stage='remove';p.locator('[data-tool=inspect]').click()
+    X,Y=p.evaluate('sproutDebug.cellScreen(1,0)');p.touchscreen.tap(X,Y);p.wait_for_timeout(300)
+    assert p.locator('#remove').is_visible()
+    p.locator('#remove').click();p.wait_for_timeout(300);wait_saved(p)
+    p.screenshot(path=out/f'links-{renderer}-removed.png')
+    assert snap(p)['links']==0
+    stage='undo';p.locator('#undo').click();p.wait_for_timeout(300);wait_saved(p)
+    assert snap(p)['links']==1
+    stage='reload';p.reload();p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
+    assert snap(p)['inHome'] is True and snap(p)['links']==1
+    stage='challenge';p.locator('#switchMode').click();p.wait_for_timeout(800)
+    p.screenshot(path=out/f'links-{renderer}-challenge.png')
+    assert snap(p)['inHome'] is False and snap(p)['links']==0
+    p.locator('#switchMode').click();p.wait_for_timeout(800)
+    assert snap(p)['inHome'] is True and snap(p)['links']==1
+    assert not link_errors,link_errors
+    link_results.append({'renderer':renderer,'status':'PASS'})
+   except Exception as e:
+    link_results.append({'renderer':renderer,'status':'FAIL','stage':stage,'error':str(e)[:300]})
+   finally:
+    p.close()
   (out/'links-results.json').write_text(json.dumps(link_results,indent=2))
+  assert all(r['status']=='PASS' for r in link_results),link_results
   b.close()
 finally:
   server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
