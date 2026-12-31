@@ -12,6 +12,8 @@ import os, json, threading, functools, statistics, time
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import sys; sys.path.insert(0, str(Path(__file__).parent))
+from ui_helpers import zoom_click
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'test-results'; out.mkdir(exist_ok=True)
@@ -30,10 +32,14 @@ try:
         opts = dict(args=['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
         if os.environ.get('CHROMIUM_PATH'): opts['executable_path'] = os.environ['CHROMIUM_PATH']
         b = pw.chromium.launch(**opts)
-        p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+        p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.add_init_script("""window.saveCalls=0;const set=Storage.prototype.setItem;
-          Storage.prototype.setItem=function(k,v){saveCalls++;return set.call(this,k,v)}""")
+        p.add_init_script("""localStorage.setItem('sproutweave.2.profile.v1','real-save-sentinel');
+          window.saveCalls=[];window.contextLost=0;
+          const get=Storage.prototype.getItem,set=Storage.prototype.setItem;
+          Storage.prototype.getItem=function(k){saveCalls.push(['get',k]);return get.call(this,k)};
+          Storage.prototype.setItem=function(k,v){saveCalls.push(['set',k]);return set.call(this,k,v)};
+          addEventListener('webglcontextlost',()=>contextLost++,true)""")
         p.goto(url); p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(2000)
         if quality == 'low': p.locator('#quality').click()
         p.screenshot(path=out / 'longrun-0min.png')
@@ -45,19 +51,20 @@ try:
             snap = p.evaluate('sproutDebug.snapshot()')
             heap = p.evaluate('performance.memory ? performance.memory.usedJSHeapSize : null')
             row = dict(minute=minute, fps=snap['fps'],
-                       frame_p50_ms=round(statistics.median(frames), 2),
-                       frame_p95_ms=round(sorted(frames)[int(len(frames) * .95)], 2),
+                       frame_p50_ms=round(statistics.median(frames[1:]), 2),
+                       frame_p95_ms=round(sorted(frames[1:])[int(len(frames[1:]) * .95)], 2),
                        heap_bytes=heap, drawCalls=snap['drawCalls'], triangles=snap['triangles'],
                        renderPixels=snap['renderPixels'], objects=len(snap['objects']),
-                       saveCalls=p.evaluate('saveCalls'), errors=list(errors))
+                       saveCalls=p.evaluate('saveCalls.length'), contextLost=p.evaluate('contextLost'), mode=snap['mode'], errors=list(errors))
             samples.append(row); print(row, flush=True)
             assert snap['capacity'] == 79 and len(snap['objects']) == 79
-            assert row['saveCalls'] == 0 and not errors, row
+            assert row['saveCalls'] == 0 and row['contextLost'] == 0 and not errors, row
+            assert snap['mode'] == ('fallback' if quality == 'fallback' else 'webgl'), snap['mode']
             if minute in (15, 30): p.screenshot(path=out / f'longrun-{minute}min.png')
             if minute >= minutes: break
             # interaction cycle: pan/zoom, season, pause/resume
             p.mouse.move(195, 420); p.mouse.down(); p.mouse.move(255, 460, steps=8); p.mouse.up()
-            p.locator('#zoomIn').click(); p.locator('#home').click()
+            zoom_click(p, '#zoomIn'); zoom_click(p, '#home')
             if minute % 5 == 4:
                 p.locator('#homeManage').click()
                 p.locator('#season').select_option(['spring', 'summer', 'autumn', 'winter'][minute % 4])
@@ -67,6 +74,7 @@ try:
                 p.evaluate("Object.defineProperty(document,'hidden',{get:()=>false});document.dispatchEvent(new Event('visibilitychange'))")
             wait = start + (minute + 1) * 60 - time.monotonic()
             if wait > 0: p.wait_for_timeout(int(wait * 1000))
+        assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')") == 'real-save-sentinel'
         b.close()
 finally:
     server.shutdown()

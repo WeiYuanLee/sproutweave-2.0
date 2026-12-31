@@ -47,11 +47,23 @@ try:
    assert snap(p)['art']['clock']==0 and snap(p)['art']['growing']==0
    p.screenshot(path=out/f'art-reduced-{mode}.png')
    assert not errors,errors;results.append({'mode':mode,'status':'PASS','growth_observed':first['art']['growing']>0});print(results[-1],flush=True);p.close()
-  b.close()
+  # dev.3: real wildlife motion frames with behavior metadata
+  p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.goto(base+'?bench&living');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(1500)
+  frames=[]
+  for i in range(4):
+   snap=p.evaluate('sproutDebug.snapshot()')
+   frames.append({'frame':i,'visitors':snap['visitorScreens'],'mode':snap['mode']})
+   p.screenshot(path=out/f'wildlife-frame-{i}.png');p.wait_for_timeout(900)
+  (out/'wildlife-frames.json').write_text(json.dumps(frames,indent=2))
+  assert any(f['visitors'] for f in frames),frames
+  assert not errors,errors
+  p.close();b.close()
 finally:
- server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
+  server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
 
 # 2.6-dev.3: 30-minute long-run only when explicitly requested (runner limits).
 import os as _os, subprocess as _sp, sys as _sys
-if _os.getenv('SW_LONG_RUN'):
+if not _os.getenv('SW_SKIP_LONG'):
     _sp.run([_sys.executable, str(root/'tests'/'longrun_browser.py')], check=True)
