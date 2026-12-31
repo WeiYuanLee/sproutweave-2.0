@@ -236,12 +236,12 @@ try:
             assert snap(p)['pending'] == {'x': 2, 'z': 0}
             p.locator('#place').focus(); p.keyboard.press('Enter')
             assert snap(p)['planted'] == 3, 'keyboard/accessibility activation confirms'
-            # drag / pointercancel must not plant
-            p.evaluate("""() => {const c=document.querySelector('#view canvas');
-              const o={bubbles:true,pointerId:99,clientX:480,clientY:135,button:0};
-              c.dispatchEvent(new PointerEvent('pointerdown',o));
-              c.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:560}));
-              c.dispatchEvent(new PointerEvent('pointercancel',{...o,clientX:560}))}""")
+            # real touch drag + cancel must not plant (CDP, active pointer)
+            cdp = p.context.new_cdp_session(p)
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 480, 'y': 135, 'id': 1}]})
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': 560, 'y': 135, 'id': 1}]})
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchCancel', 'touchPoints': []})
+            p.wait_for_timeout(150)
             assert snap(p)['planted'] == 3
             shot(p, 'gesture-960x270-done')
             assert not errors, errors

@@ -26,6 +26,8 @@ try:
    if not mode:
     p.locator('#quality').click();assert snap()['quality']=='low' and snap()['renderPixels']<=241000
    home_select(p, '#season', 'winter')
+   assert p.locator('#homeTools').is_visible(),'season change keeps manager open (P2)'
+   p.locator('#homeToolsClose').click();assert p.locator('#homeTools').is_hidden()
    reset(p);p.locator('#doReset').click();assert len(snap()['objects'])==2
    assert p.evaluate("saveCalls.length")==0
    assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")=='real-save-sentinel'

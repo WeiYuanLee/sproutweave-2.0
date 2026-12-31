@@ -28,7 +28,10 @@ def level(p, value):
         p.locator('#currentNav').click()
         p.locator('[data-level="'+value+'"]').click();resolve_leave(p)
 def reset(p):
-    # P2: canceling reset returns to the settings dialog underneath.
+    # P2: manager stays open after season/guide; close it before settings.
+    if p.locator('#homeTools').is_visible():
+        p.locator('#homeToolsClose').click()
+    # Canceling reset returns to the settings dialog underneath.
     if not p.locator('#settings').is_visible():
         p.locator('#settingsOpen').click()
     p.locator('#reset').click()
