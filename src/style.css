@@ -231,18 +231,7 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
 /* Reserve the confirm row so preview appearance never shifts controls under a tap.
    The reserved row itself is invisible, so it must not intercept canvas taps or
    the camera controls it overlaps; only its visible buttons take pointer events. */
-.bottom>*{pointer-events:none}
-.bottom button{pointer-events:auto}
-.camera{z-index:6}
-.bottom>.contextActions{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;min-height:44px;pointer-events:none}
+.bottom>.contextActions{min-height:44px;pointer-events:none}
 .contextActions:has(>button[hidden]):not(:has(>button:not([hidden]))){display:flex}
 .contextActions>button{pointer-events:auto}
 #placementGuide{min-height:32px}
-
-@media (max-height:520px){
- .bottom{gap:3px}
- #placementGuide{padding:3px 8px;min-height:24px}
- .toolbar{padding:3px}
- .tool{height:48px}
- .mission{max-height:42dvh}
-}
