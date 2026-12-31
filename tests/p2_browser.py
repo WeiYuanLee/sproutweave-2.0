@@ -92,7 +92,7 @@ try:
             assert 'active' in (p.locator('#placeStep2').get_attribute('class') or '')
             # synthetic click-through from the same tap must not confirm
             p.evaluate("""() => {const [x,y]=sproutDebug.cellScreen(0,0);
-              document.querySelector('#place').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}))}""")
+              document.querySelector('#place').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:x,clientY:y}))}""")
             assert snap(p)['pending'] == {'x': 0, 'z': 0} and snap(p)['planted'] == 0, 'click-through confirmed preview'
             shot(p, f'{name}-preview')
             tap_cell(p, 0, 0, touch)
@@ -220,6 +220,33 @@ try:
                 assert not errors, errors
                 results.append(dict(device=f'journey-{kind}', status='PASS'))
                 print(results[-1], flush=True); p.close()
+        # gesture-source confirm: 960x270 fallback, immediate independent clicks
+        if not shots_only:
+            p = b.new_page(viewport={'width': 960, 'height': 270}, has_touch=True, is_mobile=True)
+            errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+            p.goto(base + '?fallback'); p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(500)
+            tap_cell(p, 0, 0, True)
+            assert snap(p)['pending'] == {'x': 0, 'z': 0} and snap(p)['planted'] == 0, 'first tap previews only'
+            shot(p, 'gesture-960x270-preview')
+            p.locator('#place').click()
+            assert snap(p)['planted'] == 1, 'immediate confirm-button gesture must confirm'
+            tap_cell(p, 1, 0, True); tap_cell(p, 1, 0, True)
+            assert snap(p)['planted'] == 2, 'immediate second tap on same cell confirms'
+            tap_cell(p, 2, 0, True)
+            assert snap(p)['pending'] == {'x': 2, 'z': 0}
+            p.locator('#place').focus(); p.keyboard.press('Enter')
+            assert snap(p)['planted'] == 3, 'keyboard/accessibility activation confirms'
+            # drag / pointercancel must not plant
+            p.evaluate("""() => {const c=document.querySelector('#view canvas');
+              const o={bubbles:true,pointerId:99,clientX:480,clientY:135,button:0};
+              c.dispatchEvent(new PointerEvent('pointerdown',o));
+              c.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:560}));
+              c.dispatchEvent(new PointerEvent('pointercancel',{...o,clientX:560}))}""")
+            assert snap(p)['planted'] == 3
+            shot(p, 'gesture-960x270-done')
+            assert not errors, errors
+            results.append(dict(device='gesture-960x270', status='PASS'))
+            print(results[-1], flush=True); p.close()
         # keyboard two-step placement (desktop)
         if not shots_only:
             p = b.new_page(viewport={'width': 1280, 'height': 800})
