@@ -61,3 +61,9 @@ test('negative coordinates and kinds follow a,b order', () => {
     habitatLinks(map([['0,-1', 'water'], ['0,0', 'tree']])),
     [{ a: '0,-1', b: '0,0', kinds: ['water', 'tree'] }]);
 });
+
+import {readFileSync} from 'node:fs';
+test('B fixture scenes match expectedLinks',()=>{
+ const scenes=JSON.parse(readFileSync(new URL('./fixtures/connectivity-scenes.json',import.meta.url)));
+ for(const sc of scenes){const objects=new Map(sc.objects.map(([x,z,t])=>[x+','+z,t]));
+  assert.equal(habitatLinks(objects).length,sc.expectedLinks,sc.name)}});

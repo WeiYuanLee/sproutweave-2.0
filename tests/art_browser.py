@@ -65,6 +65,26 @@ try:
   positions=[tuple((round(v['point'][0],1),round(v['point'][1],1)) for v in f['visitors']) for f in frames]
   assert len(set(positions))>1,'visitor positions did not change across frames'
   assert not frame_errors,frame_errors
+  p.close()
+  # SW27-01 browser case: home link lifecycle + challenge isolation
+  p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+  link_errors=[];p.on('pageerror',lambda e:link_errors.append(str(e)))
+  p.goto(f'http://127.0.0.1:{server.server_port}/');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
+  assert snap(p)['links']==0
+  place(p,0,0);p.locator('[data-tool=flower]').click();place(p,1,0)
+  assert snap(p)['links']>=1,snap(p)['links']
+  p.screenshot(path=out/'links-home.png')
+  p.locator('[data-tool=inspect]').click()
+  X,Y=p.evaluate('sproutDebug.cellScreen(1,0)');p.touchscreen.tap(X,Y);p.wait_for_timeout(300)
+  if p.locator('#remove').is_visible():p.locator('#remove').click();p.wait_for_timeout(300)
+  p.locator('#undo').click();p.wait_for_timeout(300)
+  assert snap(p)['links']>=1
+  p.reload();p.wait_for_function('window.sproutDebug');p.wait_for_timeout(800)
+  assert snap(p)['links']>=1,'links persist after reload'
+  p.locator('#switchMode').click();p.wait_for_timeout(800)
+  assert snap(p)['links']==0,'challenge isolation'
+  assert not link_errors,link_errors
+  p.screenshot(path=out/'links-challenge.png')
   p.close();b.close()
 finally:
   server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
