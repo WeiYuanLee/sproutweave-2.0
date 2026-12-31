@@ -30,7 +30,7 @@ try:
       tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
       for _ in range(9):p.keyboard.press('ArrowLeft')
      assert snap(p)['pending']=={'x':x,'z':z},(name,kind,x,z,snap(p)['pending']);p.locator('#place').click()
-    assert snap(p)['challenge']['stars']==3;p.locator('#claim').click();p.locator('#claim').click()
+    assert snap(p)['challenge']['stars']==3;p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert")
    assert len(snap(p)['profile']['records'])==2 and not snap(p)['profile']['challenges']
    p.locator('#settingsOpen').click();p.locator('#achievementsOpen').click();assert p.locator('#achievementList .known').count()==2;p.screenshot(path=out/f'dev5-achievements-{name}.png');p.locator('#achievementsClose').click()
    collapse(p,False);assert not p.locator('#challengeInfo').is_visible();collapse(p,True);assert p.locator('#challengeInfo').is_visible();p.locator('#switchMode').click();assert snap(p)['inHome'];assert p.locator('#missionTitle').inner_text()=='Sprout Bay'

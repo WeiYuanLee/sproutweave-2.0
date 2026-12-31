@@ -34,7 +34,7 @@ try:
      tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
      for _ in range(9):p.keyboard.press('ArrowLeft')
     assert snap(p)['pending']=={'x':x,'z':z},(name,x,z,snap(p)['pending']);p.locator('#place').click()
-   assert snap(p)['challenge']['stars']==3;collapse(p);p.locator('#claim').click();p.locator('#claim').click()
+   assert snap(p)['challenge']['stars']==3;collapse(p);p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert")
    token=int(r['id'].split('-')[1]);q=snap(p)['profile'];assert q['records'][r['id']]==3 and q['journey']['seasonal']==[[token,token]] and not q['challenges'] and not q['expeditions']
    p.locator('#journeyOpenChallenge').click();assert p.locator('#seasonStamps .known').count()==1 and '★★★' in p.locator('.journey-card[data-kind="seasonal"]').inner_text()
    p.screenshot(path=out/f'journey-complete-{name}.png');p.locator('#journeyAchievements').click();assert p.locator('#achievementList article').count()==12 and p.locator('#achievementList .known').count()==2;p.locator('#achievementsClose').click()

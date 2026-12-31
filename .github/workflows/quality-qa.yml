@@ -42,3 +42,30 @@ jobs:
         with:
           name: qa-${{ matrix.suite }}
           path: test-results/
+  compare-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 77ab0d9146151c5842d96fa9ca05f488aa1194c7
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - run: cd baseline && npm ci && npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python tests/art_compare.py portrait baseline/dist
+        env:
+          BASELINE_LABEL: 2.6-dev.0 baseline
+          CANDIDATE_LABEL: 2.6-dev.1 candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-mobile-compare
+          path: test-results/

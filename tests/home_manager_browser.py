@@ -48,7 +48,7 @@ try:
   assert not errors,errors;results.append({'device':'expedition shortcut','status':'PASS'});print('expedition shortcut PASS',flush=True);p.close()
   p,errors=setup(b,390,844,True,profile(1,5))
   assert '3 / 3' in p.locator('#homeStock').inner_text();assert p.locator('#expand').is_enabled() and p.locator('#earnSeeds').is_hidden()
-  p.locator('#expand').click();assert p.evaluate('sproutDebug.snapshot().profile.home.stage')==2
+  p.locator('#expand').click();p.wait_for_function("!document.querySelector('#stage').inert");assert p.evaluate('sproutDebug.snapshot().profile.home.stage')==2
   assert not errors,errors;results.append({'device':'affordable expansion','status':'PASS'});print('affordable expansion PASS',flush=True);p.close();b.close()
 finally:
  server.shutdown();(out/'home-manager-results.json').write_text(json.dumps(results,indent=2))

@@ -59,7 +59,7 @@ try:
     imgs=[Image.open(out/f'{device}-{scene}-{mode}-{v}.png').convert('RGB') for v in ('before','after')]
     canvas=Image.new('RGB',(imgs[0].width*2,imgs[0].height+32),'#e9eadf');d=ImageDraw.Draw(canvas)
     for i,img in enumerate(imgs):
-     canvas.paste(img,(i*img.width,32));d.text((i*img.width+8,8),['2.5-dev.5 baseline','2.6-dev.0 candidate'][i],fill='#264a41')
+     canvas.paste(img,(i*img.width,32));d.text((i*img.width+8,8),[os.getenv('BASELINE_LABEL','2.5-dev.5 baseline'),os.getenv('CANDIDATE_LABEL','2.6-dev.0 candidate')][i],fill='#264a41')
     canvas.save(out/f'compare-{device}-{scene}-{mode}.png')
   b.close()
 finally:

@@ -3,6 +3,7 @@ def home_click(p, selector):
     if not p.locator('#homeTools').is_visible():
         p.locator('#homeManage').click()
     p.locator(selector).click()
+    if selector=='#expand':p.wait_for_function("!document.querySelector('#stage').inert")
 def home_select(p, selector, value):
     if not p.locator('#homeTools').is_visible():
         p.locator('#homeManage').click()

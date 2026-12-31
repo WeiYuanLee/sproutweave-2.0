@@ -4,7 +4,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 from ui_helpers import level,home_click
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[1];out=root/'test-results';out.mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 s=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=root/'dist'))
@@ -35,7 +35,7 @@ try:
   p.goto(url);done(p,'window.sproutDebug')
   solve(p,'0',[(0,0),(1,0),(2,0)])
   p.evaluate('rejectSave=true');p.locator('#claim').click();idle(p)
-  assert not snap(p)['profile']['challenges'],'quota: claim falsely credited'
+  assert not snap(p)['profile']['challenges'],'quota: claim falsely credited';p.screenshot(path=out/'quality-quota-claim.png')
   p.locator('#nextChallenge').click();idle(p)
   assert snap(p)['challenge']['index']==0,'quota: next falsely navigates'
   p.evaluate('rejectSave=false');p.locator('#claim').click();done(p,"sproutDebug.snapshot().profile.challenges['0']?.claimed")
@@ -44,7 +44,7 @@ try:
   solve(p,'exp:fernveil',[(-1,-1),(1,1)])
   p.evaluate('rejectSave=true');p.locator('#claim').click();idle(p);assert not snap(p)['profile']['expeditions']
   p.evaluate('rejectSave=false');p.locator('#claim').click();done(p,"sproutDebug.snapshot().profile.expeditions.fernveil===3")
-  p.locator('#switchMode').click();p.evaluate('rejectSave=true');home_click(p,'#expand');idle(p);assert snap(p)['profile']['home']['stage']==0
+  p.locator('#switchMode').click();p.evaluate('rejectSave=true');home_click(p,'#expand');idle(p);assert snap(p)['profile']['home']['stage']==0;assert p.locator('#homeTools').is_visible();p.screenshot(path=out/'quality-quota-expand.png')
   p.evaluate('rejectSave=false');p.locator('#expand').click();done(p,'sproutDebug.snapshot().profile.home.stage===1')
   print('PASS local quota claim/next/expedition/expand rollback and retry',flush=True)
   p.close()
@@ -70,7 +70,7 @@ try:
   p=b.new_page(viewport={'width':1100,'height':800});p.route('https://www.youtube.com/game_api/v1',lambda route:route.fulfill(status=200,content_type='application/javascript',body="""window.calls=[];window.pendingSaves=[];window.ytgame={IN_PLAYABLES_ENV:true,game:{firstFrameReady(){},gameReady(){},async loadData(){return ''},saveData(data){calls.push(JSON.parse(data));return new Promise((resolve,reject)=>pendingSaves.push({resolve,reject}))}},system:{getLanguage:async()=> 'zh-TW',isAudioEnabled:()=>false,onPause:f=>window.mockPause=f,onResume:f=>window.mockResume=f,onAudioEnabledChange(){}}};"""))
   p.goto(cloudurl);done(p,'window.sproutDebug');solve(p,'0',[(0,0),(1,0),(2,0)])
   p.locator('#claim').click();done(p,'pendingSaves.length===1')
-  assert not snap(p)['profile']['challenges'];assert p.locator('#savePending').is_visible()
+  assert not snap(p)['profile']['challenges'];assert p.locator('#savePending').is_visible();p.screenshot(path=out/'quality-cloud-pending.png')
   p.evaluate("document.querySelector('#claim').click();document.querySelector('#nextChallenge').click();mockPause();mockResume()")
   assert p.evaluate('calls.length')==1
   p.evaluate("pendingSaves.shift().reject(Error('cloud reject'))");idle(p);assert not snap(p)['profile']['challenges'];assert p.locator('#saveNotice').is_visible()

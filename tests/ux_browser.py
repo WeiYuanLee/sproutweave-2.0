@@ -30,7 +30,7 @@ try:
    p.locator('#collapseMission').click();assert p.locator('#challengeInfo').is_visible();p.locator('#collapseMission').click()
    for x,z in [(0,0),(1,0),(2,0)]:
     a,c=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,c);assert snap(p)['pending']=={'x':x,'z':z},(name,x,z,snap(p)['pending']);p.locator('#place').click()
-   assert snap(p)['challenge']['stars']==3 and p.locator('#claim').is_visible();p.locator('#claim').click()
+   assert snap(p)['challenge']['stars']==3 and p.locator('#claim').is_visible();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert")
    p.locator('#switchMode').click();assert snap(p)['inHome'];assert p.locator('#homeTools').is_hidden()
    p.screenshot(path=out/f'ux-home-{name}.png');p.locator('#homeManage').click();assert p.locator('#guideOpen').is_visible() and p.locator('#season').is_visible();p.screenshot(path=out/f'ux-home-tools-{name}.png');p.locator('#homeToolsClose').click()
    p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==5;p.locator('#expeditionClose').click()
