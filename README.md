@@ -6,7 +6,7 @@
 
 ## 開發狀態
 
-- 目前開發候選：2.6-dev.1 品質修正（以 2.6-dev.0 為基準）；2.0 正式發布的實機、玩家驗收仍未完成。
+- 目前開發候選：2.6-dev.1 品質修正（以 2.6-dev.0 為基準；[最終候選 CI](https://github.com/WeiYuanLee/sproutweave-2.0/actions/runs/52915916870) 通過）；2.0 正式發布的實機、玩家驗收仍未完成。
 - 2.1–2.5 核心開發里程碑完成；後續實機、玩家及正式發布另遵守 [發布門檻](docs/RELEASE-CHECKLIST.md)。
 - [ROADMAP.md](ROADMAP.md)：產品方向、版本規劃、技術提案、QA 與新對話交接。
 - [CHANGELOG.md](CHANGELOG.md)：版本紀錄。
