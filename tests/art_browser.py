@@ -67,7 +67,7 @@ try:
   assert not frame_errors,frame_errors
   p.close()
   # SW27-01 browser case: ?home entry, non-overwriting fixture, exact lifecycle
-  scene_objects=[[-2, 0, 'tree'], [-1, 0, 'tree'], [0, 0, 'tree'], [-2, 2, 'flower'], [-1, 2, 'flower'], [0, 2, 'flower'], [2, 0, 'water'], [3, 0, 'water'], [2, 1, 'flower']]
+  scene_objects=json.loads((root/'tests/fixtures/wildlife-cycle-scenes.json').read_text())[5]['objects'] if False else [[-2, 0, 'tree'], [-1, 0, 'tree'], [0, 0, 'tree'], [-2, 2, 'flower'], [-1, 2, 'flower'], [0, 2, 'flower'], [2, 0, 'water'], [3, 0, 'water'], [2, 1, 'flower']]
   unlocked={'version':6,'journal':{},'expeditions':{},'records':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':'zh-Hant','sound':False,'reducedMotion':False,'quality':'high'},'home':{'stage':2,'objects':[]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(6)},'collections':[]}
   def place_real(p,x,z):
    X,Y=p.evaluate(f'sproutDebug.cellScreen({x},{z})');p.touchscreen.tap(X,Y)
@@ -123,12 +123,15 @@ try:
   p.goto(f'http://127.0.0.1:{server.server_port}/?home');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(1500)
   assert snap(p)['inHome'] is True
   cycle_frames=[]
-  for i in range(5):
+  for i in range(10):
    current=snap(p);cycle_frames.append({'frame':i,'behavior':current['behavior'],'visitors':current['visitorScreens']})
-   p.screenshot(path=out/f'cycle-frame-{i}.png');p.wait_for_timeout(1400)
+   if i<5:p.screenshot(path=out/f'cycle-frame-{i}.png')
+   p.wait_for_timeout(1400)
   (out/'cycle-frames.json').write_text(json.dumps(cycle_frames,indent=2))
   kinds={v['kind'] for f in cycle_frames for v in f['visitors']}
   assert {'bird','butterfly','frog','deer'}<=kinds,kinds
+  postures={b.get('posture') for f in cycle_frames for b in f['behavior']}
+  assert postures&{'perch','nectar','drink','hop'},postures
   assert not cycle_errors,cycle_errors
   p.close();b.close()
 finally:
