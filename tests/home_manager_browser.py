@@ -10,7 +10,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=roo
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/?home&fallback';results=[]
 def profile(stage,claimed,lang='zh-Hant'):
- return {'version':6,'journal':{},'expeditions':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':lang,'sound':False,'reducedMotion':True},'home':{'stage':stage,'objects':[['0,0','tree'],['0,1','flower']]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(claimed)},'collections':[]}
+ return {'version':6,'journal':{},'expeditions':{},'records':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':lang,'sound':False,'reducedMotion':True},'home':{'stage':stage,'objects':[['0,0','tree'],['0,1','flower']]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(claimed)},'collections':[]}
 def setup(b,w,h,touch,pr):
  p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
  p.add_init_script("if(!localStorage.getItem('sproutweave.2.profile.v1'))localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(pr))+")")
