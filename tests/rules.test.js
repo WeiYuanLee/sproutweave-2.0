@@ -127,3 +127,15 @@ test('journey exact compact counts survive record pruning, deduplication and v7 
  const p=fresh();for(let i=0;i<100;i++){assert.ok(claim(p,{complete:true,stars:3,special:{kind:'daily',id:'daily-'+(20000+i)}}))}
  assert.equal(Object.keys(p.records).length,60);assert.equal(rangeCount(p.journey,'daily'),100);assert.equal(claim(p,{complete:true,stars:3,special:{kind:'daily',id:'daily-20000'}}),false);assert.equal(rangeCount(p.journey,'daily'),100);assert.equal(currency(p),0);assert.equal(claim(p,{complete:true,stars:3,special:{kind:'weekly',id:'daily-999'}}),false);assert.deepEqual(validate(p),p);assert.throws(()=>validate({...p,journey:emptyJourney()}))
 });
+import {isCoastalCell} from '../src/ecology.js';
+import {guideCells,objectiveCount,newlyArrived} from '../src/guidance.js';
+test('coastal guide agrees exactly with scoring, and previews are non-mutating',()=>{
+ const g=new Challenge(3),guides=guideCells(g.objects,'rock');
+ for(const {x,z} of cells){if(g.objects.has(x+','+z))continue;const p=g.preview(x,z,'rock');assert.equal(guides.has(x+','+z),isCoastalCell(x,z));assert.equal(objectiveCount(p.next,'coast'),Number(guides.has(x+','+z)))}assert.equal(g.planted,0);assert.equal(guides.has('0,0'),false);assert.equal(guides.has('-4,0'),true);
+});
+test('guidance highlights orthogonal neighbors and actual wildlife arrival counts',()=>{
+ const g=new Challenge(6);assert.ok(guideCells(g.objects,'tree').has('0,-1'));assert.ok(!guideCells(g.objects,'tree').has('0,0'));let before=g.metrics.animals;
+ assert.ok(g.place(0,-1,'tree'));assert.deepEqual(newlyArrived(before,g.metrics.animals).map(a=>a.kind),['bird']);before=g.metrics.animals;
+ assert.ok(guideCells(g.objects,'water').has('2,0'));assert.ok(g.place(2,0,'water'));assert.equal(newlyArrived(before,g.metrics.animals).length,0);
+ assert.ok(guideCells(g.objects,'flower').has('1,1'));assert.ok(g.place(1,1,'flower'));assert.deepEqual(newlyArrived(before,g.metrics.animals).map(a=>a.kind),['frog']);assert.equal(g.stars,3);assert.equal(newlyArrived(g.metrics.animals,g.metrics.animals).length,0);
+});

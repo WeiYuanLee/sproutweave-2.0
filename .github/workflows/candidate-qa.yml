@@ -1,0 +1,41 @@
+name: Validate 2.5-dev.3
+on:
+  push:
+    branches: [dev/2.5-guidance-validation]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [guidance, core, extended]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build && npm run build:playables
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Browser acceptance
+        shell: bash
+        run: |
+          set -euxo pipefail
+          case "${{ matrix.suite }}" in
+            guidance) suites="guidance_browser ux_browser" ;;
+            core) suites="challenge_browser journey_browser content_browser expedition_browser world_browser home_browser browser_smoke" ;;
+            extended) suites="homestead_browser behavior_browser platform_browser discovery_browser beta_browser diagnostic_browser" ;;
+          esac
+          for script in $suites; do python "tests/$script.py"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-${{ matrix.suite }}
+          path: test-results/

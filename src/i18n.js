@@ -148,6 +148,15 @@ Object.assign(EN,{
  '夢想家園':'Dream Homestead','完成主島第三次擴建':'Finish the third home expansion'
 });
 Object.assign(EN,{'鏡頭控制':'Camera controls','主島管理':'Manage home','關卡':'Levels','再次點選或確認放置':'Tap again or confirm','點選物件探索':'Tap an object to explore','點選空地預覽':'Tap empty ground to preview','島嶼導覽':'Island navigation'});
+Object.assign(EN,{
+ '動物訪客':'Animal visitors','查看動物訪客':'View animal visitors','島上動物':'Island wildlife','動物 ':'Animals ','林鳥':'Woodland bird','蝴蝶':'Butterfly','青蛙':'Frog',
+ '如何吸引動物？':'How to attract wildlife','3 棵上下左右相連的樹木 → 林鳥':'3 orthogonally connected trees → woodland bird','3 格上下左右相連的野花 → 蝴蝶':'3 orthogonally connected wildflower tiles → butterfly','2 格相連湖泊，並鄰接野花 → 青蛙':'2 connected lake tiles next to wildflowers → frog',
+ '目前島上有 ':'Currently on the island: ',' 位動物訪客':' animal visitors','目前尚無動物，建立棲地後就會到訪。':'No wildlife yet. Create a habitat to attract animals.','定位':'Locate','新到訪：':'New arrival: ','新動物到訪：':'Wildlife arrived: ',
+ '點選動物探索，或查看動物清單':'Tap wildlife or view the animal list','海岸岩石 · 再點選或確認放置':'Coastal rock · tap again or confirm','非海岸格 · 不計入海岸岩石目標':'Inland tile · does not count as coastal rock',
+ '金色格為海岸 · 點選預覽':'Gold tiles are coastal · tap to preview','金色格接鄰樹木 · 3 棵相連吸引林鳥':'Gold tiles connect trees · 3 attract a bird',
+ '3 棵相連樹木吸引林鳥':'3 connected trees attract a bird','金色格接鄰野花或湖泊 · 點選預覽':'Gold tiles touch flowers or water · tap to preview','3 格相連野花吸引蝴蝶':'3 connected flower tiles attract a butterfly',
+ '金色格接鄰湖泊或野花 · 點選預覽':'Gold tiles touch water or flowers · tap to preview','2 格相連湖泊＋鄰花吸引青蛙':'2 connected lake tiles beside flowers attract a frog'
+});
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 export const translate=(s,lang)=>lang==='en'?String(s).replace(matcher,x=>EN[x]):String(s);

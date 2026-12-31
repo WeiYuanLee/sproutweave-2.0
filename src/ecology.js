@@ -3,12 +3,13 @@ import {Island,key,isCell,TOOLS} from './rules.js';
 const coords=k=>k.split(',').map(Number);
 const touches=(objects,k,type)=>neighbors(objects,...coords(k),type).length>0;
 const longest=gs=>gs.reduce((a,g)=>Math.max(a,g.length),0);
+export const isCoastalCell=(x,z)=>Math.hypot(x/4.7,z/3.9)>.68;
 export function ecology(objects){
  // Decorative builds do not form habitats or inflate ecological scores.
  if([...objects.values()].some(t=>!TOOLS.includes(t)))objects=new Map([...objects].filter(([,t])=>TOOLS.includes(t)));
  const trees=groups(objects,'tree'),flowers=groups(objects,'flower'),water=groups(objects,'water');
  const forest=trees.filter(g=>g.length>=3),meadow=flowers.filter(g=>g.length>=3),wetland=water.filter(g=>g.length>=2&&g.some(k=>touches(objects,k,'flower')));
- const coast=[...objects].filter(([k,t])=>t==='rock'&&Math.hypot(coords(k)[0]/4.7,coords(k)[1]/3.9)>.68).map(([k])=>k);
+ const coast=[...objects].filter(([k,t])=>t==='rock'&&isCoastalCell(...coords(k))).map(([k])=>k);
  const links=[...trees,...flowers,...water].reduce((a,g)=>a+g.reduce((n,k)=>n+DIRECTIONS.slice(0,1).concat(DIRECTIONS.slice(2,3)).filter(([dx,dz])=>{const [x,z]=coords(k);return g.includes(key(x+dx,z+dz))}).length,0),0);
  const animals=[...forest.map(g=>({kind:'bird',cell:g[0]})),...meadow.map(g=>({kind:'butterfly',cell:g[0]})),...wetland.map(g=>({kind:'frog',cell:g[0]}))];
  const base=objects.size*2,connection=links*3,habitat=forest.length*12+meadow.length*10+wetland.length*14+coast.length*3,visitors=animals.length*4;
@@ -26,7 +27,7 @@ export const CHALLENGES=[
  level('林泉相依','復育森林與濕地，吸引兩種訪客。',[['-2,-1','tree'],['-1,-1','tree'],['1,0','water']],['tree','water','flower'],['animals',2],55,[[0,-1],[2,0],[1,1]]),
  level('生命交會','打造森林、草甸與濕地三種棲地。',[['-2,-1','tree'],['-1,-1','tree'],['1,-1','water'],['0,1','flower']],['tree','water','flower','flower'],['animals',3],79,[[0,-1],[2,-1],[1,0],[1,1]])
 ];
-export const objectiveLabels={forest:'森林',meadow:'草甸',wetland:'濕地',coast:'海岸岩石',animals:'訪客'};
+export const objectiveLabels={forest:'森林',meadow:'草甸',wetland:'濕地',coast:'海岸岩石',animals:'動物訪客'};
 export class Challenge extends Island{
  constructor(index=0){super();this.load(index)}
  load(index){if(!Number.isInteger(index)||!CHALLENGES[index])return false;this.special=null;this.index=index;this.level=CHALLENGES[index];this.reset();return true}
