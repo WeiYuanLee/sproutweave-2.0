@@ -69,15 +69,21 @@ try:
                 p.locator('#homeManage').click()
                 p.locator('#season').select_option(['spring', 'summer', 'autumn', 'winter'][minute % 4])
                 p.locator('#homeToolsClose').click()
-                p.evaluate("Object.defineProperty(document,'hidden',{get:()=>true});document.dispatchEvent(new Event('visibilitychange'))")
+                p.evaluate("""window.__swTestHidden=true;
+                  Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__swTestHidden});
+                  document.dispatchEvent(new Event('visibilitychange'))""")
                 clock1 = p.evaluate('sproutDebug.snapshot().art.clock')
                 p.wait_for_timeout(1000)
                 clock2 = p.evaluate('sproutDebug.snapshot().art.clock')
-                p.evaluate("Object.defineProperty(document,'hidden',{get:()=>false});document.dispatchEvent(new Event('visibilitychange'))")
+                assert clock1 == clock2, (clock1, clock2)
+                p.evaluate("""window.__swTestHidden=false;
+                  document.dispatchEvent(new Event('visibilitychange'))""")
+                p.wait_for_function(f'sproutDebug.snapshot().art.clock > {clock2}', timeout=5000)
             wait = start + (minute + 1) * 60 - time.monotonic()
             if wait > 0: p.wait_for_timeout(int(wait * 1000))
         assert p.evaluate('saveCalls.length') == 0
-        assert p.evaluate("window.__origGet ? __origGet.call(localStorage,'sproutweave.2.profile.v1') : null") in (None, 'real-save-sentinel')
+        assert p.evaluate("window.__origGet ? __origGet.call(localStorage,'sproutweave.2.profile.v1') : null") == 'real-save-sentinel'
+        p.evaluate('delete document.hidden')
         b.close()
 finally:
     server.shutdown()
