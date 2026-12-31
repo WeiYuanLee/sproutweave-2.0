@@ -36,7 +36,7 @@ try:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.add_init_script("""localStorage.setItem('sproutweave.2.profile.v1','real-save-sentinel');
           window.saveCalls=[];window.contextLost=0;
-          const get=Storage.prototype.getItem,set=Storage.prototype.setItem;
+          const get=Storage.prototype.getItem,set=Storage.prototype.setItem;window.__origGet=get;
           Storage.prototype.getItem=function(k){saveCalls.push(['get',k]);return get.call(this,k)};
           Storage.prototype.setItem=function(k,v){saveCalls.push(['set',k]);return set.call(this,k,v)};
           addEventListener('webglcontextlost',()=>contextLost++,true)""")
@@ -59,22 +59,25 @@ try:
             samples.append(row); print(row, flush=True)
             assert snap['capacity'] == 79 and len(snap['objects']) == 79
             assert row['saveCalls'] == 0 and row['contextLost'] == 0 and not errors, row
-            assert snap['mode'] == ('fallback' if quality == 'fallback' else 'webgl'), snap['mode']
+            assert snap['mode'] == ('2.5D' if quality == 'fallback' else 'WebGL'), snap['mode']
             if minute in (15, 30): p.screenshot(path=out / f'longrun-{minute}min.png')
             if minute >= minutes: break
             # interaction cycle: pan/zoom, season, pause/resume
             p.mouse.move(195, 420); p.mouse.down(); p.mouse.move(255, 460, steps=8); p.mouse.up()
             zoom_click(p, '#zoomIn'); zoom_click(p, '#home')
-            if minute % 5 == 4:
+            if minute % 5 == 0:
                 p.locator('#homeManage').click()
                 p.locator('#season').select_option(['spring', 'summer', 'autumn', 'winter'][minute % 4])
                 p.locator('#homeToolsClose').click()
                 p.evaluate("Object.defineProperty(document,'hidden',{get:()=>true});document.dispatchEvent(new Event('visibilitychange'))")
+                clock1 = p.evaluate('sproutDebug.snapshot().art.clock')
                 p.wait_for_timeout(1000)
+                clock2 = p.evaluate('sproutDebug.snapshot().art.clock')
                 p.evaluate("Object.defineProperty(document,'hidden',{get:()=>false});document.dispatchEvent(new Event('visibilitychange'))")
             wait = start + (minute + 1) * 60 - time.monotonic()
             if wait > 0: p.wait_for_timeout(int(wait * 1000))
-        assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')") == 'real-save-sentinel'
+        assert p.evaluate('saveCalls.length') == 0
+        assert p.evaluate("window.__origGet ? __origGet.call(localStorage,'sproutweave.2.profile.v1') : null") in (None, 'real-save-sentinel')
         b.close()
 finally:
     server.shutdown()

@@ -47,18 +47,23 @@ try:
    assert snap(p)['art']['clock']==0 and snap(p)['art']['growing']==0
    p.screenshot(path=out/f'art-reduced-{mode}.png')
    assert not errors,errors;results.append({'mode':mode,'status':'PASS','growth_observed':first['art']['growing']>0});print(results[-1],flush=True);p.close()
-  # dev.3: real wildlife motion frames with behavior metadata
+  # dev.3: real wildlife motion frames on isolated full79 fixture
+  from ui_helpers import zoom_click
   p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
-  p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto(base+'?bench&living');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(1500)
+  frame_errors=[];p.on('pageerror',lambda e:frame_errors.append(str(e)))
+  p.goto(f'http://127.0.0.1:{server.server_port}/?bench&full&expanded');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(2000)
+  zoom_click(p,'#zoomIn');zoom_click(p,'#zoomIn')
   frames=[]
   for i in range(4):
-   snap=p.evaluate('sproutDebug.snapshot()')
-   frames.append({'frame':i,'visitors':snap['visitorScreens'],'mode':snap['mode']})
+   current=snap(p)
+   frames.append({'frame':i,'visitors':current['visitorScreens'],'behavior':current['behavior'],'mode':current['mode']})
    p.screenshot(path=out/f'wildlife-frame-{i}.png');p.wait_for_timeout(900)
   (out/'wildlife-frames.json').write_text(json.dumps(frames,indent=2))
-  assert any(f['visitors'] for f in frames),frames
-  assert not errors,errors
+  kinds={v.get('kind') for f in frames for v in f['visitors']}
+  assert frames[0]['visitors'],frames
+  positions=[tuple((round(v['point'][0],1),round(v['point'][1],1)) for v in f['visitors']) for f in frames]
+  assert len(set(positions))>1,'visitor positions did not change across frames'
+  assert not frame_errors,frame_errors
   p.close();b.close()
 finally:
   server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))

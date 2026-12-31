@@ -12,3 +12,4 @@
 
 - 32c3827 / CI 52999201266：9/9 PASS，qa-p2 18343639188 15/15，ABBA 18344900026 6/6（living high 32→31、draw 33→34、tris 10014→10086；full79 high 21→20、45 draws、tris 26488→26548；low 56→55.5／36→36；2.5D 60→60；pixel budget 未變）。人工對比：樹冠仍偏圓球列、水岸方格、草甸棋盤、2.5D 前後近同、無動物連續幀證據。
 - 補齊：扁展／層疊兩種真正剪影、草甸群落密疏與偏移、2.5D 同 seed 輪廓、訪客放大辨識、art_browser 4 連續幀＋metadata、longrun 修正（zoom_click、dsf=2、sentinel get+set、contextlost、模式檢查、P50/P95 去首 delta）並於 CI animation job 自動跑完整 30 分鐘（SW_SKIP_LONG 可跳過本地）。
+- 第 2 輪 b42eb8a / 53006845787：8/9，animation 因 art_browser base 未宣告失敗、長測未進入；qa-p2 18347660793 15/15、ABBA 18346677674 六場景全綠，樹冠/fallback 可辨改善保留。修正 frames fixture 改滿79隔離場景＋behavior＋位置變化斷言，longrun mode 常數 WebGL/2.5D、sentinel 原 get、季節/背景首分鐘循環。
