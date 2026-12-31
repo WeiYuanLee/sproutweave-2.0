@@ -38,7 +38,7 @@ try:
    d.value.save_as(out/f'dev5-share-{name}.png')
    assert (out/f'dev5-share-{name}.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
    p.locator('#settingsOpen').click();p.locator('#displayQuality').select_option('2d');p.locator('#settingsClose').click();assert snap(p)['mode']=='2.5D'
-   p.reload();p.wait_for_function('window.sproutDebug');s=snap(p);assert s['inHome'] and s['mode']=='2.5D' and s['profile']['settings']['lang']=='en' and len(s['profile']['records'])==2
+   p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');s=snap(p);assert s['inHome'] and s['mode']=='2.5D' and s['profile']['settings']['lang']=='en' and len(s['profile']['records'])==2
    p.locator('#settingsOpen').click();
    if not force:
     p.locator('#displayQuality').select_option('high');assert snap(p)['mode']=='WebGL';p.locator('#displayQuality').select_option('2d');assert snap(p)['mode']=='2.5D'

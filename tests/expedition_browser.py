@@ -34,7 +34,7 @@ try:
    assert not snap(p)['profile']['records'] and not snap(p)['profile']['challenges']
    p.locator('#switchMode').click();assert snap(p)['inHome'] and snap(p)['objects']==old and snap(p)['biome']=='home';assert '5' in p.locator('#homeStock').inner_text()
    home_click(p, '#expand');assert snap(p)['profile']['home']['stage']==1
-   p.reload();p.wait_for_function('window.sproutDebug');assert len(snap(p)['profile']['expeditions'])==5 and snap(p)['profile']['home']['stage']==1
+   p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert len(snap(p)['profile']['expeditions'])==5 and snap(p)['profile']['home']['stage']==1
    assert not errors,errors;results.append(dict(device=name,mode=snap(p)['mode'],solved=5,rewards=5,status='PASS'));print(results[-1],flush=True);p.close()
   b.close()
 finally:

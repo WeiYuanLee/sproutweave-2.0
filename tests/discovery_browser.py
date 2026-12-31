@@ -26,7 +26,7 @@ try:
    home_select(p, '#season', 'autumn');assert len(snap(p)['profile']['collections'])==5;assert 'mossfawn' not in [a['id'] for a in snap(p)['visitors']]
    home_select(p, '#season', 'winter');assert len(snap(p)['profile']['collections'])==6
    home_select(p, '#season', 'winter');assert len(snap(p)['profile']['collections'])==6
-   p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['profile']['season']=='winter';assert len(snap(p)['profile']['collections'])==6;assert 'tideloom' in [a['id'] for a in snap(p)['visitors']]
+   p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['profile']['season']=='winter';assert len(snap(p)['profile']['collections'])==6;assert 'tideloom' in [a['id'] for a in snap(p)['visitors']]
    p.screenshot(path=out/f'dev4-{name}.png');home_click(p, '#guideOpen');assert p.locator('.known').count()==6;p.screenshot(path=out/f'dev4-guide-{name}.png');p.locator('#guideClose').click()
    p.locator('#switchMode').click();assert not snap(p)['inHome'] and len(snap(p)['profile']['collections'])==6;assert not errors,errors
    results.append(dict(device=name,discovered=6,status='PASS'));print(results[-1],flush=True);p.close()

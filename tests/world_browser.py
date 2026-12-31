@@ -27,7 +27,7 @@ try:
    home_select(p, '#season', 'autumn');assert snap(p)['objects']==old
    if fb:assert p.locator('#view').evaluate('(e)=>getComputedStyle(e).filter')!='none'
    p.screenshot(path=out/f'world-{name}.png')
-   p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['world']=={'time':'night','weather':'mist'}
+   p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['world']=={'time':'night','weather':'mist'}
    p.locator('#switchMode').click();assert snap(p)['world']=={'time':'day','weather':'clear'}
    p.locator('#switchMode').click();assert snap(p)['world']=={'time':'night','weather':'mist'};assert snap(p)['objects']==old
    assert not errors,errors;results.append(dict(device=name,status='PASS',mode=snap(p)['mode']));print(results[-1],flush=True);p.close()

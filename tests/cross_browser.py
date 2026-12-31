@@ -41,7 +41,7 @@ try:
       p.locator('#place').click();assert snap()['planted']==1
       p.locator('#undo').click();assert snap()['planted']==0
       p.locator('#settingsOpen').click();p.locator('#language').select_option('en');p.keyboard.press('Escape');assert not p.locator('#settings').is_visible()
-      p.reload();p.wait_for_function('window.sproutDebug');assert p.locator('html').get_attribute('lang')=='en'
+      p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert p.locator('html').get_attribute('lang')=='en'
       assert not errors,errors
       rec=dict(engine=name,version=browser.version,input='touch portrait' if touch else 'desktop keyboard',request='fallback' if suffix else 'default',mode=snap()['mode'],status='PASS')
       results.append(rec);print(rec,flush=True);p.close()

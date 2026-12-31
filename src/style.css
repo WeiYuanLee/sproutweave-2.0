@@ -183,3 +183,6 @@ body.reduced #animalMarker.arrival::after{animation:none}
 #saveNotice button{flex-shrink:0;min-height:44px;pointer-events:auto;background:#ead9af;color:#583d20;font-size:12px;padding:6px 9px}
 .saveRecoveryActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 #saveRecovery textarea{width:100%;min-height:100px;margin-top:12px;resize:vertical;word-break:break-all}
+
+#saveProgress{display:block;margin-top:4px;color:var(--ui-muted);letter-spacing:0;font-size:11px}
+#saveProgress[hidden]{display:none}

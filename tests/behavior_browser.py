@@ -36,7 +36,7 @@ try:
    p.locator('#settingsOpen').click();p.locator('#motionToggle').check();p.locator('#settingsClose').click()
    reduced=snap(p)['behavior'];assert all(x['x']==0 and x['z']==0 for x in reduced)
    p.wait_for_timeout(750);assert snap(p)['behavior']==reduced
-   p.reload();p.wait_for_function('window.sproutDebug');assert len(snap(p)['profile']['journal'])==9
+   p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert len(snap(p)['profile']['journal'])==9
    p.locator('#switchMode').click();assert not snap(p)['inHome'] and not snap(p)['behavior'];assert len(snap(p)['profile']['collections'])==9
    assert not errors,errors;results.append(dict(device=name,mode=snap(p)['mode'],species=9,reduced_motion='PASS',status='PASS'));print(results[-1],flush=True);p.close()
   b.close()
