@@ -84,6 +84,11 @@ try:
               return {cell:el&&el.tagName,home:hel&&hel.id}})()""")
             assert hit['cell'] == 'CANVAS', (name, hit)
             assert hit['home'] == 'home', (name, hit)
+            mission_box = p.locator('.mission').bounding_box()
+            for cx, cz in [(0, 0), (1, 0), (2, 0)]:
+                px, py = p.evaluate(f'sproutDebug.cellScreen({cx},{cz})')
+                assert not (mission_box['x'] <= px <= mission_box['x'] + mission_box['width']
+                            and mission_box['y'] <= py <= mission_box['y'] + mission_box['height']), (name, cx, cz, px, py, mission_box)
             guide_box = p.locator('#placementGuide').bounding_box()
             assert guide_box['y'] + guide_box['height'] <= h, (name, guide_box)
             # two-step input A: tap preview, tap same cell to confirm
@@ -227,6 +232,10 @@ try:
             p.goto(base + '?fallback'); p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(500)
             tap_cell(p, 0, 0, True)
             assert snap(p)['pending'] == {'x': 0, 'z': 0} and snap(p)['planted'] == 0, 'first tap previews only'
+            place_box = p.locator('#place').bounding_box()
+            gx, gy = p.evaluate('sproutDebug.cellScreen(0,0)')
+            assert not (place_box['x'] <= gx <= place_box['x'] + place_box['width']
+                        and place_box['y'] <= gy <= place_box['y'] + place_box['height']), (place_box, gx, gy)
             shot(p, 'gesture-960x270-preview')
             p.locator('#place').click()
             assert snap(p)['planted'] == 1, 'immediate confirm-button gesture must confirm'
