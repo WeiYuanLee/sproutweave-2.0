@@ -139,3 +139,20 @@ test('guidance highlights orthogonal neighbors and actual wildlife arrival count
  assert.ok(guideCells(g.objects,'water').has('2,0'));assert.ok(g.place(2,0,'water'));assert.equal(newlyArrived(before,g.metrics.animals).length,0);
  assert.ok(guideCells(g.objects,'flower').has('1,1'));assert.ok(g.place(1,1,'flower'));assert.deepEqual(newlyArrived(before,g.metrics.animals).map(a=>a.kind),['frog']);assert.equal(g.stars,3);assert.equal(newlyArrived(g.metrics.animals,g.metrics.animals).length,0);
 });
+import {wildlifePose,visitorKey} from '../src/wildlife-motion.js';
+test('butterflies visibly circle, flap, descend on arrival, remain independent and obey reduced motion',()=>{
+ const a={kind:'butterfly',cell:'0,0'},b={kind:'butterfly',cell:'3,0'},route=['0,0','1,0'],day={time:'day',weather:'clear'},water=new Map();
+ assert.notEqual(visitorKey(a),visitorKey(b));
+ const poses=Array.from({length:60},(_,i)=>wildlifePose(a,route,i/20,4,water,day));
+ assert.ok(Math.max(...poses.map(p=>p.x))-Math.min(...poses.map(p=>p.x))>.8);
+ assert.ok(Math.max(...poses.map(p=>p.wing))>.8&&Math.min(...poses.map(p=>p.wing))<-.8);
+ assert.ok(wildlifePose(a,route,0,0,water,day).y>wildlifePose(a,route,0,2,water,day).y+.9);
+ assert.deepEqual(wildlifePose(a,route,1,1,water,day,true),wildlifePose(a,route,9,9,water,day,true));
+ assert.equal(wildlifePose(a,route,1,1,water,{time:'night'},false).state,'rest');
+});
+test('birds fly, frog hops stay over connected water, and visual poses never alter ecology',()=>{
+ const g=new Challenge(6);for(const [x,z] of g.level.solution)g.place(x,z,g.nextTool);
+ const before=g.metrics.score,water=lakeLevels(g.objects),day={time:'day',weather:'clear'};
+ for(const a of g.metrics.animals){const route=makeRoute(a,g.objects),poses=Array.from({length:100},(_,i)=>wildlifePose(a,route,i/20,5,water,day));assert.ok(poses.every(p=>Number.isFinite(p.y)&&route.includes(p.cell)));assert.ok(Math.max(...poses.map(p=>p.y))>.39);if(a.kind==='frog')assert.ok(poses.every(p=>Math.abs(p.x)<=1&&Math.abs(p.z)<=1));else assert.ok(poses.some(p=>Math.abs(p.wing)>.5))}
+ assert.equal(g.metrics.score,before);assert.equal(g.stars,3);
+});
