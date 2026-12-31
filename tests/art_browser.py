@@ -67,6 +67,7 @@ try:
   assert not frame_errors,frame_errors
   p.close()
   # SW27-01 browser case: ?home entry, non-overwriting fixture, exact lifecycle
+  scene_objects=[[-2, 0, 'tree'], [-1, 0, 'tree'], [0, 0, 'tree'], [-2, 2, 'flower'], [-1, 2, 'flower'], [0, 2, 'flower'], [2, 0, 'water'], [3, 0, 'water'], [2, 1, 'flower']]
   unlocked={'version':6,'journal':{},'expeditions':{},'records':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':'zh-Hant','sound':False,'reducedMotion':False,'quality':'high'},'home':{'stage':2,'objects':[]},'challenges':{str(i):{'stars':3,'claimed':True} for i in range(6)},'collections':[]}
   def place_real(p,x,z):
    X,Y=p.evaluate(f'sproutDebug.cellScreen({x},{z})');p.touchscreen.tap(X,Y)
@@ -114,7 +115,22 @@ try:
     p.close()
   (out/'links-results.json').write_text(json.dumps(link_results,indent=2))
   assert all(r['status']=='PASS' for r in link_results),link_results
-  b.close()
+  # SW27-02 cycle evidence: all-four fixture on real home, key frames + behavior
+  cycle_profile=dict(unlocked);cycle_profile['home']={'stage':2,'objects':[[f"{x},{z}",t] for x,z,t in scene_objects]}
+  p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+  cycle_errors=[];p.on('pageerror',lambda e:cycle_errors.append(str(e)))
+  p.add_init_script("if(localStorage.getItem('sproutweave.2.profile.v1')===null)localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(cycle_profile))+")")
+  p.goto(f'http://127.0.0.1:{server.server_port}/?home');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(1500)
+  assert snap(p)['inHome'] is True
+  cycle_frames=[]
+  for i in range(5):
+   current=snap(p);cycle_frames.append({'frame':i,'behavior':current['behavior'],'visitors':current['visitorScreens']})
+   p.screenshot(path=out/f'cycle-frame-{i}.png');p.wait_for_timeout(1400)
+  (out/'cycle-frames.json').write_text(json.dumps(cycle_frames,indent=2))
+  kinds={v['kind'] for f in cycle_frames for v in f['visitors']}
+  assert {'bird','butterfly','frog','deer'}<=kinds,kinds
+  assert not cycle_errors,cycle_errors
+  p.close();b.close()
 finally:
   server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
 

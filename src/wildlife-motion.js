@@ -16,10 +16,14 @@ export function wildlifePose(a,route,seconds,age,water,world,reduced=false){
   const radius=flutter?.52:.70,dx=(nx-x)*.50+Math.cos(phase)*radius,dz=(nz-z)*.50+Math.sin(phase)*radius*.66;
   // The orbit naturally passes the flower patch; briefly descend to visibly feed.
   const feed=flutter?smooth(clamp((Math.cos(phase-1.2)-.70)/.30,0,1)):(base.state==='feed'?1:0);
-  const height=(flutter?.18:.34)+(flutter?.18:.25)*(1+Math.sin(phase*2))*.5-feed*.64;
   const entering=1-smooth(clamp(age/1.8,0,1));
-  const xPos=dx-entering*.80*Math.cos(phase),zPos=dz-entering*.80*Math.sin(phase);
-  return {state:feed>.65&&age>1.8?'feed':'roam',posture:feed>.65&&age>1.8?(flutter?'nectar':'perch'):'roam',x:xPos,y:height+entering*(flutter?1.05:1.75),z:zPos,cell:base.cell,heading:Math.atan2(-Math.sin(phase),Math.cos(phase)*.66),wing:(flutter?.96-feed*.42:.64)*Math.sin(seconds*TAU*(flutter?3.4:2.6)),entry:entering};
+  // Perch/nectar: blend to a stable point on the real tree/flower cell, wings folded.
+  const perchX=(nx-x)*.5,perchZ=(nz-z)*.5,perchY=flutter?.22:.58;
+  const orbitY=(flutter?.18:.34)+(flutter?.18:.25)*(1+Math.sin(phase*2))*.5;
+  const xPos=(dx*(1-feed)+perchX*feed)-entering*.80*Math.cos(phase);
+  const zPos=(dz*(1-feed)+perchZ*feed)-entering*.80*Math.sin(phase);
+  const height=orbitY*(1-feed)+perchY*feed;
+  return {state:feed>.65&&age>1.8?'feed':'roam',posture:feed>.65&&age>1.8?(flutter?'nectar':'perch'):'roam',x:xPos,y:height+entering*(flutter?1.05:1.75),z:zPos,cell:base.cell,heading:Math.atan2(-Math.sin(phase),Math.cos(phase)*.66),wing:(flutter?.96:.64)*(1-feed*.85)*Math.sin(seconds*TAU*(flutter?3.4:2.6)),entry:entering};
  }
  if(a.kind==='frog'){
   const [x,z]=coords(route[0]),[nx,nz]=coords(route[1]||route[0]),phase=((seconds+seed(visitorKey(a))%5)%5+5)%5,forward=phase<1,back=phase>=3&&phase<4,progress=forward?smooth(phase):phase<3?1:back?1-smooth(phase-3):0;
