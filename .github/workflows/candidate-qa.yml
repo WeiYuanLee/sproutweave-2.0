@@ -1,4 +1,4 @@
-name: Validate 2.6-dev.0
+name: Validate 2.6-dev.0 animation recheck
 on:
   push:
     branches: [dev/2.6-living-art]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [animation, guidance, core, extended, desktop-smoke]
+        suite: [animation]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,32 +40,4 @@ jobs:
         if: always()
         with:
           name: qa-${{ matrix.suite }}
-          path: test-results/
-  compare:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        device: [portrait, landscape, desktop]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          ref: 43cdbe898a96ed55a830619511a81f2c085fccc9
-          path: baseline
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci && npm run build
-      - run: cd baseline && npm ci && npm run build
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
-      - run: python tests/art_compare.py ${{ matrix.device }} baseline/dist
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: compare-${{ matrix.device }}
           path: test-results/

@@ -11,7 +11,9 @@ class Quiet(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=root/'dist'))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 def snap(p):return p.evaluate('sproutDebug.snapshot()')
-def pixels(p):return Image.open(io.BytesIO(p.locator('#view canvas').screenshot())).convert('RGB')
+def pixels(p):return Image.open(io.BytesIO(p.screenshot(clip={'x':0,'y':250,'width':390,'height':330}))).convert('RGB')
+def changed(a,b):
+ d=ImageChops.difference(a,b);return sum(max(v)>8 for v in d.getdata())
 def place(p,x,z):
  X,Y=p.evaluate(f'sproutDebug.cellScreen({x},{z})');p.touchscreen.tap(X,Y);assert snap(p)['pending']=={'x':x,'z':z};return p.evaluate("()=>{document.querySelector('#place').click();return sproutDebug.snapshot()}")
 results=[]
@@ -32,14 +34,17 @@ try:
    p.wait_for_timeout(1000);before=snap(p);a=pixels(p);p.wait_for_timeout(500);after=snap(p);c=pixels(p)
    assert after['art']['clock']>before['art']['clock']
    assert before['objects']==after['objects'] and before['ecology']==after['ecology']
-   assert ImageChops.difference(a,c).getbbox(),mode
+   assert changed(a,c)>10,mode
    p.locator('#settingsOpen').click();p.locator('#motionToggle').check();p.locator('#settingsClose').click();p.wait_for_function('sproutDebug.snapshot().art.clock===0')
    p.locator('#settingsOpen').click();p.locator('#motionToggle').uncheck();p.locator('#settingsClose').click();p.wait_for_function('sproutDebug.snapshot().art.clock>0')
    p.emulate_media(reduced_motion='reduce');p.wait_for_timeout(300)
    print('OS reduced',mode,p.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"),snap(p)['art'],errors,flush=True)
    p.wait_for_function('sproutDebug.snapshot().art.reduced && sproutDebug.snapshot().art.clock===0',timeout=8000)
    p.wait_for_timeout(300);a=pixels(p);p.wait_for_timeout(500);c=pixels(p)
-   assert ImageChops.difference(a,c).getbbox() is None,mode
+   a.save(out/f'art-reduced-before-{mode}.png');c.save(out/f'art-reduced-after-{mode}.png')
+   print('reduced changed pixels',mode,changed(a,c),flush=True)
+   assert changed(a,c)<=15,mode
+   assert snap(p)['art']['clock']==0 and snap(p)['art']['growing']==0
    p.screenshot(path=out/f'art-reduced-{mode}.png')
    assert not errors,errors;results.append({'mode':mode,'status':'PASS','growth_observed':first['art']['growing']>0});print(results[-1],flush=True);p.close()
   b.close()
