@@ -107,6 +107,19 @@ try:
             assert snap(p)['challenge']['complete'] and snap(p)['challenge']['stars'] == 3
             assert '目標達成' in p.locator('#objectiveStatus').inner_text()
             assert p.locator('#claim').is_visible()
+            overlap = p.evaluate("""(() => {const m=document.querySelector('.mission').getBoundingClientRect();
+              const pts=[[0,0],[1,0],[2,0]].map(([x,z])=>sproutDebug.propScreen(x,z,1.2));
+              const marker=document.querySelector('#animalMarker').getBoundingClientRect();
+              const cam=document.querySelector('.camera').getBoundingClientRect();
+              const place=document.querySelector('#place').getBoundingClientRect();
+              const inside=(x,y,r)=>x>=r.x&&x<=r.x+r.width&&y>=r.y&&y<=r.y+r.height;
+              const rectsOverlap=(a,b)=>a.width&&b.width&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+              return {canopyInMission:pts.map(([x,y])=>inside(x,y,m)),
+                      markerOverMission:rectsOverlap(marker,m),
+                      placeOverCamera:rectsOverlap(place,cam)}})()""")
+            assert not any(overlap['canopyInMission']), (name, overlap)
+            assert not overlap['markerOverMission'], (name, overlap)
+            assert not overlap['placeOverCamera'], (name, overlap)
             shot(p, f'{name}-complete')
             # 3: unclaimed leave via top nav -> confirm, Escape stays, focus restored
             p.locator('#switchMode').click()
