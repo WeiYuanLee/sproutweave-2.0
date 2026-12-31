@@ -33,7 +33,11 @@ try:
    assert after['art']['clock']>before['art']['clock']
    assert before['objects']==after['objects'] and before['ecology']==after['ecology']
    assert ImageChops.difference(a,c).getbbox(),mode
-   p.emulate_media(reduced_motion='reduce');p.wait_for_function('sproutDebug.snapshot().art.reduced && sproutDebug.snapshot().art.clock===0')
+   p.locator('#settingsOpen').click();p.locator('#motionToggle').check();p.locator('#settingsClose').click();p.wait_for_function('sproutDebug.snapshot().art.clock===0')
+   p.locator('#settingsOpen').click();p.locator('#motionToggle').uncheck();p.locator('#settingsClose').click();p.wait_for_function('sproutDebug.snapshot().art.clock>0')
+   p.emulate_media(reduced_motion='reduce');p.wait_for_timeout(300)
+   print('OS reduced',mode,p.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"),snap(p)['art'],errors,flush=True)
+   p.wait_for_function('sproutDebug.snapshot().art.reduced && sproutDebug.snapshot().art.clock===0',timeout=8000)
    p.wait_for_timeout(300);a=pixels(p);p.wait_for_timeout(500);c=pixels(p)
    assert ImageChops.difference(a,c).getbbox() is None,mode
    p.screenshot(path=out/f'art-reduced-{mode}.png')

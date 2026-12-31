@@ -282,7 +282,9 @@ function tickScenery(t,force=false){
  for(const m of sea.children)if(m.userData.wave!==undefined){const p=coastPulse(t,m.userData.wave,reduce);m.scale.set(p.scale,1,p.scale);m.material.opacity=p.opacity}
  dirty=true;
 }
-function loop(t){raf=0;if(platformPaused||(!cloud.active&&document.hidden))return;if(!reduced()){tickScenery(t);if(activeVisitors.length)tickWildlife(t);}if(discoveryUntil){if(t<discoveryUntil){wildlife.position.y=.07*Math.sin((discoveryUntil-t)/800*Math.PI);dirty=true}else{wildlife.position.y=0;discoveryUntil=0;dirty=true}}if(!last)last=t;frames++;if(t-last>=1000){fps=Math.round(frames*1000/(t-last));tx('#fps',benchmark?(fps+(renderer?' FPS':' RAF/s')):'按需渲染');frames=0;last=t}if(dirty||(renderer&&benchmark)){draw();dirty=false}raf=requestAnimationFrame(loop)}
+function loop(t){raf=0;if(platformPaused||(!cloud.active&&document.hidden))return;if(!reduced()){tickScenery(t);if(activeVisitors.length)tickWildlife(t);}else if(sceneryClock!==0){
+ discoveryUntil=0;wildlife.position.y=0;tickScenery(t,true);tickWildlife(t,true);
+}if(discoveryUntil){if(t<discoveryUntil){wildlife.position.y=.07*Math.sin((discoveryUntil-t)/800*Math.PI);dirty=true}else{wildlife.position.y=0;discoveryUntil=0;dirty=true}}if(!last)last=t;frames++;if(t-last>=1000){fps=Math.round(frames*1000/(t-last));tx('#fps',benchmark?(fps+(renderer?' FPS':' RAF/s')):'按需渲染');frames=0;last=t}if(dirty||(renderer&&benchmark)){draw();dirty=false}raf=requestAnimationFrame(loop)}
 let toastTimer;function notify(s){tx('#toast',s);$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3500)}
 const labels={tree:'樹木',flower:'野花',rock:'岩石',water:'湖泊',...DECOR_LABELS};
 // Hints are advisory only. They do not change placement legality or scoring.

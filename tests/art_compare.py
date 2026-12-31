@@ -25,7 +25,8 @@ def compare_rows(mode,scene,records):
  assert a['objects']==b['objects'] and a['ecology']==b['ecology'] and a['visitors']==b['visitors'],(mode,scene)
  # RAF measured identically. 2.5D additionally counts actual Canvas2D clears, not just RAF callbacks.
  ratio=b['median_raf']/max(a['median_raf'],1)
- return {'mode':mode,'scene':scene,'before':a,'after':b,'ratio':round(ratio,3),'gate':ratio>=.90}
+ draw_ratio=(statistics.median(b['canvas2d_draws'])/max(statistics.median(a['canvas2d_draws']),.1)) if mode=='2.5D' else None
+ return {'mode':mode,'scene':scene,'before':a,'after':b,'ratio':round(ratio,3),'draw_ratio':round(draw_ratio,3) if draw_ratio is not None else None,'gate':ratio>=.90 and (draw_ratio is None or draw_ratio>=.90)}
 try:
  with sync_playwright() as pw:
   opts=dict(args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
