@@ -78,10 +78,10 @@ try:
             assert '三星門檻' in p.locator('#score').inner_text()
             assert '剩餘工具' in p.locator('#remainingTools').inner_text()
             assert p.locator('#remainingTools').is_visible(), 'remaining tools must not be collapsed'
-            hit = p.evaluate("""() => {const [x,y]=sproutDebug.cellScreen(0,0);const el=document.elementFromPoint(x,y);
+            hit = p.evaluate("""(() => {const [x,y]=sproutDebug.cellScreen(0,0);const el=document.elementFromPoint(x,y);
               const home=document.querySelector('#home').getBoundingClientRect();
               const hel=document.elementFromPoint(home.x+home.width/2,home.y+home.height/2);
-              return {cell:el&&el.tagName,home:hel&&hel.id}}()""")
+              return {cell:el&&el.tagName,home:hel&&hel.id}})()""")
             assert hit['cell'] == 'CANVAS', (name, hit)
             assert hit['home'] == 'home', (name, hit)
             guide_box = p.locator('#placementGuide').bounding_box()
@@ -90,6 +90,10 @@ try:
             tap_cell(p, 0, 0, touch)
             assert snap(p)['pending'] == {'x': 0, 'z': 0}
             assert 'active' in (p.locator('#placeStep2').get_attribute('class') or '')
+            # synthetic click-through from the same tap must not confirm
+            p.evaluate("""() => {const [x,y]=sproutDebug.cellScreen(0,0);
+              document.querySelector('#place').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}))}""")
+            assert snap(p)['pending'] == {'x': 0, 'z': 0} and snap(p)['planted'] == 0, 'click-through confirmed preview'
             shot(p, f'{name}-preview')
             tap_cell(p, 0, 0, touch)
             assert snap(p)['planted'] == 1, 'tap-same-cell confirm failed'
