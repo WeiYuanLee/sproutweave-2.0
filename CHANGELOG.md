@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7-dev.1 — wildlife daily cycles candidate (SW27-02, in progress)
+
+- SW27-01 驗收：8fae346 / CI 53036864564 9/9，qa-p2 18359776440 15/15，qa-animation 18358732928 兩 renderer links PASS，ABBA 18359596662 6/6（full79 high draw45→46 tris26488→26844）。四輪歷史：1/9 整合崩潰→8/9 測試狀態→8/9 入口/fixture→9/9。光帶偏淡留 SW27-03 觀察模式與 SW27-04 真人 gate。
+
 ## 2.7-dev.0 — living connections candidate (SW27-01)
 
 - dev.3 軟體候選驗收：3775f39 / CI 53014118136 9/9，30 分鐘長測 31 samples 全程 0 saveCalls/loss/errors（qa-animation 18351603924）；實機/真人/SDK 仍 BLOCKED。

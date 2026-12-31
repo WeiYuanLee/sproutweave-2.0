@@ -8,7 +8,13 @@ export function makeRoute(a,objects){
  const type=kindType[a.kind],group=groups(objects,type).find(g=>g.includes(a.cell));
  if(!group||group.length<2)return [a.cell];
  // Deterministic connected walk: no diagonal jumps or crossing dry land.
- const [x,z]=coords(a.cell),next=neighbors(objects,x,z,type).map(([dx,dz])=>key(x+dx,z+dz)).sort();return next.length?[a.cell,next[hash(a.id||a.kind)%next.length]]:[a.cell];
+ const [x,z]=coords(a.cell),next=neighbors(objects,x,z,type).map(([dx,dz])=>key(x+dx,z+dz)).sort();
+ if(a.kind==='deer'){ // shore only when forest group touches reachable water; never cross pool/rock
+  for(const cell of group){const [cx,cz]=coords(cell);
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])
+    if(objects.get(key(cx+dx,cz+dz))==='water'&&Math.abs(cx-x)+Math.abs(cz-z)===1)return [a.cell,cell];}
+  return next.length?[a.cell,next[hash(a.id||a.kind)%next.length]]:[a.cell]}
+ return next.length?[a.cell,next[hash(a.id||a.kind)%next.length]]:[a.cell];
 }
 export function visitorPose(a,route,seconds,waterLevels,world={time:'day',weather:'clear'}){
  const [x,z]=coords(route[0]),[nx,nz]=coords(route[1]||route[0]),phase=((seconds+hash(a.id||a.kind)%7)%12+12)%12;
@@ -18,5 +24,6 @@ export function visitorPose(a,route,seconds,waterLevels,world={time:'day',weathe
  const dx=(nx-x)*t,dz=(nz-z)*t;
  const aquatic=a.kind==='frog',alt0=aquatic?(waterLevels.get(route[0])??ground(x,z)):ground(x,z),alt1=aquatic?(waterLevels.get(route[1]||route[0])??ground(nx,nz)):ground(nx,nz);
  const hover=state==='roam'?(a.kind==='bird'||a.kind==='gull'||a.kind==='moth'||a.kind==='butterfly'?.06*Math.sin(phase*3):.025*Math.sin(phase*5)):state==='feed'?-0.04:0;
- return {state,x:dx,z:dz,y:(alt1-alt0)*t+hover,cell:t>.5?(route[1]||route[0]):route[0]};
+ const posture=resting?'rest':state==='feed'?(a.kind==='deer'?'drink':a.kind==='bird'||a.kind==='gull'?'perch':a.kind==='butterfly'||a.kind==='moth'?'nectar':'feed'):state==='roam'?(a.kind==='frog'?'hop':'roam'):'rest';
+ return {state,posture,x:dx,z:dz,y:(alt1-alt0)*t+hover,cell:t>.5?(route[1]||route[0]):route[0]};
 }
