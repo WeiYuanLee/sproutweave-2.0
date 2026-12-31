@@ -227,3 +227,8 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
  #objectiveMeta,#remainingTools{font-size:10px}
  .leaveActions{grid-template-columns:repeat(3,1fr)}
 }
+
+/* Reserve the confirm row so preview appearance never shifts controls under a tap. */
+.contextActions{min-height:44px}
+.contextActions:has(>button[hidden]):not(:has(>button:not([hidden]))){display:flex}
+#placementGuide{min-height:32px}

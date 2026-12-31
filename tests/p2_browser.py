@@ -7,7 +7,7 @@ Usage: python tests/p2_browser.py [dist] [label] [--shots-only]
 --shots-only captures the same first/home/full-island frames without P2
 assertions, so CI can run it against the f08288e baseline for before/after.
 """
-import os, sys, json, threading, functools
+import os, sys, json, threading, functools, subprocess
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
@@ -47,7 +47,9 @@ sizes = [('compact-320x568', 320, 568, True, False),
          ('landscape-844x390', 844, 390, True, False),
          ('desktop-1280x800', 1280, 800, False, False),
          ('fallback-390x844', 390, 844, True, True),
-         ('fallback-320x568', 320, 568, True, True)]
+         ('fallback-320x568', 320, 568, True, True),
+         ('fallback-844x390', 844, 390, True, True),
+         ('fallback-1280x800', 1280, 800, False, True)]
 
 try:
     with sync_playwright() as pw:
@@ -161,7 +163,7 @@ try:
             p.locator('#journeyClose').click()
             # expedition + journey unclaimed-leave routes
             level(p, 'exp:sunreef')
-            for x, z in [(-1, -1), (2, 1), (3, 1)]: place(p, x, z, touch)
+            for x, z in [(-1, -1), (0, 1), (2, 1)]: place(p, x, z, touch)
             assert snap(p)['challenge']['complete']
             p.locator('#expeditionOpen').click()
             p.locator('.expedition-card').nth(1).click()
@@ -169,13 +171,45 @@ try:
             p.locator('#leaveDiscard').click(); p.wait_for_timeout(200)
             assert snap(p)['challenge']['special'] == {'kind': 'expedition', 'id': 'fernveil'}
             assert 'sunreef' not in snap(p)['profile']['expeditions'], 'discard must not credit'
-            level(p, 'daily')
-            sol = snap(p)['challenge']
-            # daily solution is not exposed; leave via journey list instead of solving:
-            # (journey claim path is covered by journey_browser; here only route guard)
+            assert not snap(p)['challenge']['complete']
             assert not errors, errors
             results.append(dict(device=name, status='PASS', mode=snap(p)['mode']))
             print(results[-1], flush=True); p.close()
+        # journey: real rotating solutions, unclaimed-leave guard, no seeds
+        if not shots_only:
+            for kind, fb in [('daily', False), ('weekly', True), ('seasonal', False)]:
+                cfg = json.loads(subprocess.check_output(
+                    ['node', '--input-type=module', '-e',
+                     f"import {{rotatingLevel}} from './src/content.js';console.log(JSON.stringify(rotatingLevel('{kind}')))"], cwd=root))
+                p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+                errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+                p.goto(base + ('?fallback' if fb else ''))
+                p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(500)
+                level(p, kind)
+                for x, z in cfg['level']['solution']: place(p, x, z, True)
+                assert snap(p)['challenge']['complete'], (kind, snap(p)['challenge'])
+                seeds_before = len(snap(p)['profile']['challenges']) + len(snap(p)['profile']['expeditions'])
+                if kind == 'daily':
+                    # discard to home resets the round; returning shows it incomplete
+                    p.locator('#switchMode').click()
+                    assert p.locator('#leaveConfirm').is_visible()
+                    p.locator('#leaveDiscard').click(); p.wait_for_timeout(200)
+                    assert snap(p)['inHome']
+                    level(p, kind)
+                    assert not snap(p)['challenge']['complete'] and snap(p)['planted'] == 0, 'discarded journey round must reset'
+                    for x, z in cfg['level']['solution']: place(p, x, z, True)
+                    assert snap(p)['challenge']['complete']
+                p.locator('#claim').click(); idle(p)
+                assert snap(p)['inHome'], f'{kind} claim returns home'
+                toast = p.locator('#toast').inner_text()
+                assert '已記錄成績' in toast and '種子' not in toast, (kind, toast)
+                seeds_after = len(snap(p)['profile']['challenges']) + len(snap(p)['profile']['expeditions'])
+                assert seeds_after == seeds_before, f'{kind} must not award seeds'
+                assert snap(p)['profile']['records'], f'{kind} record saved'
+                shot(p, f'journey-{kind}-claimed')
+                assert not errors, errors
+                results.append(dict(device=f'journey-{kind}', status='PASS'))
+                print(results[-1], flush=True); p.close()
         # keyboard two-step placement (desktop)
         if not shots_only:
             p = b.new_page(viewport={'width': 1280, 'height': 800})
