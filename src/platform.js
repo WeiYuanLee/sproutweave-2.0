@@ -20,7 +20,7 @@ export function createCloudAdapter(api){
   try{const data=validate(p);delete data.settings.lang;payload=JSON.stringify(data);if(new TextEncoder().encode(payload).length>65536)return Promise.resolve(false)}catch{return Promise.resolve(false)}
   // Serial writes preserve order. A failure does not poison later writes.
   if(payload===last)return tail.then(()=>true,()=>false);
-  last=payload;const job=tail.catch(()=>{}).then(()=>api.game.saveData(payload));tail=job;return job.then(()=>true,()=>{if(last===payload)last=null;return false});
+  last=payload;const job=tail.catch(()=>{}).then(()=>api.game.saveData(payload));tail=job;return job.then(()=>{state.raw=payload;return true},()=>{if(last===payload)last=null;return false});
  };
  state.ready=()=>{if(active)api.game.gameReady()};
  state.bind=({pause,resume,audioChanged})=>{if(!active)return;api.system.onPause(pause);api.system.onResume(resume);api.system.onAudioEnabledChange(value=>{audio=!!value;audioChanged(audio)})};

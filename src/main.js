@@ -26,7 +26,7 @@ let saveTail=Promise.resolve(),saveSeq=0,dirtySave=false,criticalBusy=false,save
 const failureText={failed:'儲存失敗 · 進度未寫入，請重試',conflict:'另一分頁已更新存檔 · 請備份後重新載入',protected:loaded.error||'存檔受到保護'};
 function saveStatus(message,issue=null){
  saveMessage=message;saveIssue=issue;tx('#saveStatus',message);tx('#saveNoticeText',message);tx('#saveRecoveryStatus',message);
- $('#saveNotice').hidden=!issue;$('#homeSaveManage').hidden=!issue;$('#saveRetry').hidden=!dirtySave||issue==='conflict'||issue==='protected';
+ $('#saveNotice').hidden=!issue;$('#homeSaveManage').hidden=!issue;$('#saveRetry').hidden=!dirtySave||issue!=='failed';
  $('#saveReset').hidden=cloud.active||issue!=='protected'||localSession?.expected===undefined;
  $('#saveReload').hidden=cloud.active;
 }
@@ -63,7 +63,8 @@ $('#saveManage').onclick=$('#homeSaveManage').onclick=$('#saveNoticeOpen').oncli
 $('#saveRecoveryClose').onclick=()=>$('#saveRecovery').close();
 $('#saveExport').onclick=()=>{
  const original=cloud.active?cloud.raw:localSession?.original();
- const backup=$('#saveBackup');backup.value=original??'';backup.hidden=false;backup.focus();backup.select();
+ if(original===null||original===undefined){tx('#saveRecoveryStatus','目前沒有可備份的原存檔');return}
+ const backup=$('#saveBackup');backup.value=original;backup.hidden=false;backup.focus();backup.select();
  if(!cloud.active&&original!==null&&original!==undefined){const url=URL.createObjectURL(new Blob([original],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='sproutweave-original-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 };
 $('#saveExportDraft').onclick=()=>{const backup=$('#saveBackup');backup.value=JSON.stringify(profile);backup.hidden=false;backup.focus();backup.select();if(!cloud.active){const url=URL.createObjectURL(new Blob([backup.value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='sproutweave-session-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}};

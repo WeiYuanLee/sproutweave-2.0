@@ -177,8 +177,9 @@ body.reduced #animalMarker.arrival::after{animation:none}
 
 /* Critical save status is outside the inert stage; failure remains visible. */
 #savePending{max-width:min(320px,90vw);text-align:center}
-#saveNotice{position:absolute;z-index:12;bottom:calc(130px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid #cda760;border-radius:12px;background:#fff3d8;color:#583d20;display:flex;gap:8px;align-items:center;font-size:13px}
+#saveNotice{width:100%;margin-top:8px;padding:6px 8px;border:1px solid #cda760;border-radius:10px;background:#fff3d8;color:#583d20;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;pointer-events:none}
+#saveNoticeText{flex:1 1 120px;overflow-wrap:anywhere}
 #saveNotice[hidden],#saveBackup[hidden]{display:none}
-#saveNotice button{flex-shrink:0;min-height:44px}
+#saveNotice button{flex-shrink:0;min-height:44px;pointer-events:auto;background:#ead9af;color:#583d20;font-size:12px;padding:6px 9px}
 .saveRecoveryActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 #saveRecovery textarea{width:100%;min-height:100px;margin-top:12px;resize:vertical;word-break:break-all}

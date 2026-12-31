@@ -19,6 +19,7 @@
       <div class="missionSummary"><span id="objective"></span><strong id="score"></strong><span id="homeScore" hidden></span></div>
       <div class="progress"><span id="bar"></span></div><div class="mission-meta"><span id="count">0 / 3 次建造</span><span id="goal">復育中</span></div>
       <div id="challengeInfo" hidden><p id="breakdown"></p><p id="queue"></p><p id="best"></p></div>
+      <aside id="saveNotice" hidden><span id="saveNoticeText" role="status"></span><button id="saveNoticeOpen">存檔管理</button></aside>
       <div id="rewardActions"><button id="claim" hidden>領取獎勵</button><button id="nextChallenge" hidden>下一關</button></div>
     </aside>
     <div class="camera"><button id="cameraToggle" aria-label="鏡頭控制" aria-expanded="false">⌕</button><button id="zoomIn" aria-label="放大">+</button><button id="zoomOut" aria-label="縮小">−</button><button id="home" aria-label="重置鏡頭">◎</button></div>
@@ -82,7 +83,6 @@
     <dialog id="journeyDialog"><div class="guideHead"><h2 id="journeyTitle">長期旅程</h2><button id="journeyClose">關閉</button></div><p id="journeySummary"></p><section id="journeyList"></section><h3 id="stampsTitle">四季印章</h3><div id="seasonStamps"></div><button id="journeyAchievements">成就</button></dialog>
     <dialog id="achievements"><div class="guideHead"><h2 id="achievementsTitle">成就</h2><button id="achievementsClose">關閉</button></div><p id="achievementSummary"></p><section id="achievementList"></section></dialog>
     <dialog id="saveRecovery" aria-labelledby="saveRecoveryTitle"><div class="guideHead"><h2 id="saveRecoveryTitle">存檔管理</h2><button id="saveRecoveryClose">關閉</button></div><p id="saveRecoveryStatus" role="status"></p><section class="saveRecoveryActions"><button id="saveExport">備份原存檔</button><button id="saveExportDraft">備份本次進度</button><button id="saveRetry" hidden>重試自動存檔</button><button id="saveReload">重新載入</button><button id="saveReset" hidden>確認重置存檔</button></section><textarea id="saveBackup" readonly hidden aria-label="Save backup"></textarea></dialog>
-    <aside id="saveNotice" hidden><span id="saveNoticeText" role="status"></span><button id="saveNoticeOpen">存檔管理</button></aside>
   </main>
   <dialog id="savePending" aria-labelledby="savePendingText"><p id="savePendingText" role="status">儲存中</p></dialog>
 </div>

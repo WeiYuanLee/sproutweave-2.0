@@ -41,6 +41,11 @@ try:
   p.evaluate('rejectSave=false');p.locator('#claim').click();done(p,"sproutDebug.snapshot().profile.challenges['0']?.claimed")
   p.locator('#claim').click();idle(p);assert len(snap(p)['profile']['challenges'])==1
   p.locator('#nextChallenge').click();done(p,'sproutDebug.snapshot().challenge.index===1')
+  for special,first,bad,good in [('fernveil',(-1,-1),(0,-1),(1,1)),('reedmirror',(-3,0),(-1,0),(3,0))]:
+   level(p,'exp:'+special);place(p,*first)
+   assert ','.join(map(str,bad)) not in snap(p)['guided'];assert ','.join(map(str,good)) in snap(p)['guided']
+   place(p,*bad);assert not snap(p)['challenge']['complete'];p.locator('#undo').click();place(p,*good);assert snap(p)['challenge']['complete']
+   p.screenshot(path=out/f'quality-guidance-{special}.png')
   solve(p,'exp:fernveil',[(-1,-1),(1,1)])
   p.evaluate('rejectSave=true');p.locator('#claim').click();idle(p);assert not snap(p)['profile']['expeditions']
   p.evaluate('rejectSave=false');p.locator('#claim').click();done(p,"sproutDebug.snapshot().profile.expeditions.fernveil===3")
@@ -74,10 +79,16 @@ try:
   p.evaluate("document.querySelector('#claim').click();document.querySelector('#nextChallenge').click();mockPause();mockResume()")
   assert p.evaluate('calls.length')==1
   p.evaluate("pendingSaves.shift().reject(Error('cloud reject'))");idle(p);assert not snap(p)['profile']['challenges'];assert p.locator('#saveNotice').is_visible()
+  p.locator('#nextChallenge').click();done(p,'pendingSaves.length===1');p.evaluate("pendingSaves.shift().reject(Error('reject next'))");idle(p);assert snap(p)['challenge']['index']==0
   p.locator('#claim').click();done(p,'pendingSaves.length===1');p.evaluate('pendingSaves.shift().resolve()');done(p,"sproutDebug.snapshot().profile.challenges['0']?.claimed")
   sol=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {rotatingLevel} from './src/content.js';console.log(JSON.stringify(rotatingLevel('weekly').level.solution))"],cwd=root))
   solve(p,'weekly',sol);p.locator('#claim').click();done(p,'pendingSaves.length===1');assert not snap(p)['profile']['records'];p.evaluate("pendingSaves.shift().reject(Error('reject'))");idle(p);assert not snap(p)['profile']['records']
   p.locator('#claim').click();done(p,'pendingSaves.length===1');p.evaluate('pendingSaves.shift().resolve()');done(p,'Object.keys(sproutDebug.snapshot().profile.records).length===1')
-  print('PASS mock cloud delayed acknowledgement, reject/retry, duplicate/pause, journey',flush=True)
+  solve(p,'exp:fernveil',[(-1,-1),(1,1)]);p.locator('#claim').click();done(p,'pendingSaves.length===1');p.evaluate("pendingSaves.shift().reject(Error('reject expedition'))");idle(p);assert not snap(p)['profile']['expeditions']
+  p.locator('#claim').click();done(p,'pendingSaves.length===1');p.evaluate('pendingSaves.shift().resolve()');done(p,'sproutDebug.snapshot().profile.expeditions.fernveil===3')
+  p.locator('#switchMode').click();p.locator('#homeManage').click();p.locator('#expand').click();done(p,'pendingSaves.length===1')
+  assert snap(p)['profile']['home']['stage']==0;p.evaluate("pendingSaves.shift().reject(Error('reject expand'))");idle(p);assert p.locator('#homeTools').is_visible();assert snap(p)['profile']['home']['stage']==0
+  p.locator('#expand').click();done(p,'pendingSaves.length===1');p.evaluate('pendingSaves.shift().resolve()');done(p,'sproutDebug.snapshot().profile.home.stage===1')
+  print('PASS mock cloud delayed acknowledgement, reject/retry, duplicate/pause, next/expedition/journey/expand',flush=True)
   p.close();b.close()
 finally:s.shutdown();cloudserver.shutdown()
