@@ -184,4 +184,8 @@ Each version: original playable build, rules and browser/mobile/fallback tests, 
 
 玩家回饋蝴蝶到訪後沒有可見飛行。各模式啟用程序化飛行及拍翅，青蛙在湖泊跳躍，動物定位跟隨實際姿態；維持原規則及減少動態。[QA](docs/QA-2.5-dev.4.md) 四組 CI 通過。
 
+### 2.5-dev.5 Home island manager
+
+玩家實機畫面指出主島管理文字直排、用途不明。改為擴建、生態觀察、景觀與紀錄三區；種子缺額、取得方式、前往挑戰或群島的入口，保留 v8 存檔與生態規則。[QA](docs/QA-2.5-dev.5.md)。
+
 後續提案（尚未實作）：2.6 原創 3D 美術升級、2.7 生態深化、2.8 島嶼與內容、2.9 遊戲平衡與效能、3.0-beta 跨平台/真人玩家/長時間驗收。正式發布及 Playables 送審仍遵循原門檻。

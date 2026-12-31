@@ -157,6 +157,12 @@ Object.assign(EN,{
  '3 棵相連樹木吸引林鳥':'3 connected trees attract a bird','金色格接鄰野花或湖泊 · 點選預覽':'Gold tiles touch flowers or water · tap to preview','3 格相連野花吸引蝴蝶':'3 connected flower tiles attract a butterfly',
  '金色格接鄰湖泊或野花 · 點選預覽':'Gold tiles touch water or flowers · tap to preview','2 格相連湖泊＋鄰花吸引青蛙':'2 connected lake tiles beside flowers attract a frog'
 });
+Object.assign(EN,{
+ '打造自己的永久島嶼，自由建造並收集動物。':'Create your permanent island, build freely and collect animals.',
+ '島嶼擴建':'Island expansion','階段 ':'Stage ','擴建種子進度':'Expansion seed progress','已解鎖：':'Unlocked: ','尚差 ':'Need ',' 顆種子。首次完成一般挑戰或群島並領獎，即可獲得種子。':' more seeds. Complete and claim rewards from new challenges or expedition islands.','島嶼已達最大範圍。':'Island fully expanded.','種子足夠，可以擴大可建造區域。':'You have enough seeds to expand the buildable area.','前往挑戰':'Play challenges','前往群島':'Explore islands',
+ '生態觀察':'Wildlife observation','切換環境，吸引不同動物並收集圖鑑。':'Change the environment to attract and collect wildlife.','季節':'Season','時段':'Time of day','天氣':'Weather','已發現生物':'Species discovered','切換時段':'Change time of day','切換天氣':'Change weather',
+ '景觀與紀錄':'Decor & photos','布置景觀，或拍下自己的島嶼。':'Decorate or take a photo of your island.'
+});
 const keys=Object.keys(EN).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 export const translate=(s,lang)=>lang==='en'?String(s).replace(matcher,x=>EN[x]):String(s);

@@ -6,7 +6,7 @@
 
 ## 開發狀態
 
-- 目前：2.5-dev.4 生態動畫 開發候選版；2.0 正式發布的實機、玩家驗收仍未完成。
+- 目前：2.5-dev.5 主島管理 開發候選版；2.0 正式發布的實機、玩家驗收仍未完成。
 - 2.1–2.5 核心開發里程碑完成；後續實機、玩家及正式發布另遵守 [發布門檻](docs/RELEASE-CHECKLIST.md)。
 - [ROADMAP.md](ROADMAP.md)：產品方向、版本規劃、技術提案、QA 與新對話交接。
 - [CHANGELOG.md](CHANGELOG.md)：版本紀錄。
@@ -18,7 +18,7 @@
 
 2.0 採獨立開發，不覆蓋舊專案、不自動遷移舊存檔。優先原創視覺、清楚的生態變化及跨裝置流暢操作；3D 技術須先通過原型驗證。
 
-## 2.5-dev.4 — 試玩
+## 2.5-dev.5 — 試玩
 
 - [公開試玩](https://weiyuanlee.github.io/sproutweave-2.0/) · [FPS 測試](https://weiyuanlee.github.io/sproutweave-2.0/?bench) · [2.5D 測試](https://weiyuanlee.github.io/sproutweave-2.0/?fallback)
 
@@ -29,8 +29,9 @@
 - 所有島嶼的蝴蝶拍翅繞飛，鳥類巡飛，青蛙在連通湖泊跳躍；動物定位跟隨實際動畫位置，支援減少動態。
 - 拖曳旋轉，滑輪/雙指縮放，Shift 或右鍵拖曳平移；雙指移動平移；Esc 取消建造，支援復原/確認重開。
 - 網址附 `?bench` 連續渲染效能量測；`?fallback` 強制 2.5D。無 WebGL 或 context loss 自動降級。
-- [2.5-dev.4 測試報告](docs/QA-2.5-dev.4.md) · [2.5-dev.3 測試報告](docs/QA-2.5-dev.3.md) · [Beta.2 測試報告](docs/QA-beta.2.md) · [Beta 初始測試報告](docs/QA-beta.md) · [Playables 候選版](docs/PLAYABLES.md) · [UX & Content 測試報告](docs/QA-dev.5.md) · [Discoveries 測試報告](docs/QA-dev.4.md) · [Home Island 測試報告](docs/QA-dev.3.md) · [Restoration Loop 測試報告](docs/QA-dev.2.md) · [Living Terrain 測試報告](docs/QA-dev.1.md) · [Foundation 測試報告](docs/QA-dev.0.md) · [架構說明](docs/ARCHITECTURE.md)
+- [2.5-dev.5 測試報告](docs/QA-2.5-dev.5.md) · [2.5-dev.4 測試報告](docs/QA-2.5-dev.4.md) · [2.5-dev.3 測試報告](docs/QA-2.5-dev.3.md) · [Beta.2 測試報告](docs/QA-beta.2.md) · [Beta 初始測試報告](docs/QA-beta.md) · [Playables 候選版](docs/PLAYABLES.md) · [UX & Content 測試報告](docs/QA-dev.5.md) · [Discoveries 測試報告](docs/QA-dev.4.md) · [Home Island 測試報告](docs/QA-dev.3.md) · [Restoration Loop 測試報告](docs/QA-dev.2.md) · [Living Terrain 測試報告](docs/QA-dev.1.md) · [Foundation 測試報告](docs/QA-dev.0.md) · [架構說明](docs/ARCHITECTURE.md)
 
+- 主島管理依擴建、生態觀察、景觀與紀錄分區；可自由養成，沒有必須完成的任務。種子進度顯示持有/需求與差額，直接前往尚有獎勵的一般挑戰或群島。
 - 完成挑戰後領取種子；首次挑戰解鎖岩石、第三關解鎖湖泊。返回主島自由建造/移除、擴建（2、3、4 顆種子），自動儲存於本裝置瀏覽器。可用 `?home` 直接進入主島。
 - 主島、最佳星數/領獎和圖鑑資料分開；重複完成不重複領獎；尚未領取的挑戰回合不持久化。
 
