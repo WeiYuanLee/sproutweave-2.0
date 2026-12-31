@@ -35,8 +35,13 @@ try:
   for scene in ('living','full79'):
    for mode in ('high','low','2.5D'):
     runs={'before':[],'after':[]}
-    order=('before','after','after','before') if os.getenv('SW_PAIRED_REPEAT') and scene=='living' and mode=='high' else ('before','after')
-    for version in order:
+    balanced=bool(os.getenv('SW_PAIRED_REPEAT')) and scene=='living' and mode=='high'
+    order=('before','after','after','before','after','before','before','after') if balanced else ('before','after')
+    for run_index,version in enumerate(order):
+     # Restart the browser before the reverse block so both builds run first
+     # in a fresh renderer process, with identical warm-up and sampling.
+     if balanced and run_index==4:
+      b.close();b=pw.chromium.launch(**opts)
      p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
      p.add_init_script("localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(profile))+");window.canvasClears=0;const orig=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.parentElement?.id==='view')window.canvasClears++;return orig.apply(this,a)}")
      suffix='?bench&home' if scene=='living' else '?bench&full&expanded'
@@ -49,19 +54,27 @@ try:
      if scene=='full79':assert st['capacity']==79 and len(st['objects'])==79
      else:assert len(st['objects'])==16,st
      samples=[];clears=[]
+     cdp=p.context.new_cdp_session(p);cdp.send('Performance.enable');metrics_start={m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
      for i in range(3):
       start=p.evaluate('({t:performance.now(),n:window.canvasClears})');p.wait_for_timeout(1150);end=p.evaluate('({t:performance.now(),n:window.canvasClears})')
       samples.append(snap(p)['fps']);clears.append(round((end['n']-start['n'])*1000/(end['t']-start['t']),1))
+     metrics_end={m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
+     cpu={k:round(metrics_end.get(k,0)-metrics_start.get(k,0),4) for k in ('TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration')}
      p.screenshot(path=out/f'{device}-{scene}-{mode}-{version}.png')
      # Actual screenshots with natural motion, no debug mutation.
-     run=dict(version=version,raf=samples,median_raf=statistics.median(samples),canvas2d_draws=clears if mode=='2.5D' else None,render_pixels=st['renderPixels'],drawCalls=st['drawCalls'],triangles=st['triangles'],objects=len(st['objects']),ecology=st['ecology']['score'],visitors=len(st['visitors']))
-     runs[version].append(run);print(device,scene,mode,version,'samples',samples,'drawCalls',st['drawCalls'],'triangles',st['triangles'],'pixels',st['renderPixels'],flush=True)
+     run=dict(version=version,raf=samples,median_raf=statistics.median(samples),canvas2d_draws=clears if mode=='2.5D' else None,render_pixels=st['renderPixels'],drawCalls=st['drawCalls'],triangles=st['triangles'],objects=len(st['objects']),ecology=st['ecology']['score'],visitors=len(st['visitors']),cpu=cpu,save=st.get('save'))
+     runs[version].append(run);print(device,scene,mode,version,'samples',samples,'drawCalls',st['drawCalls'],'triangles',st['triangles'],'pixels',st['renderPixels'],'cpu',cpu,'save',st.get('save'),flush=True)
      assert not errors,errors;p.close()
     records=[]
     for version in ('before','after'):
      combined=[v for run in runs[version] for v in run['raf']]
      records.append(dict(runs[version][-1],raf=combined,median_raf=statistics.median(combined),repeated_runs=runs[version]))
-    row=compare_rows(mode,scene,records);row['order']=order;results.append(row);print(device,scene,mode,'median RAF',records[0]['median_raf'],'→',records[1]['median_raf'],'ratio',row['ratio'],flush=True)
+    row=compare_rows(mode,scene,records);row['order']=order
+    if balanced:
+     cold_ratio=runs['after'][2]['median_raf']/max(runs['before'][0]['median_raf'],1)
+     row['cold_ratio']=round(cold_ratio,3);row['gate']=row['gate'] and cold_ratio>=.90
+     print('fresh browser first-run ratio',row['cold_ratio'],flush=True)
+    results.append(row);print(device,scene,mode,'median RAF',records[0]['median_raf'],'→',records[1]['median_raf'],'ratio',row['ratio'],flush=True)
     imgs=[Image.open(out/f'{device}-{scene}-{mode}-{v}.png').convert('RGB') for v in ('before','after')]
     canvas=Image.new('RGB',(imgs[0].width*2,imgs[0].height+32),'#e9eadf');d=ImageDraw.Draw(canvas)
     for i,img in enumerate(imgs):
