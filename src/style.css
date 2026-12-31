@@ -186,3 +186,44 @@ body.reduced #animalMarker.arrival::after{animation:none}
 
 #saveProgress{display:block;margin-top:4px;color:var(--ui-muted);letter-spacing:0;font-size:11px}
 #saveProgress[hidden]{display:none}
+
+/* 2.6-dev.2 P2 — persistent two-step placement, goal/star separation, dialog return paths. */
+#placementGuide{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;padding:6px 10px;border-radius:999px;background:var(--ui-paper);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);color:var(--ui-muted);font-size:12px;font-weight:650;line-height:1.35;text-align:center;pointer-events:none}
+#placementGuide span{padding:2px 7px;border-radius:999px}
+#placementGuide span.active{background:var(--ui-green);color:#fff}
+#objectiveMeta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0;font-size:12px;color:var(--ui-muted)}
+#objectiveMeta #objectiveStatus{font-weight:700;color:var(--ui-green)}
+#objectiveMeta #score{color:#496c38;font-weight:800}
+#remainingTools{margin:4px 0 0;font-size:12px;color:var(--ui-ink);line-height:1.4}
+#homeQuickActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+#homeQuickActions button{min-height:44px;border-radius:11px;background:var(--ui-soft);color:var(--ui-ink);font-size:13px;font-weight:750}
+#rewardActions{position:sticky;bottom:-11px;background:var(--ui-paper);padding-bottom:2px}
+#rewardActions #returnHome{background:var(--ui-soft);color:var(--ui-ink)}
+dialog{max-height:min(88dvh,740px);overflow:auto;overscroll-behavior:contain}
+dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper);padding:10px 0 8px;border-bottom:1px solid var(--ui-line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+#homeTools>.guideHead{top:-16px}
+.leaveActions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.leaveActions button{width:100%;font-weight:750}
+#leaveClaim{background:var(--ui-green);color:#fff}
+#leaveDiscard{background:#f1e0d1;color:#744d36}
+.speciesLocate{margin-top:8px;min-height:44px;padding:7px 14px;font-weight:750}
+#wildlifeGuideOpen{width:100%;margin:8px 0;font-weight:750}
+#wildlifeGuideNote{font-size:12px;line-height:1.5}
+#view canvas:focus-visible{outline:3px solid #ffe2a0;outline-offset:-3px}
+#toast,#toast:has(+ .bottom #place:not([hidden])){bottom:calc(208px + env(safe-area-inset-bottom))}
+@media(max-width:650px) and (orientation:portrait){
+ #placementGuide{font-size:11px;padding:5px 8px}
+ #toast,#toast:has(+ .bottom #place:not([hidden])){bottom:calc(196px + env(safe-area-inset-bottom))}
+}
+@media(max-height:640px) and (orientation:portrait){
+ .mission,.mission:has(#challengeInfo:not([hidden])){max-height:44dvh;padding:8px 10px}
+ .mission h2{font-size:15px}
+ #objectiveMeta,#remainingTools{font-size:11px}
+ .mission-meta{margin-top:3px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #placementGuide{font-size:10px;padding:4px 8px;flex-wrap:nowrap;white-space:nowrap}
+ #toast,#toast:has(+ .bottom #place:not([hidden])){bottom:calc(122px + env(safe-area-inset-bottom));max-width:44vw}
+ #objectiveMeta,#remainingTools{font-size:10px}
+ .leaveActions{grid-template-columns:repeat(3,1fr)}
+}

@@ -19,7 +19,7 @@ try:
   for name,w,h,touch,force in [('desktop',1280,800,False,False),('portrait',390,844,True,False),('landscape',844,390,True,False),('fallback',390,844,True,True)]:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1,accept_downloads=True);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
    p.goto(f'http://127.0.0.1:{server.server_port}/'+('?fallback' if force else ''));p.wait_for_function('window.sproutDebug')
-   p.locator('#settingsOpen').click();p.locator('#language').select_option('en');assert p.locator('#settingsTitle').inner_text()=='Settings';p.locator('#soundToggle').check();p.locator('#motionToggle').check();p.locator('#tutorialOpen').click();assert p.locator('#tutorialTitle').inner_text()=='How to play';p.locator('#tutorialClose').click()
+   p.locator('#settingsOpen').click();p.locator('#language').select_option('en');assert p.locator('#settingsTitle').inner_text()=='Settings';p.locator('#soundToggle').check();p.locator('#motionToggle').check();p.locator('#tutorialOpen').click();assert p.locator('#tutorialTitle').inner_text()=='How to play';p.locator('#tutorialClose').click();assert p.locator('#settings').is_visible(),'tutorial returns to settings (P2)';p.locator('#settingsClose').click()
    assert p.locator('#missionTitle').inner_text()=='Forest Sprout'
    for kind,solution in solutions.items():
     level(p, kind);assert snap(p)['challenge']['special']['kind']==kind
@@ -30,9 +30,9 @@ try:
       tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
       for _ in range(9):p.keyboard.press('ArrowLeft')
      assert snap(p)['pending']=={'x':x,'z':z},(name,kind,x,z,snap(p)['pending']);p.locator('#place').click()
-    assert snap(p)['challenge']['stars']==3;p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert")
+    assert snap(p)['challenge']['stars']==3;p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome'];p.locator('#switchMode').click();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome']
    assert len(snap(p)['profile']['records'])==2 and not snap(p)['profile']['challenges']
-   p.locator('#settingsOpen').click();p.locator('#achievementsOpen').click();assert p.locator('#achievementList .known').count()==2;p.screenshot(path=out/f'dev5-achievements-{name}.png');p.locator('#achievementsClose').click()
+   p.locator('#settingsOpen').click();p.locator('#achievementsOpen').click();assert p.locator('#achievementList .known').count()==2;p.screenshot(path=out/f'dev5-achievements-{name}.png');p.locator('#achievementsClose').click();assert p.locator('#settings').is_visible(),'achievements return to settings (P2)';p.locator('#settingsClose').click();p.locator('#switchMode').click()
    collapse(p,False);assert not p.locator('#challengeInfo').is_visible();collapse(p,True);assert p.locator('#challengeInfo').is_visible();p.locator('#switchMode').click();assert snap(p)['inHome'];assert p.locator('#missionTitle').inner_text()=='Sprout Bay'
    with p.expect_download() as d:home_click(p, '#shareIsland')
    d.value.save_as(out/f'dev5-share-{name}.png')

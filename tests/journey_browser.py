@@ -34,11 +34,11 @@ try:
      tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
      for _ in range(9):p.keyboard.press('ArrowLeft')
     assert snap(p)['pending']=={'x':x,'z':z},(name,x,z,snap(p)['pending']);p.locator('#place').click()
-   assert snap(p)['challenge']['stars']==3;collapse(p);p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert")
+   assert snap(p)['challenge']['stars']==3;collapse(p);p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome'];p.locator('#switchMode').click();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome']
    token=int(r['id'].split('-')[1]);q=snap(p)['profile'];assert q['records'][r['id']]==3 and q['journey']['seasonal']==[[token,token]] and not q['challenges'] and not q['expeditions']
-   p.locator('#journeyOpenChallenge').click();assert p.locator('#seasonStamps .known').count()==1 and '★★★' in p.locator('.journey-card[data-kind="seasonal"]').inner_text()
-   p.screenshot(path=out/f'journey-complete-{name}.png');p.locator('#journeyAchievements').click();assert p.locator('#achievementList article').count()==12 and p.locator('#achievementList .known').count()==2;p.locator('#achievementsClose').click()
-   p.locator('#switchMode').click();p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['inHome'] and snap(p)['profile']['journey']['seasonal']==[[token,token]]
+   p.locator('#journeyOpen').click();assert p.locator('#seasonStamps .known').count()==1 and '★★★' in p.locator('.journey-card[data-kind="seasonal"]').inner_text()
+   p.screenshot(path=out/f'journey-complete-{name}.png');p.locator('#journeyAchievements').click();assert p.locator('#achievementList article').count()==12 and p.locator('#achievementList .known').count()==2;p.locator('#achievementsClose').click();assert p.locator('#journeyDialog').is_visible(),'achievements return to journey (P2)';p.locator('#journeyClose').click()
+   assert snap(p)['inHome'];p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['inHome'] and snap(p)['profile']['journey']['seasonal']==[[token,token]]
    p.locator('#settingsOpen').click();p.locator('#language').select_option('zh-Hant');p.locator('#journeySettings').click();assert p.locator('#journeyTitle').inner_text()=='長期旅程' and p.locator('#seasonStamps .known').count()==1;p.locator('#journeyClose').click()
    assert not errors,errors;results.append(dict(device=name,status='PASS',period=r['id'],biome=r['level']['biome'],migration='v7 to v8',stamps=1));print(results[-1],flush=True);p.close()
   b.close()

@@ -29,8 +29,8 @@ try:
      assert snap(p)['pending']=={'x':x,'z':z},(id,x,z,snap(p)['pending']);p.locator('#place').click()
     assert snap(p)['challenge']['stars']==3
     if name in ['portrait','fallback']:p.screenshot(path=out/f'expedition-{biome}-{name}.png')
-    collapse(p);p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert len(snap(p)['profile']['expeditions'])==i+1
-    p.locator('#undo').click();assert not snap(p)['challenge']['complete'];assert p.locator('#claim').is_hidden()
+    collapse(p);p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome'];p.locator('#switchMode').click();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert len(snap(p)['profile']['expeditions'])==i+1 and snap(p)['inHome']
+    p.locator('#switchMode').click();p.locator('#undo').click();assert not snap(p)['challenge']['complete'];assert p.locator('#claim').is_hidden()
    assert not snap(p)['profile']['records'] and not snap(p)['profile']['challenges']
    p.locator('#switchMode').click();assert snap(p)['inHome'] and snap(p)['objects']==old and snap(p)['biome']=='home';assert '5' in p.locator('#homeStock').inner_text()
    home_click(p, '#expand');assert snap(p)['profile']['home']['stage']==1

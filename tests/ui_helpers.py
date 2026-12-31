@@ -10,13 +10,14 @@ def home_select(p, selector, value):
     p.locator(selector).select_option(value)
 def level(p, value):
     if value.startswith('exp:'):
-        p.locator('#expeditionOpen').click()
+        (p.locator('#homeExpeditionOpen') if p.locator('#homeExpeditionOpen').is_visible() else p.locator('#expeditionOpen')).click()
         ids=['sunreef','fernveil','reedmirror','frostbloom','emberreach']
         p.locator('.expedition-card').nth(ids.index(value[4:])).click()
     elif value in ('daily','weekly','seasonal'):
-        p.locator('#journeyOpenChallenge').click()
+        (p.locator('#journeyOpen') if p.locator('#journeyOpen').is_visible() else p.locator('#journeyOpenChallenge')).click()
         p.locator('.journey-card[data-kind="'+value+'"]').click()
     else:
+        if p.locator('#currentNav').inner_text().startswith('主島'):p.locator('#switchMode').click()
         p.locator('#currentNav').click()
         p.locator('[data-level="'+value+'"]').click()
 def reset(p):

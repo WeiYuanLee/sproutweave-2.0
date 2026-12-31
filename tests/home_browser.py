@@ -29,13 +29,13 @@ try:
   for name,w,h,touch,fallback in [('desktop',1280,800,False,False),('portrait',390,844,True,False),('landscape',844,390,True,False),('fallback',390,844,True,True)]:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
    p.goto(url+('?fallback' if fallback else ''));p.wait_for_function('window.sproutDebug')
-   solve(p,0,touch);p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert len(snap(p)['profile']['challenges'])==1
-   p.locator('#switchMode').click();assert snap(p)['inHome'];assert p.locator('#expand').is_disabled();assert p.locator('[data-tool=water]').is_disabled()
+   solve(p,0,touch);assert snap(p)['inHome'],'claim returns home (P2)';p.locator('#switchMode').click();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert len(snap(p)['profile']['challenges'])==1 and snap(p)['inHome']
+   assert p.locator('#homeManage').is_visible();assert p.locator('#expand').is_disabled();assert p.locator('[data-tool=water]').is_disabled()
    p.locator('[data-tool=rock]').click();build(p,1,0,touch)
    assert ['1,0','rock'] in snap(p)['profile']['home']['objects']
    p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert snap(p)['inHome'];assert ['1,0','rock'] in snap(p)['objects']
-   p.locator('#switchMode').click();solve(p,2,touch);assert len(snap(p)['profile']['challenges'])==2
-   p.locator('#switchMode').click();assert ['1,0','rock'] in snap(p)['objects'];home_click(p, '#expand');assert snap(p)['profile']['home']['stage']==1
+   p.locator('#switchMode').click();solve(p,2,touch);assert len(snap(p)['profile']['challenges'])==2 and snap(p)['inHome']
+   assert ['1,0','rock'] in snap(p)['objects'];home_click(p, '#expand');assert snap(p)['profile']['home']['stage']==1
    p.locator('[data-tool=water]').click();build(p,3,0,touch);assert ['3,0','water'] in snap(p)['objects']
    p.locator('#undo').click();assert ['3,0','water'] not in snap(p)['objects'];build(p,3,0,touch)
    p.locator('[data-tool=inspect]').click();tap(p,3,0,touch);p.locator('#remove').click();assert ['3,0','water'] not in snap(p)['objects']
