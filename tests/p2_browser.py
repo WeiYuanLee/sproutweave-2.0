@@ -27,6 +27,7 @@ server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, director
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}/'
 results = []
+failures = []
 
 def snap(p): return p.evaluate('sproutDebug.snapshot()')
 def tap_cell(p, x, z, touch):
@@ -99,6 +100,10 @@ try:
             p.evaluate("""() => {const [x,y]=sproutDebug.cellScreen(0,0);
               document.querySelector('#place').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:x,clientY:y}))}""")
             assert snap(p)['pending'] == {'x': 0, 'z': 0} and snap(p)['planted'] == 0, 'click-through confirmed preview'
+            pc = p.evaluate("""(() => {const a=document.querySelector('#place').getBoundingClientRect();
+              const b=document.querySelector('.camera').getBoundingClientRect();
+              return a.width&&b.width&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height})()""")
+            if pc: failures.append((name, 'placeOverCamera'))
             shot(p, f'{name}-preview')
             tap_cell(p, 0, 0, touch)
             assert snap(p)['planted'] == 1, 'tap-same-cell confirm failed'
@@ -107,6 +112,7 @@ try:
             assert snap(p)['challenge']['complete'] and snap(p)['challenge']['stars'] == 3
             assert '目標達成' in p.locator('#objectiveStatus').inner_text()
             assert p.locator('#claim').is_visible()
+            shot(p, f'{name}-complete')
             overlap = p.evaluate("""(() => {const m=document.querySelector('.mission').getBoundingClientRect();
               const pts=[[0,0],[1,0],[2,0]].map(([x,z])=>sproutDebug.propScreen(x,z,1.2));
               const marker=document.querySelector('#animalMarker').getBoundingClientRect();
@@ -116,11 +122,9 @@ try:
               const rectsOverlap=(a,b)=>a.width&&b.width&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
               return {canopyInMission:pts.map(([x,y])=>inside(x,y,m)),
                       markerOverMission:rectsOverlap(marker,m),
-                      placeOverCamera:rectsOverlap(place,cam)}})()""")
-            assert not any(overlap['canopyInMission']), (name, overlap)
-            assert not overlap['markerOverMission'], (name, overlap)
-            assert not overlap['placeOverCamera'], (name, overlap)
-            shot(p, f'{name}-complete')
+                      placeOverCamera:rectsOverlap(place,cam),ring:(()=>{const r=document.querySelector('#animalRing').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})(),visitors:sproutDebug.snapshot().visitorScreens}})()""")
+            if any(overlap['canopyInMission']): failures.append((name, 'canopyInMission', overlap))
+            if overlap['markerOverMission']: failures.append((name, 'markerOverMission', overlap))
             # 3: unclaimed leave via top nav -> confirm, Escape stays, focus restored
             p.locator('#switchMode').click()
             assert p.locator('#leaveConfirm').is_visible(), 'unclaimed leave must confirm'
@@ -298,6 +302,7 @@ try:
                                 drawCalls=s.get('drawCalls'), triangles=s.get('triangles')))
             print(results[-1], flush=True); p.close()
         b.close()
+    assert not failures, failures
 finally:
     server.shutdown()
     (out / f'p2-{label}-results.json').write_text(json.dumps(results, indent=2))
