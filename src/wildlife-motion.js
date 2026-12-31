@@ -14,10 +14,12 @@ export function wildlifePose(a,route,seconds,age,water,world,reduced=false){
   if(world.time==='night'&&!['moth'].includes(a.kind))return rest;
   const flutter=isFlutter(a),[x,z]=coords(route[0]),[nx,nz]=coords(route[1]||route[0]),phase=seconds*TAU/(flutter?5.6:8.2)+(seed(visitorKey(a))%997)/997*TAU;
   const radius=flutter?.52:.70,dx=(nx-x)*.50+Math.cos(phase)*radius,dz=(nz-z)*.50+Math.sin(phase)*radius*.66;
-  const height=(flutter?.18:.34)+(flutter?.18:.25)*(1+Math.sin(phase*2))*.5;
+  // The orbit naturally passes the flower patch; briefly descend to visibly feed.
+  const feed=flutter?smooth(clamp((Math.cos(phase-1.2)-.70)/.30,0,1)):0;
+  const height=(flutter?.18:.34)+(flutter?.18:.25)*(1+Math.sin(phase*2))*.5-feed*.64;
   const entering=1-smooth(clamp(age/1.8,0,1));
   const xPos=dx-entering*.80*Math.cos(phase),zPos=dz-entering*.80*Math.sin(phase);
-  return {state:'roam',x:xPos,y:height+entering*(flutter?1.05:1.75),z:zPos,cell:base.cell,heading:Math.atan2(-Math.sin(phase),Math.cos(phase)*.66),wing:(flutter?.96:.64)*Math.sin(seconds*TAU*(flutter?3.4:2.6)),entry:entering};
+  return {state:feed>.65&&age>1.8?'feed':'roam',x:xPos,y:height+entering*(flutter?1.05:1.75),z:zPos,cell:base.cell,heading:Math.atan2(-Math.sin(phase),Math.cos(phase)*.66),wing:(flutter?.96-feed*.42:.64)*Math.sin(seconds*TAU*(flutter?3.4:2.6)),entry:entering};
  }
  if(a.kind==='frog'){
   const [x,z]=coords(route[0]),[nx,nz]=coords(route[1]||route[0]),phase=((seconds+seed(visitorKey(a))%5)%5+5)%5,forward=phase<1,back=phase>=3&&phase<4,progress=forward?smooth(phase):phase<3?1:back?1-smooth(phase-3):0;

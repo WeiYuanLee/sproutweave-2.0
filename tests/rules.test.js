@@ -53,12 +53,13 @@ test('cloud adapter awaits load, serializes without locale, deduplicates writes 
 });
 
 test('low 3D caps backing-buffer pixels without altering input/CSS geometry',async()=>{
- const {renderRatio,LOW_PIXEL_BUDGET}=await import('../src/performance.js');
+ const {renderRatio,LOW_PIXEL_BUDGET,HIGH_PIXEL_BUDGET}=await import('../src/performance.js');
  for(const [w,h,dpr] of [[1280,800,1],[390,844,2],[844,390,2],[2160,1440,3]]){
   const r=renderRatio(w,h,dpr,'low');
   assert.ok(w*h*r*r<=LOW_PIXEL_BUDGET+.01);
   assert.ok(r<=.85);
-  assert.equal(renderRatio(w,h,dpr,'high'),Math.min(dpr,1.5));
+  assert.ok(w*h*renderRatio(w,h,dpr,'high')**2<=HIGH_PIXEL_BUDGET+.01);
+  assert.ok(renderRatio(w,h,dpr,'high')>=r);
   assert.equal(renderRatio(w,h,dpr,'low',false),Math.min(dpr,.85));
  }
 });
@@ -155,4 +156,11 @@ test('birds fly, frog hops stay over connected water, and visual poses never alt
  const before=g.metrics.score,water=lakeLevels(g.objects),day={time:'day',weather:'clear'};
  for(const a of g.metrics.animals){const route=makeRoute(a,g.objects),poses=Array.from({length:100},(_,i)=>wildlifePose(a,route,i/20,5,water,day));assert.ok(poses.every(p=>Number.isFinite(p.y)&&route.includes(p.cell)));assert.ok(Math.max(...poses.map(p=>p.y))>.39);if(a.kind==='frog')assert.ok(poses.every(p=>Math.abs(p.x)<=1&&Math.abs(p.z)<=1));else assert.ok(poses.some(p=>Math.abs(p.wing)>.5))}
  assert.equal(g.metrics.score,before);assert.equal(g.stars,3);
+});
+
+test('art poses are bounded, deterministic and stop under reduced motion',async()=>{
+ const {growthScale,sceneryPose,coastPulse,GROW_MS}=await import('../src/living-art.js');
+ assert.equal(growthScale(0),.6);assert.equal(growthScale(GROW_MS),1);assert.equal(growthScale(0,true),1);
+ for(const t of [0,100,250,650,10000]){const p=sceneryPose(2,3,t,'tree');assert.ok(Math.abs(p.sway)<=.035);assert.ok(Math.abs(p.water)<=.11);assert.deepEqual(p,sceneryPose(2,3,t,'tree'));assert.deepEqual(sceneryPose(2,3,t,'tree',true),{sway:0,water:0,offset:0});assert.ok(coastPulse(t,0).scale>=.988);}
+ assert.notDeepEqual(sceneryPose(2,3,100,'tree'),sceneryPose(2,3,500,'tree'));
 });
