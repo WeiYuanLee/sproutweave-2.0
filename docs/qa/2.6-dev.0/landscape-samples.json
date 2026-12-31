@@ -1,0 +1,252 @@
+[
+  {
+    "mode": "high",
+    "scene": "living",
+    "before": {
+      "version": "before",
+      "raf": [
+        21,
+        22,
+        22
+      ],
+      "median_raf": 22,
+      "canvas2d_draws": null,
+      "render_pixels": 740610,
+      "drawCalls": 32,
+      "triangles": 13548,
+      "objects": 16,
+      "ecology": 119,
+      "visitors": 4
+    },
+    "after": {
+      "version": "after",
+      "raf": [
+        30,
+        32,
+        29
+      ],
+      "median_raf": 30,
+      "canvas2d_draws": null,
+      "render_pixels": 619530,
+      "drawCalls": 33,
+      "triangles": 10014,
+      "objects": 16,
+      "ecology": 119,
+      "visitors": 4
+    },
+    "ratio": 1.364,
+    "draw_ratio": null,
+    "gate": true
+  },
+  {
+    "mode": "low",
+    "scene": "living",
+    "before": {
+      "version": "before",
+      "raf": [
+        59,
+        59,
+        59
+      ],
+      "median_raf": 59,
+      "canvas2d_draws": null,
+      "render_pixels": 237327,
+      "drawCalls": 30,
+      "triangles": 6424,
+      "objects": 16,
+      "ecology": 119,
+      "visitors": 4
+    },
+    "after": {
+      "version": "after",
+      "raf": [
+        60,
+        60,
+        60
+      ],
+      "median_raf": 60,
+      "canvas2d_draws": null,
+      "render_pixels": 237327,
+      "drawCalls": 30,
+      "triangles": 6440,
+      "objects": 16,
+      "ecology": 119,
+      "visitors": 4
+    },
+    "ratio": 1.017,
+    "draw_ratio": null,
+    "gate": true
+  },
+  {
+    "mode": "2.5D",
+    "scene": "living",
+    "before": {
+      "version": "before",
+      "raf": [
+        60,
+        60,
+        60
+      ],
+      "median_raf": 60,
+      "canvas2d_draws": [
+        11.3,
+        12.1,
+        12.1
+      ],
+      "render_pixels": 740610,
+      "drawCalls": null,
+      "triangles": null,
+      "objects": 16,
+      "ecology": 119,
+      "visitors": 4
+    },
+    "after": {
+      "version": "after",
+      "raf": [
+        60,
+        60,
+        60
+      ],
+      "median_raf": 60,
+      "canvas2d_draws": [
+        12.1,
+        12.1,
+        12.1
+      ],
+      "render_pixels": 740610,
+      "drawCalls": null,
+      "triangles": null,
+      "objects": 16,
+      "ecology": 119,
+      "visitors": 4
+    },
+    "ratio": 1.0,
+    "draw_ratio": 1.0,
+    "gate": true
+  },
+  {
+    "mode": "high",
+    "scene": "full79",
+    "before": {
+      "version": "before",
+      "raf": [
+        13,
+        14,
+        13
+      ],
+      "median_raf": 13,
+      "canvas2d_draws": null,
+      "render_pixels": 740610,
+      "drawCalls": 44,
+      "triangles": 40670,
+      "objects": 79,
+      "ecology": 379,
+      "visitors": 4
+    },
+    "after": {
+      "version": "after",
+      "raf": [
+        25,
+        26,
+        25
+      ],
+      "median_raf": 25,
+      "canvas2d_draws": null,
+      "render_pixels": 619530,
+      "drawCalls": 45,
+      "triangles": 26488,
+      "objects": 79,
+      "ecology": 379,
+      "visitors": 4
+    },
+    "ratio": 1.923,
+    "draw_ratio": null,
+    "gate": true
+  },
+  {
+    "mode": "low",
+    "scene": "full79",
+    "before": {
+      "version": "before",
+      "raf": [
+        42,
+        42,
+        43
+      ],
+      "median_raf": 42,
+      "canvas2d_draws": null,
+      "render_pixels": 237327,
+      "drawCalls": 41,
+      "triangles": 14650,
+      "objects": 79,
+      "ecology": 379,
+      "visitors": 4
+    },
+    "after": {
+      "version": "after",
+      "raf": [
+        45,
+        46,
+        46
+      ],
+      "median_raf": 46,
+      "canvas2d_draws": null,
+      "render_pixels": 237327,
+      "drawCalls": 41,
+      "triangles": 15354,
+      "objects": 79,
+      "ecology": 379,
+      "visitors": 4
+    },
+    "ratio": 1.095,
+    "draw_ratio": null,
+    "gate": true
+  },
+  {
+    "mode": "2.5D",
+    "scene": "full79",
+    "before": {
+      "version": "before",
+      "raf": [
+        60,
+        60,
+        60
+      ],
+      "median_raf": 60,
+      "canvas2d_draws": [
+        11.3,
+        12.1,
+        12.1
+      ],
+      "render_pixels": 740610,
+      "drawCalls": null,
+      "triangles": null,
+      "objects": 79,
+      "ecology": 379,
+      "visitors": 4
+    },
+    "after": {
+      "version": "after",
+      "raf": [
+        60,
+        60,
+        60
+      ],
+      "median_raf": 60,
+      "canvas2d_draws": [
+        11.3,
+        12.1,
+        12.1
+      ],
+      "render_pixels": 740610,
+      "drawCalls": null,
+      "triangles": null,
+      "objects": 79,
+      "ecology": 379,
+      "visitors": 4
+    },
+    "ratio": 1.0,
+    "draw_ratio": 1.0,
+    "gate": true
+  }
+]
