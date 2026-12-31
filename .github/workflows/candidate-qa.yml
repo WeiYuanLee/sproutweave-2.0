@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p test-results
           failed=0
-          for script in ux_browser challenge_browser home_browser homestead_browser behavior_browser expedition_browser world_browser platform_browser content_browser discovery_browser beta_browser browser_smoke diagnostic_browser; do
+          for script in ux_browser journey_browser browser_smoke diagnostic_browser; do
             echo "=== $script ==="
             python tests/$script.py || failed=1
           done

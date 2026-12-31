@@ -128,3 +128,6 @@ dialog{background:var(--ui-paper);color:var(--ui-ink);border:1px solid var(--ui-
 #stage.photoMode .camera #zoomIn,#stage.photoMode .camera #zoomOut{display:block}
 #stage.photoMode .camera #cameraToggle{display:none}
 @media(max-width:330px){.toolbar{flex-wrap:wrap}.tool{min-width:44px;flex:0 1 44px}}
+/* Diagnostic text must never consume touches or cover the camera controls. */
+.telemetry{pointer-events:none}
+@media(max-height:520px) and (orientation:landscape){.diagnosticUI .telemetry{top:auto;bottom:8px;right:8px;flex-direction:row}}
