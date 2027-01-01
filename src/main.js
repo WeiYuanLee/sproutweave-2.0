@@ -191,14 +191,14 @@ function tickWildlife(t,force=false){
  lastAnimalTick=t;
  for(const a of activeVisitors){
   const id=visitorKey(a),route=animalRoutes.get(id)||[a.cell];
-  visitorFrames.set(id,wildlifePose(a,route,t/1000,(t-(animalBirths.get(id)??t))/1000,animalWater,activeWorld(),reduced()));
+  visitorFrames.set(id,wildlifePose(a,route,t/1000,(t-(animalBirths.get(id)??t))/1000,animalWater,{...activeWorld(),inHome},reduced()));
  }
  for(const {mesh:m,matrices,parts} of wildlifeTemplates){
   for(let i=0;i<matrices.length;i++){
    const part=parts[i],p=visitorFrames.get(part.id),v=part.pivot;
    animalMatrix.copy(matrices[i]);
    if(p){
-    animalTransform.makeTranslation(v.x+p.x,v.y+p.y,v.z+p.z);
+    animalTransform.makeTranslation(v.x+p.x,v.y+p.y-(part.wing===2&&p.posture==='drink'?.22:0),v.z+p.z);
     animalYaw.makeRotationY(p.heading);animalFlap.makeRotationZ(part.wing*p.wing);
     animalOrigin.makeTranslation(-v.x,-v.y,-v.z);
     animalMatrix.premultiply(animalOrigin).premultiply(animalFlap).premultiply(animalYaw).premultiply(animalTransform);
@@ -270,7 +270,7 @@ function refreshGrid(){extendedCells.forEach(({x,z},i)=>{tmp.position.set(x,cell
 function rebuild(){clearAnimalMarker();applyWorld();applyHomeTerrain();applyBiome();refreshGrid();bio=ecology(game.objects);activeVisitors=inHome?observe(game.objects,profile.season,profile.world):bio.animals;const found=inHome?discover(profile,activeVisitors):[];if(found.length){persist();const banner=$('#newDiscovery');banner.hidden=false;banner.textContent=tr('新發現：'+found.map(a=>a.name).join('、'));banner.classList.remove('discovered');void banner.offsetWidth;banner.classList.add('discovered');if(!profile.settings.reducedMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)discoveryUntil=performance.now()+800}for(const m of wildlife.children)if(m.isInstancedMesh)m.dispose();wildlife.clear();const wildlifeWater=lakeLevels(game.objects);animalWater=wildlifeWater;const scope=inHome?'home':sandbox?'sandbox':(game.special?.id||'challenge:'+game.index);if(scope!==animalScope){animalBirths.clear();growths.clear();animalScope=scope}const now=performance.now();animalBirths=new Map(activeVisitors.map(a=>[visitorKey(a),animalBirths.get(visitorKey(a))??now]));animalRoutes=new Map(activeVisitors.map(a=>[visitorKey(a),makeRoute(a,game.objects,{inHome,allowed:(x,z)=>game.allowed(x,z)})]));visitorFrames.clear();wildlifeTemplates=[];for(const a of activeVisitors){
  const start=wildlife.children.length,[x,z]=a.cell.split(',').map(Number),h=ground(x,z),pivot=animalAnchor(a,wildlifeWater);
  const part=(color,dx,dy,dz,sx,sy,sz,wing=0,geo=petal)=>{const m=mesh(geo,color,pivot.x+dx,pivot.y+dy,pivot.z+dz,sx,sy,sz,wildlife);m.userData.wing=wing;return m};
- if(a.kind==='deer'){mesh(sphere,0xbe936b,x+.25,h+.41,z+.17,.26,.19,.15,wildlife);mesh(petal,0xd5b28a,x+.42,h+.60,z+.17,.13,.16,.11,wildlife);mesh(petal,0x6e9256,x+.42,h+.77,z+.12,.07,.14,.045,wildlife);mesh(petal,0x6e9256,x+.42,h+.77,z+.24,.07,.14,.045,wildlife);for(const dx of [.04,.30])for(const dz of [.07,.26])mesh(cyl,0x8c674e,x+dx,h+.18,z+dz,.32,.32,.32,wildlife)}
+ if(a.kind==='deer'){mesh(sphere,0xbe936b,x+.25,h+.41,z+.17,.26,.19,.15,wildlife);part(0xd5b28a,.17,.19,0,.13,.16,.11,2);part(0x6e9256,.17,.36,-.05,.07,.14,.045,2);part(0x6e9256,.17,.36,.07,.07,.14,.045,2);for(const dx of [.04,.30])for(const dz of [.07,.26])mesh(cyl,0x8c674e,x+dx,h+.18,z+dz,.32,.32,.32,wildlife)}
  else if(isFlutter(a)){
   const outer=a.kind==='moth'?0x657e52:0x874226,inner=a.id==='amberglow'?0xf6b34f:a.kind==='moth'?0xc6df96:0xffa42d;
   for(const side of [-1,1]){
@@ -343,7 +343,7 @@ function drawWildlife2d(a,s){
   for(const sign of [-1,1])ellipse([p[0]+sign*spread*size,p[1]-y*size],.27*size,.075*size,'#326f71');
   ellipse(p,.15*size,.11*size,'#eee0b3');ellipse([p[0],p[1]-.09*size],.09*size,.075*size,'#42675f');
  }else if(a.kind==='deer'){
-  ellipse(p,.25*size,.16*size,'#bc9363');ellipse([p[0]+.13*size,p[1]-.14*size],.075*size,.09*size,'#d3b58d');ellipse([p[0]+.14*size,p[1]-.25*size],.035*size,.09*size,'#6e9256');
+  const dip=v?.posture==='drink'?.12*size:0;ellipse(p,.25*size,.16*size,'#bc9363');ellipse([p[0]+.13*size,p[1]-.14*size+dip],.075*size,.09*size,'#d3b58d');ellipse([p[0]+.14*size,p[1]-.25*size+dip],.035*size,.09*size,'#6e9256');
  }else{
   ellipse(p,.21*size,.14*size,'#418343');for(const side of [-1,1]){const q=[p[0]+side*.11*size,p[1]-.10*size];ellipse(q,.065*size,.065*size,'#e8f3a8');ellipse(q,.030*size,.030*size,'#244b36')}
  }
@@ -521,4 +521,4 @@ localize();
 saveStatus(saveMessage,saveIssue);init();if(profile.settings.quality==='low'&&!query.has('fallback')){rimTufts.visible=false;tx('#quality','低畫質')}choose(sandbox||inHome?'tree':game.nextTool);if(!sandbox&&!inHome)notify(game.level.tip);if(inHome)notify(saveMessage);draw();$('#loadingScreen').remove();cloud.ready();raf=requestAnimationFrame(loop);
 cloud.bind({pause:()=>{persist();platformPaused=true;cancelAnimationFrame(raf);raf=0;last=0;frames=0;pointers.clear();lastPinch=null;$('#stage').inert=true;document.body.classList.add('paused');soundContext?.suspend().catch(()=>{})},resume:()=>{platformPaused=false;$('#stage').inert=criticalBusy;document.body.classList.remove('paused');resize();update();if(!raf)raf=requestAnimationFrame(loop)},audioChanged:enabled=>{if(!enabled)soundContext?.suspend().catch(()=>{})}});
 // Small read-only testing surface: no mutation of game state.
-window.sproutDebug={snapshot:()=>({save:{pending:saveMessage==='儲存中',dirty:dirtySave,busy:criticalBusy,issue:saveIssue},mode,quality,diagnostic,world:activeWorld(),biome:activeBiomeId(),capacity:inHome?game.capacity:cells.length,islandScale,photoMode,renderPixels:canvas?canvas.width*canvas.height:0,art:{clock:sceneryClock,growing:growths.size,reduced:reduced(),wind:sceneryPose(0,0,sceneryClock,'tree',reduced()),water:sceneryPose(0,0,sceneryClock,'water',reduced())},platformPaused,tool,selected,pending,waterGroups:groups(game.objects,'water'),forestGroups:groups(game.objects,'tree'),planted:game.planted,inHome,visitors:activeVisitors,behavior:[...visitorFrames.entries()].map(([id,pose])=>({id,...pose})),links:cachedLinks.length,visitorScreens:activeVisitors.map(a=>({id:visitorKey(a),kind:a.kind,point:visitorScreen(a).slice(0,2)})),profile:JSON.parse(JSON.stringify(profile)),challenge:sandbox||inHome?null:{special:game.special,index:game.index,stars:game.stars,nextTool:game.nextTool,complete:game.complete,objective:game.objectiveValue},ecology:bio,guided:[...guided],objects:[...game.objects],fps,zoom,yaw,pitch,panX,panY,drawCalls:renderer?.info.render.calls??null,triangles:renderer?.info.render.triangles??null}),propScreen:(x,z,y)=>project(x,ground(x,z)+y,z).slice(0,2),cellScreen:(x,z)=>project(x,ground(x,z),z).slice(0,2)};
+window.sproutDebug={snapshot:()=>({save:{pending:saveMessage==='儲存中',dirty:dirtySave,busy:criticalBusy,issue:saveIssue},mode,quality,diagnostic,world:activeWorld(),biome:activeBiomeId(),capacity:inHome?game.capacity:cells.length,islandScale,photoMode,renderPixels:canvas?canvas.width*canvas.height:0,art:{clock:sceneryClock,growing:growths.size,reduced:reduced(),wind:sceneryPose(0,0,sceneryClock,'tree',reduced()),water:sceneryPose(0,0,sceneryClock,'water',reduced())},platformPaused,tool,selected,pending,waterGroups:groups(game.objects,'water'),forestGroups:groups(game.objects,'tree'),planted:game.planted,inHome,visitors:activeVisitors,behavior:[...visitorFrames.entries()].map(([id,pose])=>({id,kind:activeVisitors.find(a=>visitorKey(a)===id)?.kind,...pose})),links:cachedLinks.length,visitorScreens:activeVisitors.map(a=>({id:visitorKey(a),kind:a.kind,point:visitorScreen(a).slice(0,2)})),profile:JSON.parse(JSON.stringify(profile)),challenge:sandbox||inHome?null:{special:game.special,index:game.index,stars:game.stars,nextTool:game.nextTool,complete:game.complete,objective:game.objectiveValue},ecology:bio,guided:[...guided],objects:[...game.objects],fps,zoom,yaw,pitch,panX,panY,drawCalls:renderer?.info.render.calls??null,triangles:renderer?.info.render.triangles??null}),propScreen:(x,z,y)=>project(x,ground(x,z)+y,z).slice(0,2),cellScreen:(x,z)=>project(x,ground(x,z),z).slice(0,2)};

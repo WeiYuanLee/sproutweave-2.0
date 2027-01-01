@@ -29,3 +29,16 @@ test('night rest and reduced static',()=>{
  assert.equal(visitorPose({kind:'bird',id:'b'},r,5,water,night).state,'rest');
  const p=wildlifePose({kind:'bird',cell:'0,0',id:'b'},r,5,5,water,day,true);
  assert.equal(p.state,'rest');assert.equal(p.x,0)});
+
+test('deer anchor shore, multi-leg path, blocked shore',async()=>{
+ const {makeRoute,visitorPose}=await import('../src/behavior.js');
+ const shore=new Map([['0,0','tree'],['1,0','water']]);
+ const r1=makeRoute({kind:'deer',cell:'0,0'},shore,{inHome:true,allowed:()=>true});
+ assert.equal(r1.shore,true);
+ const far=new Map([['0,0','tree'],['3,0','water']]);
+ const r2=makeRoute({kind:'deer',cell:'0,0'},far,{inHome:true,allowed:(x,z)=>Math.abs(x)<=4&&Math.abs(z)<=2});
+ assert.ok(r2.length>=3&&r2.shore);
+ const blocked=makeRoute({kind:'deer',cell:'0,0'},far,{inHome:true,allowed:(x,z)=>x<=0&&z===0});
+ assert.ok(!blocked.shore);
+ const pose=visitorPose({kind:'deer',id:'d'},r2,5,new Map(),{time:'day',weather:'clear'});
+ assert.ok(Number.isFinite(pose.y)&&Number.isFinite(pose.heading));});

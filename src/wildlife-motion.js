@@ -15,7 +15,7 @@ export function wildlifePose(a,route,seconds,age,water,world,reduced=false){
   const flutter=isFlutter(a),[x,z]=coords(route[0]),[nx,nz]=coords(route[1]||route[0]),phase=seconds*TAU/(flutter?5.6:8.2)+(seed(visitorKey(a))%997)/997*TAU;
   const radius=flutter?.52:.70,dx=(nx-x)*.50+Math.cos(phase)*radius,dz=(nz-z)*.50+Math.sin(phase)*radius*.66;
   // The orbit naturally passes the flower patch; briefly descend to visibly feed.
-  const feed=flutter?smooth(clamp((Math.cos(phase-1.2)-.70)/.30,0,1)):(base.state==='feed'?1:0);
+  const feed=base.state==='feed'?1:0;
   const entering=1-smooth(clamp(age/1.8,0,1));
   // Perch/nectar: blend to a stable point on the real tree/flower cell, wings folded.
   const perchX=0,perchZ=0,perchY=flutter?-.48:-.62;
