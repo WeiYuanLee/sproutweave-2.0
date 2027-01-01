@@ -200,7 +200,7 @@ function tickWildlife(t,force=false){
    animalMatrix.copy(matrices[i]);
    if(p){
     animalTransform.makeTranslation(v.x+p.x,v.y+p.y-(part.wing===2&&p.posture==='drink'?.22:0),v.z+p.z);
-    animalYaw.makeRotationY(p.heading);animalFlap.makeRotationZ(part.wing*p.wing);
+    animalYaw.makeRotationY(inHome&&part.kind==='deer'?p.heading-Math.PI/2:p.heading);animalFlap.makeRotationZ(part.wing*p.wing);
     animalOrigin.makeTranslation(-v.x,-v.y,-v.z);
     animalMatrix.premultiply(animalOrigin).premultiply(animalFlap).premultiply(animalYaw).premultiply(animalTransform);
    }
@@ -293,10 +293,10 @@ function rebuild(){clearAnimalMarker();applyWorld();applyHomeTerrain();applyBiom
   part(shade,0,0,0,.20,.13,.19);part(0x83b65b,0,.025,.13,.15,.09,.12);
   for(const side of [-1,1]){part(shade,side*.17,-.035,-.08,.105,.06,.12);part(0xe8f3a8,side*.091,.11,.11,.065,.065,.06);part(0x244b36,side*.091,.13,.155,.032,.032,.025)}
  }
- for(let i=start;i<wildlife.children.length;i++){const m=wildlife.children[i];m.userData.visitor=visitorKey(a);m.userData.pivot=pivot;if(!inHome&&!sandbox){const scale=isFlutter(a)?1.5:1.55;m.position.sub(pivot).multiplyScalar(scale).add(pivot);m.scale.multiplyScalar(scale)}}
+ for(let i=start;i<wildlife.children.length;i++){const m=wildlife.children[i];m.userData.kind=a.kind;m.userData.visitor=visitorKey(a);m.userData.pivot=pivot;if(!inHome&&!sandbox){const scale=isFlutter(a)?1.5:1.55;m.position.sub(pivot).multiplyScalar(scale).add(pivot);m.scale.multiplyScalar(scale)}}
 }
  for(const m of props.children){if(m.isInstancedMesh)m.dispose()}
- const wb=new Map();for(const m of wildlife.children){m.updateMatrix();const id=batchKey(m);let a=wb.get(id);if(!a){a={geo:m.geometry,mat:instanceMaterial(m.material),ms:[],colors:[],parts:[]};wb.set(id,a)}a.ms.push(m.matrix.clone());a.colors.push(m.material.color);a.parts.push({id:m.userData.visitor,pivot:m.userData.pivot,wing:m.userData.wing||0})}wildlife.clear();for(const a of wb.values()){const m=new T.InstancedMesh(a.geo,a.mat,a.ms.length);a.ms.forEach((mx,i)=>{m.setMatrixAt(i,mx);m.setColorAt(i,a.colors[i])});m.computeBoundingSphere();m.frustumCulled=false;wildlife.add(m);wildlifeTemplates.push({mesh:m,matrices:a.ms,parts:a.parts})}tickWildlife(performance.now(),true);
+ const wb=new Map();for(const m of wildlife.children){m.updateMatrix();const id=batchKey(m);let a=wb.get(id);if(!a){a={geo:m.geometry,mat:instanceMaterial(m.material),ms:[],colors:[],parts:[]};wb.set(id,a)}a.ms.push(m.matrix.clone());a.colors.push(m.material.color);a.parts.push({id:m.userData.visitor,pivot:m.userData.pivot,wing:m.userData.wing||0,kind:m.userData.kind})}wildlife.clear();for(const a of wb.values()){const m=new T.InstancedMesh(a.geo,a.mat,a.ms.length);a.ms.forEach((mx,i)=>{m.setMatrixAt(i,mx);m.setColorAt(i,a.colors[i])});m.computeBoundingSphere();m.frustumCulled=false;wildlife.add(m);wildlifeTemplates.push({mesh:m,matrices:a.ms,parts:a.parts})}tickWildlife(performance.now(),true);
  props.clear();sceneryTemplates=[];for(const k of growths.keys())if(!game.objects.has(k))growths.delete(k);waterLevels=lakeLevels(game.objects);rebuildWaterways();for(const [k,t] of game.objects){let [x,z]=k.split(',').map(Number);makeProp(x,z,t)}
  cachedLinks=inHome?habitatLinks(game.objects).slice(0,economical?24:96):[];
  for(const m of linkLayer.children)if(m.isInstancedMesh)m.dispose();linkLayer.clear();
@@ -361,7 +361,7 @@ function drawWildlife2d(a,s){
   for(const sign of [-1,1])ellipse([p[0]+sign*spread*size,p[1]-y*size],.27*size,.075*size,'#326f71');
   ellipse(p,.15*size,.11*size,'#eee0b3');ellipse([p[0],p[1]-.09*size],.09*size,.075*size,'#42675f');
  }else if(a.kind==='deer'){
-  const dip=v?.posture==='drink'?.12*size:0;ellipse(p,.25*size,.16*size,'#bc9363');ellipse([p[0]+.13*size,p[1]-.14*size+dip],.075*size,.09*size,'#d3b58d');ellipse([p[0]+.14*size,p[1]-.25*size+dip],.035*size,.09*size,'#6e9256');
+  const a0=animalAnchor(a),x=a0.x+(v?.x||0),y=a0.y+(v?.y||0)+wildlife.position.y,z=a0.z+(v?.z||0),h=v?.heading||0,q=project(x+Math.sin(h),y,z+Math.cos(h)),dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,hx=inHome?dx/l*.16*size:.13*size,hy=inHome?dy/l*.16*size:0;const dip=v?.posture==='drink'?.12*size:0;ellipse(p,.25*size,.16*size,'#bc9363');ellipse([p[0]+hx,p[1]+hy-.14*size+dip],.075*size,.09*size,'#d3b58d');ellipse([p[0]+hx,p[1]+hy-.25*size+dip],.035*size,.09*size,'#6e9256');
  }else{
   ellipse(p,.21*size,.14*size,'#418343');for(const side of [-1,1]){const q=[p[0]+side*.11*size,p[1]-.10*size];ellipse(q,.065*size,.065*size,'#e8f3a8');ellipse(q,.030*size,.030*size,'#244b36')}
  }

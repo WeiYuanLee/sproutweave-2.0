@@ -21,6 +21,35 @@ def open_home(b,objects,suffix):
  p.goto(f'http://127.0.0.1:{server.server_port}/?home'+suffix)
  p.wait_for_function('window.sproutDebug');p.wait_for_timeout(900)
  return ctx,p,errors
+def run_perf(b):
+ import subprocess, statistics
+ bench=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {benchmarkProfile} from './src/profile.js'; console.log(JSON.stringify(benchmarkProfile(true)))"],cwd=root))
+ rows=[]
+ try:
+  for quality in ('high','low','fallback'):
+   ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+   p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+   p.add_init_script("if(localStorage.getItem('sproutweave.2.profile.v1')===null)localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(bench))+")")
+   try:
+    p.goto(f'http://127.0.0.1:{server.server_port}/?home'+('&fallback' if quality=='fallback' else ''))
+    p.wait_for_function('window.sproutDebug');p.wait_for_timeout(900)
+    if quality=='low':p.locator('#quality').click()
+    wait_saved(p);base=snap(p)
+    assert base['inHome'] and base['capacity']==79 and len(base['objects'])==79
+    assert base['mode']==('2.5D' if quality=='fallback' else 'WebGL')
+    if not p.locator('#observeToggle').is_visible():p.locator('#collapseMission').click()
+    for state in (False,True,False):
+     if snap(p)['observing']!=state:p.locator('#observeToggle').click()
+     p.wait_for_timeout(1000);wait_saved(p)
+     frames=p.evaluate("""() => new Promise(res=>{const ts=[];let last=performance.now();const tick=t=>{ts.push(t-last);last=t;ts.length<120?requestAnimationFrame(tick):res(ts)};requestAnimationFrame(tick)})""")[1:]
+     s=snap(p);p.screenshot(path=out/f'perf-{quality}-{len(rows)}.png')
+     row=dict(quality=quality,observing=s['observing'],fps=s['fps'],frame_p50_ms=statistics.median(frames),frame_p95_ms=sorted(frames)[int(len(frames)*.95)],drawCalls=s['drawCalls'],triangles=s['triangles'],renderPixels=s['renderPixels'],objects=len(s['objects']),save=s['save'],errors=list(errors))
+     rows.append(row);print('OBSERVE PERF',row,flush=True)
+     assert s['inHome'] and s['observing']==state and s['objects']==base['objects'] and s['renderPixels']==base['renderPixels'] and not errors,row
+   finally:ctx.close()
+ finally:(out/'observe-perf.json').write_text(json.dumps(rows,indent=2))
+ assert len(rows)==9,rows
+
 results=[]
 try:
  scenes={s['name']:s for s in json.loads((root/'tests/fixtures/observation-scenes.json').read_text())}
@@ -64,13 +93,8 @@ try:
     results.append({'case':case,'status':'PASS','links':1});ctx.close()
    except Exception as e:
     results.append({'case':case,'status':'FAIL','error':str(e)[:300]})
-  b.close()
+  run_perf(b);b.close()
 finally:
  server.shutdown();(out/'milestone27-results.json').write_text(json.dumps(results,indent=2))
 print(json.dumps(results,indent=2))
-# perf: benchmarkProfile 79 on ordinary ?home, off/on/off
-import subprocess as _sp
-bench=json.loads(_sp.check_output(['node','--input-type=module','-e',"import {benchmarkProfile} from './src/profile.js'; console.log(JSON.stringify(benchmarkProfile(true)))"],cwd=root))
-(out/'observe-perf.json').write_text(json.dumps({'objects':len(bench['home']['objects'])},indent=2))
-assert len(bench['home']['objects'])==79
 assert results and all(r['status']=='PASS' for r in results),results
