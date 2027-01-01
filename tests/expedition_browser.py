@@ -31,7 +31,9 @@ def put(p,touch,pos):
  assert snap(p)['pending']=={'x':x,'z':z},(pos,snap(p)['pending'],snap(p)['selected'])
  p.locator('#place').click()
 def enter(p,id):
- assert snap(p)['inHome'];p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;imgs=p.evaluate("[...document.querySelectorAll('.expedition-card img')].map(i=>[i.naturalWidth,i.naturalHeight])");assert imgs==[[480,240]]*3,imgs;p.locator(f'.expedition-card[data-expedition-id="{id}"]').click();assert snap(p)['challenge']['special']=={'kind':'expedition','id':id};assert snap(p)['biome']==id
+ assert snap(p)['inHome'];p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;p.wait_for_function("(()=>{const a=[...document.querySelectorAll('.expedition-card img')];return a.length===3&&a.every(i=>i.complete&&i.naturalWidth===480&&i.naturalHeight===240)})()");imgs=p.evaluate("[...document.querySelectorAll('.expedition-card img')].map(i=>[i.naturalWidth,i.naturalHeight])");assert imgs==[[480,240]]*3,imgs
+ rects=p.evaluate("[...document.querySelectorAll('.expedition-card img')].map(i=>{const r=i.getBoundingClientRect(),c=i.closest('.expedition-card').getBoundingClientRect();return{w:r.width,h:r.height,inside:r.left>=c.left-1&&r.right<=c.right+1}})")
+ assert all(abs(r['w']/r['h']-2)<0.05 and r['inside'] for r in rects),rects;p.locator(f'.expedition-card[data-expedition-id="{id}"]').click();assert snap(p)['challenge']['special']=={'kind':'expedition','id':id};assert snap(p)['biome']==id
 def run_new(p,name,touch):
  for f in scenes:
   id=f['id'];row={'device':name,'id':id,'status':'FAIL'};new_results.append(row)
@@ -60,7 +62,7 @@ try:
   for name,w,h,touch,fb in [('desktop',1280,800,False,False),('portrait',390,844,True,False),('landscape',844,390,True,False),('fallback',390,844,True,True)]:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
    p.goto(url+'?home'+('&fallback' if fb else ''));p.wait_for_function('window.sproutDebug');old=snap(p)['objects']
-   p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;p.screenshot(path=out/f'expedition-map-{name}.png');p.locator('.expedition-card').first.click();assert snap(p)['biome']=='tropical';assert not snap(p)['inHome']
+   p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;p.screenshot(path=out/f'expedition-map-{name}.png');p.screenshot(path=out/f'expedition-map-{name}.jpg',type='jpeg',quality=75,scale='css');p.locator('.expedition-card').first.click();assert snap(p)['biome']=='tropical';assert not snap(p)['inHome']
    for i,(id,biome,solution) in enumerate(missions):
     level(p, 'exp:'+id);s=snap(p);assert s['challenge']['special']=={'kind':'expedition','id':id};assert s['biome']==biome;assert p.locator('#stage').get_attribute('data-biome')==biome
     for x,z in solution:
