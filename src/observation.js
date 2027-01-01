@@ -6,13 +6,13 @@ import { habitatLinks } from './connectivity.js';
 const LABEL = { tree: '森林', flower: '草甸', water: '濕地' };
 const KINDS = ['tree', 'flower', 'water'];
 
-export function observationModel(objects, visitors = []) {
+export function observationModel(objects, visitors = [], routes = null) {
   const habitats = {};
   for (const kind of KINDS) {
     habitats[kind] = groups(objects, kind).flat().sort();
   }
   const links = habitatLinks(objects);
-  const activityCells = [...new Set(visitors.map(v => v.cell).filter(Boolean))].sort();
+  const activityCells = [...new Set(visitors.flatMap(v => routes?.get(v.id||v.kind+':'+v.cell) || [v.cell]).filter(Boolean))].sort();
 
   const present = KINDS.filter(k => habitats[k].length > 0);
   const linkedKinds = new Set(links.flatMap(l => l.kinds));
@@ -33,7 +33,7 @@ export function observationModel(objects, visitors = []) {
       }
     }
     if (links.length > 0 && linkedKinds.size === present.length && present.length === 3) {
-      reasons.push('森林、草甸與濕地已彼此相連。');
+      reasons.push('森林、草甸與濕地三類皆參與連結。');
       hints.push('維持相鄰，動物會沿著廊道活動。');
     } else if (links.length > 0) {
       reasons.push(`已有 ${links.length} 條生態連結。`);

@@ -19,7 +19,7 @@ test('three kinds adjacent: habitats, links, activity cells', () => {
   assert.deepEqual(m.habitats.water, ['2,0']);
   assert.equal(m.links.length, 2);
   assert.deepEqual(m.activityCells, ['0,0', '2,0']);
-  assert.ok(m.reasons.some(r => r.includes('彼此相連')));
+  assert.ok(m.reasons.some(r => r.includes('三類皆參與連結')));
 });
 
 test('same kind and diagonal never link, reason explains', () => {
