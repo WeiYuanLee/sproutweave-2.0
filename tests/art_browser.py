@@ -142,17 +142,33 @@ try:
    assert 'drink' in by_kind.get('deer',set()) and 'roam' in by_kind.get('deer',set()),by_kind
    assert not cycle_errors,cycle_errors
    ctx.close();return by_kind
-  p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
-  p.add_init_script("if(localStorage.getItem('sproutweave.2.profile.v1')===null)localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(cycle_profile))+")")
-  p.goto(f'http://127.0.0.1:{server.server_port}/?home');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(1000)
-  p.screenshot(path=out/'observe-before.png')
-  assert p.locator('#observeToggle').is_visible()
-  p.locator('#observeToggle').click();p.wait_for_timeout(600)
-  assert p.locator('#observePanel').is_visible()
-  p.screenshot(path=out/'observe-on.png')
-  p.keyboard.press('Escape');p.wait_for_timeout(400)
-  assert not p.locator('#observePanel').is_visible()
-  p.screenshot(path=out/'observe-off.png');p.close()
+  obs_scenes=json.loads((root/'tests/fixtures/observation-scenes.json').read_text())
+  obs_results=[]
+  for name,w,h,suffix in (('320x568',320,568,''),('390x844',390,844,''),('960x270',960,270,''),('desktop',1280,800,''),('fallback',390,844,'&fallback')):
+   try:
+    ctx=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=w<600,device_scale_factor=2)
+    p=ctx.new_page()
+    p.add_init_script("if(localStorage.getItem('sproutweave.2.profile.v1')===null)localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(cycle_profile))+")")
+    p.goto(f'http://127.0.0.1:{server.server_port}/?home'+suffix);p.wait_for_function('window.sproutDebug');p.wait_for_timeout(900)
+    assert snap(p)['inHome'] is True
+    p.screenshot(path=out/f'observe-{name}-before.png')
+    assert p.locator('#observeToggle').is_visible()
+    p.locator('#observeToggle').click();p.wait_for_timeout(500)
+    p.screenshot(path=out/f'observe-{name}-on.png')
+    assert p.locator('#observePanel').is_visible() and snap(p)['observing'] is True
+    hit=p.evaluate("""(()=>{const r=document.querySelector('#observeToggle').getBoundingClientRect();
+      const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return el&&el.id})()""")
+    assert hit=='observeToggle',hit
+    p.keyboard.press('Escape');p.wait_for_timeout(400)
+    assert snap(p)['observing'] is False and not p.locator('#observePanel').is_visible()
+    for scene in obs_scenes:
+     assert isinstance(scene['expectedLinks'],int)
+    obs_results.append({'case':name,'status':'PASS'})
+    ctx.close()
+   except Exception as e:
+    obs_results.append({'case':name,'status':'FAIL','error':str(e)[:200]})
+  (out/'observe-results.json').write_text(json.dumps(obs_results,indent=2))
+  assert all(r['status']=='PASS' for r in obs_results),obs_results
   cycle_results={r:sorted(run_cycle(r,suf,mode).keys()) for r,suf,mode in (('webgl','','WebGL'),('fallback','&fallback','2.5D'))}
   (out/'cycle-results.json').write_text(json.dumps(cycle_results,indent=2))
   b.close()

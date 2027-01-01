@@ -43,3 +43,12 @@ test('does not mutate objects', () => {
   observationModel(objects, [{ cell: '0,0' }]);
   assert.deepEqual([...objects], before);
 });
+
+test('route activity cells and empty visitors', async () => {
+  const { observationModel } = await import('../src/observation.js');
+  const objects = new Map([['0,0','tree'],['1,0','flower']]);
+  const routes = new Map([['bird:0,0',['0,0','1,0']]]);
+  const m = observationModel(objects, [{id:'bird:0,0',kind:'bird',cell:'0,0'}], routes);
+  assert.deepEqual(m.activityCells, ['0,0','1,0']);
+  assert.deepEqual(observationModel(objects, [], routes).activityCells, []);
+});

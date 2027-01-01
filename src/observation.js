@@ -34,7 +34,7 @@ export function observationModel(objects, visitors = [], routes = null) {
     }
     if (links.length > 0 && linkedKinds.size === present.length && present.length === 3) {
       reasons.push('森林、草甸與濕地三類皆參與連結。');
-      hints.push('維持相鄰，動物會沿著廊道活動。');
+      hints.push('相鄰能形成生態連結，可觀察動物活動區。');
     } else if (links.length > 0) {
       reasons.push(`已有 ${links.length} 條生態連結。`);
     }

@@ -292,4 +292,4 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
  .bottom>.contextActions{left:0;right:auto}
 }
 
-#observePanel{position:absolute;left:12px;top:calc(118px + env(safe-area-inset-top));z-index:3;max-width:min(280px,72vw);max-height:30dvh;overflow:auto;background:#fffdf4e8;border:1px solid #d8c98a;border-radius:14px;padding:10px 12px;font-size:13px;color:#2c4a38;pointer-events:none}
+#observePanel{margin-top:6px;background:#fffdf4;border:1px solid #d8c98a;border-radius:12px;padding:8px 10px;font-size:13px;color:#2c4a38;max-height:26dvh;overflow:auto}
