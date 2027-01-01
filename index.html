@@ -6,7 +6,7 @@
   <main id="stage" aria-label="島嶼遊戲場景">
     <div id="view"></div>
     <header class="header">
-      <div class="brand"><span class="mark" aria-hidden="true">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>LIVING ISLANDS · 2.7-dev.1</small></div></div>
+      <div class="brand"><span class="mark" aria-hidden="true">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>LIVING ISLANDS · 2.7-dev.2</small></div></div>
       <nav class="worldNav" aria-label="島嶼導覽">
         <button id="switchMode" hidden>主島</button><button id="currentNav" aria-current="page">挑戰</button>
         <button id="expeditionOpen">群島</button><button id="homeExpeditionOpen" hidden>群島</button>
@@ -15,7 +15,7 @@
       <div class="top-actions"><button id="quality" aria-label="畫質" title="切換畫質">高畫質</button><button id="settingsOpen" aria-label="設定">⚙</button></div>
     </header>
     <aside class="mission collapsed">
-      <div class="missionHeading"><div><small id="chapter">挑戰 1 / 8</small><h2 id="missionTitle">林間新芽</h2></div><button id="wildlifeOpen" hidden aria-label="查看動物訪客">動物 0</button><button id="collapseMission" aria-label="展開資訊" aria-expanded="false" aria-controls="challengeInfo">⌄</button><button id="homeManage" hidden>主島管理</button></div>
+      <div class="missionHeading"><div><small id="chapter">挑戰 1 / 8</small><h2 id="missionTitle">林間新芽</h2></div><button id="wildlifeOpen" hidden aria-label="查看動物訪客">動物 0</button><button id="collapseMission" aria-label="展開資訊" aria-expanded="false" aria-controls="challengeInfo">⌄</button><button id="homeManage" hidden>主島管理</button><button id="observeToggle" hidden aria-pressed="false">生態觀察</button></div>
       <div class="missionSummary"><span id="objective"></span><span id="homeScore" hidden></span></div>
       <div id="objectiveMeta"><span id="objectiveStatus"></span><strong id="score"></strong></div>
       <p id="remainingTools"></p>
@@ -27,7 +27,7 @@
     </aside>
     <div class="camera"><button id="cameraToggle" aria-label="鏡頭控制" aria-expanded="false">⌕</button><button id="zoomIn" aria-label="放大">+</button><button id="zoomOut" aria-label="縮小">−</button><button id="home" aria-label="重置鏡頭">◎</button></div>
     <div class="telemetry"><span id="mode">載入中</span><span id="fps">— FPS</span></div>
-    <div id="animalRing" hidden aria-hidden="true"></div><div id="animalMarker" hidden role="status"></div><div id="newDiscovery" hidden role="status"></div><div id="toast" role="status" aria-live="polite">選擇植物，再點選島上的建造格，確認放置。</div>
+    <div id="animalRing" hidden aria-hidden="true"></div><div id="animalMarker" hidden role="status"></div><div id="newDiscovery" hidden role="status"></div><div id="observePanel" hidden role="status"></div><div id="toast" role="status" aria-live="polite">選擇植物，再點選島上的建造格，確認放置。</div>
     <div class="bottom">
       <div class="contextActions"><button id="place" hidden>確認放置</button><button id="remove" hidden>移除選取</button></div>
       <div id="placementGuide" role="status"><span id="placeStep1">① 點空白格預覽</span><span aria-hidden="true">→</span><span id="placeStep2">② 再點同格或按「確認放置」</span></div>
@@ -79,7 +79,7 @@
       <label><span id="motionLabel">減少動態</span><input id="motionToggle" type="checkbox"></label>
       <label><span id="qualityLabel">畫面模式</span><select id="displayQuality"><option value="high">高畫質</option><option value="low">低畫質</option><option value="2d">2.5D</option></select></label>
       <button id="saveManage">存檔管理</button><button id="reset" aria-label="重開島嶼">重新開始</button><button id="journeySettings">長期旅程</button><button id="tutorialOpen">操作教學</button><button id="achievementsOpen">成就</button>
-      <p class="buildVersion">Sproutweave · 2.7-dev.1</p><p id="credits">貢獻與授權 · 原創遊戲與程序化美術：Sproutweave。Three.js：MIT。</p>
+      <p class="buildVersion">Sproutweave · 2.7-dev.2</p><p id="credits">貢獻與授權 · 原創遊戲與程序化美術：Sproutweave。Three.js：MIT。</p>
     </section></dialog>
     <dialog id="tutorial" aria-labelledby="tutorialTitle"><div class="guideHead"><h2 id="tutorialTitle">操作教學</h2><button id="tutorialClose">關閉</button></div><ol><li id="tip1">選擇工具，放置相鄰物件形成棲地。點選空格預覽，確認後才建造。</li><li id="tip2">挑戰完成可領取種子，返回主島擴建與收集生物。</li><li id="tip3">拖曳旋轉、雙指縮放與平移；Esc 取消，復原可重來。</li></ol></dialog>
     <dialog id="expeditionMap" aria-labelledby="expeditionTitle"><div class="guideHead"><h2 id="expeditionTitle">群島探索</h2><button id="expeditionClose">關閉</button></div><p id="expeditionSummary"></p><section id="expeditionList"></section></dialog>

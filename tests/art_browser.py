@@ -116,6 +116,7 @@ try:
   (out/'links-results.json').write_text(json.dumps(link_results,indent=2))
   assert all(r['status']=='PASS' for r in link_results),link_results
   # SW27-02 cycle evidence: same helper, both renderers, independent contexts
+  cycle_profile=dict(unlocked);cycle_profile['home']={'stage':2,'objects':[[f"{x},{z}",t] for x,z,t in scene_objects]}
   def run_cycle(renderer,suffix,expected_mode):
    cycle_profile=dict(unlocked);cycle_profile['home']={'stage':2,'objects':[[f"{x},{z}",t] for x,z,t in scene_objects]}
    ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
@@ -141,6 +142,17 @@ try:
    assert 'drink' in by_kind.get('deer',set()) and 'roam' in by_kind.get('deer',set()),by_kind
    assert not cycle_errors,cycle_errors
    ctx.close();return by_kind
+  p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+  p.add_init_script("if(localStorage.getItem('sproutweave.2.profile.v1')===null)localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(cycle_profile))+")")
+  p.goto(f'http://127.0.0.1:{server.server_port}/?home');p.wait_for_function('window.sproutDebug');p.wait_for_timeout(1000)
+  p.screenshot(path=out/'observe-before.png')
+  assert p.locator('#observeToggle').is_visible()
+  p.locator('#observeToggle').click();p.wait_for_timeout(600)
+  assert p.locator('#observePanel').is_visible()
+  p.screenshot(path=out/'observe-on.png')
+  p.keyboard.press('Escape');p.wait_for_timeout(400)
+  assert not p.locator('#observePanel').is_visible()
+  p.screenshot(path=out/'observe-off.png');p.close()
   cycle_results={r:sorted(run_cycle(r,suf,mode).keys()) for r,suf,mode in (('webgl','','WebGL'),('fallback','&fallback','2.5D'))}
   (out/'cycle-results.json').write_text(json.dumps(cycle_results,indent=2))
   b.close()

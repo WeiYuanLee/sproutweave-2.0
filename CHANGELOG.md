@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7-dev.2 — observation mode candidate (SW27-03)
+
+- SW27-02 技術候選通過 ba825cb / CI 53069116619 9/9，雙 renderer 真循環實圖；殘項（日夜/低/reduced/拆復/marker/長測/真機）明列 SW27-04。
+- 主島生態觀察模式：棲地範圍色標、暖色廊道、活動區、原因/提示面板，Escape 退出；derived observation model＋fixture＋單測。v8/計分/挑戰不動。
+
 ## 2.7-dev.1 — wildlife daily cycles candidate (SW27-02, in progress)
 
 - SW27-01 驗收：8fae346 / CI 53036864564 9/9，qa-p2 18359776440 15/15，qa-animation 18358732928 兩 renderer links PASS，ABBA 18359596662 6/6（full79 high draw45→46 tris26488→26844）。四輪歷史：1/9 整合崩潰→8/9 測試狀態→8/9 入口/fixture→9/9。光帶偏淡留 SW27-03 觀察模式與 SW27-04 真人 gate。

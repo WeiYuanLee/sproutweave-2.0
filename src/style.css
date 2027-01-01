@@ -291,3 +291,5 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
 @media (max-width:430px) and (orientation:portrait){
  .bottom>.contextActions{left:0;right:auto}
 }
+
+#observePanel{position:absolute;left:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:3;max-width:min(320px,80vw);background:#fffdf4e8;border:1px solid #d8c98a;border-radius:14px;padding:10px 12px;font-size:13px;color:#2c4a38;pointer-events:none}
