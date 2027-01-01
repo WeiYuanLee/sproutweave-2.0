@@ -114,8 +114,9 @@ const riverMat=new T.MeshBasicMaterial({color:0x9de5d7,transparent:true,opacity:
 function activeExpedition(){return !inHome&&!sandbox&&game.special?.kind==='expedition'?expeditionById(game.special.id):null}
 function activeBiomeId(){return activeExpedition()?.biome||(!inHome&&!sandbox&&game.special?.kind==='seasonal'?game.level.biome:'home')}
 function activeBiome(){return BIOMES[activeBiomeId()]}
-function visualPlant(x,z,objects){const look=plantLook(x,z,objects,inHome?profile.season:'spring'),b=activeBiome();return b.canopy?{...look,shape:b===BIOMES.snow?1:look.shape,canopy:b.canopy,petals:b.petals}:look}
-function activeWorld(){return inHome?profile.world:defaultWorld()}
+function visualPlant(x,z,objects){const look=plantLook(x,z,objects,inHome?profile.season:'spring'),b=activeBiome();return b.canopy?{...look,shape:b===BIOMES.snow?1:b===BIOMES.maple?2:look.shape,canopy:b.canopy,petals:b.petals}:look}
+function activeWorld(){if(inHome)return profile.world;return activeExpeditionId()==='stardew'?{...defaultWorld(),time:'night'}:defaultWorld()}
+function activeExpeditionId(){return game?.special?.kind==='expedition'?game.special.id:null}
 function applyWorld(){const p=worldPalette(activeWorld());skyLight.color.setHex(p.light);skyLight.intensity=1.18*p.intensity;sun.color.setHex(p.sun);sun.intensity=1.65*p.intensity;fill.color.setHex(p.fill);fill.intensity=.25*p.intensity;const stage=$('#stage');const b=activeBiome();stage.style.setProperty('--sky',activeBiomeId()!=='home'?b.sky:p.sky);stage.style.setProperty('--sea-edge',activeBiomeId()!=='home'?b.edge:p.edge);stage.dataset.biome=activeBiomeId();stage.dataset.weather=activeWorld().weather;stage.dataset.time=activeWorld().time}
 function shorelineFlow(){
  const points=[];for(const {x,z,dx,dz} of flowSegments(game.objects)){
