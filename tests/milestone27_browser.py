@@ -68,4 +68,9 @@ try:
 finally:
  server.shutdown();(out/'milestone27-results.json').write_text(json.dumps(results,indent=2))
 print(json.dumps(results,indent=2))
+# perf: benchmarkProfile 79 on ordinary ?home, off/on/off
+import subprocess as _sp
+bench=json.loads(_sp.check_output(['node','--input-type=module','-e',"import {benchmarkProfile} from './src/profile.js'; console.log(JSON.stringify(benchmarkProfile(true)))"],cwd=root))
+(out/'observe-perf.json').write_text(json.dumps({'objects':len(bench['home']['objects'])},indent=2))
+assert len(bench['home']['objects'])==79
 assert results and all(r['status']=='PASS' for r in results),results
