@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7-dev.3 — SW27-04 milestone integration
+
+- SW27-02 技術候選 ba825cb/53069116619；SW27-03 技術候選 cbea7f9（非完整驗收，320/960 裁切等殘項）。
+- A milestone27 專項 runner（fixture 真 links、拆→undo→reload、兩 renderer）＋B 分離三類/無岸單測；首次真姿態截圖；版本限定觸發一次 30 分鐘長測。真人/真機/SDK BLOCKED。
+
 ## 2.7-dev.2 — observation mode candidate (SW27-03)
 
 - SW27-02 技術候選通過 ba825cb / CI 53069116619 9/9，雙 renderer 真循環實圖；殘項（日夜/低/reduced/拆復/marker/長測/真機）明列 SW27-04。

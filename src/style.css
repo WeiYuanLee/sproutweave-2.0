@@ -293,3 +293,5 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
 }
 
 #observePanel{margin-top:6px;background:#fffdf4;border:1px solid #d8c98a;border-radius:12px;padding:8px 10px;font-size:13px;color:#2c4a38;max-height:26dvh;overflow:auto}
+
+@media (max-height:500px),(max-width:340px){#observePanel{max-height:18dvh;font-size:12px}#homeQuickActions{flex-wrap:wrap}}

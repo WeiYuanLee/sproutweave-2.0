@@ -52,3 +52,22 @@ test('route activity cells and empty visitors', async () => {
   assert.deepEqual(m.activityCells, ['0,0','1,0']);
   assert.deepEqual(observationModel(objects, [], routes).activityCells, []);
 });
+
+test('separated three kinds: links exist but not one component claim', () => {
+  // Two separate clusters, each covering kinds; wording must not claim single component.
+  const objects = map([['0,0','tree'],['1,0','flower'],['5,5','flower'],['6,5','water']]);
+  const m = observationModel(objects);
+  assert.equal(m.links.length, 2);
+  assert.ok(!m.reasons.some(r => r.includes('彼此相連')));
+});
+
+test('deer with closed allowed area never drinks', async () => {
+  const { makeRoute, visitorPose } = await import('../src/behavior.js');
+  const objects = new Map([['0,0','tree'],['3,0','water']]);
+  const route = makeRoute({kind:'deer',cell:'0,0'}, objects, {inHome:true, allowed:(x,z)=>x<=0&&z===0});
+  assert.ok(!route.shore);
+  for (const t of [0,3,5,6,9]) {
+    const pose = visitorPose({kind:'deer',id:'d'}, route, t, new Map(), {time:'day',weather:'clear'});
+    assert.notEqual(pose.posture, 'drink');
+  }
+});

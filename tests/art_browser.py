@@ -128,7 +128,12 @@ try:
    cycle_frames=[]
    for i in range(10):
     current=snap(p);cycle_frames.append({'frame':i,'behavior':current['behavior'],'visitors':current['visitorScreens']})
-    if i<5:p.screenshot(path=out/f'cycle-{renderer}-frame-{i}.png')
+    seen=getattr(run_cycle,'_seen',None)
+    if seen is None:seen=run_cycle._seen=set()
+    for beh in current['behavior']:
+     key=(renderer,beh.get('kind'),beh.get('posture'))
+     if key not in seen and beh.get('posture') in ('perch','nectar','hop','rest','drink','roam'):
+      seen.add(key);p.screenshot(path=out/f"cycle-{renderer}-{beh.get('kind')}-{beh.get('posture')}.png")
     p.wait_for_timeout(1400)
    (out/f'cycle-{renderer}-frames.json').write_text(json.dumps(cycle_frames,indent=2))
    kinds={v['kind'] for f in cycle_frames for v in f['visitors']}
@@ -175,7 +180,9 @@ try:
 finally:
   server.shutdown();(out/'art-results.json').write_text(json.dumps(results,indent=2))
 
+import subprocess as _msp, sys as _msys
+_msp.run([_msys.executable, str(root/'tests'/'milestone27_browser.py')], check=True)
 # 2.6-dev.3: 30-minute long-run only when explicitly requested (runner limits).
 import os as _os, subprocess as _sp, sys as _sys
-if _os.getenv('SW_LONG_RUN'):
+if _os.getenv('SW_LONG_RUN') or json.loads((root/'package.json').read_text())['version']=='2.7.0-dev.3':
     _sp.run([_sys.executable, str(root/'tests'/'longrun_browser.py')], check=True)

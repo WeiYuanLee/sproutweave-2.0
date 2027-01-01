@@ -317,7 +317,7 @@ function rebuild(){clearAnimalMarker();applyWorld();applyHomeTerrain();applyBiom
     dummy.position.set(cx,ground(cx,cz)+.09,cz);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(.12,.12,1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)});
    inst.computeBoundingSphere();inst.frustumCulled=false;linkLayer.add(inst)}
   const panel=$('#observePanel');panel.hidden=false;
-  panel.textContent=[...model.reasons,...model.hints].join(' ')||'生態連結成立中。';
+  panel.textContent=(model.reasons[0]||'生態連結成立中。')+' '+(model.hints[0]||'');
  }else{$('#observePanel').hidden=true}
  props.updateMatrixWorld(true);
  const batches=new Map();
