@@ -14,7 +14,22 @@ def snap(p):return p.evaluate('sproutDebug.snapshot()')
 missions=[('sunreef','tropical',[(-1,-1),(2,1),(3,1)]),('fernveil','forest',[(-1,-1),(1,1)]),('reedmirror','wetland',[(-3,0),(3,0)]),('frostbloom','snow',[(0,0),(0,1),(0,3)]),('emberreach','volcanic',[(0,-1),(2,-1),(1,0),(1,1)])]
 scenes=json.loads((root/'tests/fixtures/expedition28-scenes.json').read_text());new_results=[]
 def put(p,touch,pos):
- x,z=pos;collapse(p);sx,sy=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(sx,sy);assert snap(p)['pending']=={'x':x,'z':z},(pos,snap(p)['pending']);p.locator('#place').click()
+ x,z=pos;collapse(p)
+ for attempt in range(5):
+  sx,sy=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(sx,sy);p.wait_for_timeout(250)
+  if snap(p)['pending']=={'x':x,'z':z}:break
+  # visible prop may occlude target cell: rotate camera ~90deg and retry (finite)
+  box=p.locator('#stage').bounding_box();cx,cy=box['x']+box['width']/2,box['y']+box['height']/2
+  if touch:
+   cdp=p.context.new_cdp_session(p)
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':cx,'y':cy,'id':1}]})
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':cx+175,'y':cy,'id':1}]})
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+  else:
+   p.mouse.move(cx,cy);p.mouse.down();p.mouse.move(cx+175,cy,steps=10);p.mouse.up()
+  p.wait_for_timeout(300)
+ assert snap(p)['pending']=={'x':x,'z':z},(pos,snap(p)['pending'],snap(p)['selected'])
+ p.locator('#place').click()
 def enter(p,id):
  assert snap(p)['inHome'];p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;p.locator(f'.expedition-card[data-expedition-id="{id}"]').click();assert snap(p)['challenge']['special']=={'kind':'expedition','id':id};assert snap(p)['biome']==id
 def run_new(p,name,touch):

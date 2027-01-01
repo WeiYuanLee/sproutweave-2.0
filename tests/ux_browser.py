@@ -33,7 +33,7 @@ try:
    assert snap(p)['challenge']['stars']==3 and p.locator('#claim').is_visible();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert")
    assert snap(p)['inHome'],'claim returns home directly (P2)';assert p.locator('#homeTools').is_hidden()
    p.screenshot(path=out/f'ux-home-{name}.png');p.locator('#homeManage').click();assert p.locator('#guideOpen').is_visible() and p.locator('#season').is_visible();p.screenshot(path=out/f'ux-home-tools-{name}.png');p.locator('#homeToolsClose').click()
-   p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;p.locator('#expeditionClose').click()
+   p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;assert p.evaluate("[...document.querySelectorAll('.expedition-card')].map(e=>e.dataset.expeditionId)")==['sunreef','fernveil','reedmirror','frostbloom','emberreach','maple','stardew','oasis'];p.locator('#expeditionClose').click()
    p.locator('#journeyOpen').click();assert p.locator('.journey-card').count()==3;p.locator('#journeyClose').click()
    p.locator('#cameraToggle').click();assert p.locator('#zoomIn').is_visible();p.locator('#zoomIn').click();assert snap(p)['zoom']>1;p.locator('#home').click();assert snap(p)['zoom']==1
    p.locator('#settingsOpen').click();assert p.locator('#reset').is_visible() and p.locator('#displayQuality').is_visible();p.locator('#settingsClose').click()
