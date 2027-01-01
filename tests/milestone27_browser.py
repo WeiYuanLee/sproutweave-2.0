@@ -33,8 +33,12 @@ def run_perf(b):
    try:
     p.goto(f'http://127.0.0.1:{server.server_port}/?home'+('&fallback' if quality=='fallback' else ''))
     p.wait_for_function('window.sproutDebug');p.wait_for_timeout(900)
-    if quality=='low':p.locator('#quality').click()
+    if quality=='low':
+     p.locator('#settingsOpen').click()
+     p.locator('#displayQuality').select_option('low')
+     p.locator('#settingsClose').click()
     wait_saved(p);base=snap(p)
+    if quality=='low':assert base['quality']=='low',base
     assert base['inHome'] and base['capacity']==79 and len(base['objects'])==79
     assert base['mode']==('2.5D' if quality=='fallback' else 'WebGL')
     if not p.locator('#observeToggle').is_visible():p.locator('#collapseMission').click()
@@ -43,7 +47,7 @@ def run_perf(b):
      p.wait_for_timeout(1000);wait_saved(p)
      frames=p.evaluate("""() => new Promise(res=>{const ts=[];let last=performance.now();const tick=t=>{ts.push(t-last);last=t;ts.length<120?requestAnimationFrame(tick):res(ts)};requestAnimationFrame(tick)})""")[1:]
      s=snap(p);p.screenshot(path=out/f'perf-{quality}-{len(rows)}.png')
-     row=dict(quality=quality,observing=s['observing'],fps=s['fps'],frame_p50_ms=statistics.median(frames),frame_p95_ms=sorted(frames)[int(len(frames)*.95)],drawCalls=s['drawCalls'],triangles=s['triangles'],renderPixels=s['renderPixels'],objects=len(s['objects']),save=s['save'],errors=list(errors))
+     row=dict(quality=quality,observing=s['observing'],fps=s['fps'],raf_fps=1000*len(frames)/sum(frames),frame_p50_ms=statistics.median(frames),frame_p95_ms=sorted(frames)[int(len(frames)*.95)],drawCalls=s['drawCalls'],triangles=s['triangles'],renderPixels=s['renderPixels'],objects=len(s['objects']),save=s['save'],errors=list(errors))
      rows.append(row);print('OBSERVE PERF',row,flush=True)
      assert s['inHome'] and s['observing']==state and s['objects']==base['objects'] and s['renderPixels']==base['renderPixels'] and not errors,row
    finally:ctx.close()
