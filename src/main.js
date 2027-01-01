@@ -300,24 +300,24 @@ function rebuild(){clearAnimalMarker();applyWorld();applyHomeTerrain();applyBiom
  props.clear();sceneryTemplates=[];for(const k of growths.keys())if(!game.objects.has(k))growths.delete(k);waterLevels=lakeLevels(game.objects);rebuildWaterways();for(const [k,t] of game.objects){let [x,z]=k.split(',').map(Number);makeProp(x,z,t)}
  cachedLinks=inHome?habitatLinks(game.objects).slice(0,economical?24:96):[];
  for(const m of linkLayer.children)if(m.isInstancedMesh)m.dispose();linkLayer.clear();
- if(cachedLinks.length){const inst=new T.InstancedMesh(disk,mat(0xf2e3a1),cachedLinks.length);const dummy=new T.Object3D();
+ if(cachedLinks.length){const inst=new T.InstancedMesh(disk,mat(observing?0xffcf72:0xf2e3a1),cachedLinks.length);const dummy=new T.Object3D();
   cachedLinks.forEach(({a,b},i)=>{const [ax,az]=a.split(',').map(Number),[bx,bz]=b.split(',').map(Number);
    dummy.position.set((ax+bx)/2,Math.max(ground(ax,az),ground(bx,bz))+.035,(az+bz)/2);
    dummy.rotation.set(-Math.PI/2,0,Math.atan2(bz-az,bx-ax));dummy.scale.set(.52,observing?.28:.15,1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)});
   inst.computeBoundingSphere();inst.frustumCulled=false;linkLayer.add(inst)}
  if(observing&&inHome){const model=observationModel(game.objects,activeVisitors,animalRoutes);cachedObservation=model;
   const colors={tree:0x2e7d4f,flower:0xe58bb1,water:0x2f7fb8};
-  for(const [kind,cells] of Object.entries(model.habitats)){if(!cells.length)continue;
-   const inst=new T.InstancedMesh(disk,mat(colors[kind]),cells.length);const dummy=new T.Object3D();
-   cells.forEach((cell,i)=>{const [cx,cz]=cell.split(',').map(Number);
-    dummy.position.set(cx,ground(cx,cz)+.05,cz);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(.44,.44,1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)});
+  const marks=observationMarks(model,economical);cachedMarks=marks;
+  for(const kind of Object.keys(colors)){const list=marks.filter(m=>m.kind===kind);if(!list.length)continue;
+   const inst=new T.InstancedMesh(disk,mat(colors[kind]),list.length);const dummy=new T.Object3D();
+   list.forEach((m,i)=>{dummy.position.set(m.x,ground(m.x,m.z)+.07,m.z);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(m.sx,m.sz,1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)});
    inst.computeBoundingSphere();inst.frustumCulled=false;linkLayer.add(inst)}
   if(model.activityCells.length){const inst=new T.InstancedMesh(disk,mat(0xffffff),Math.min(model.activityCells.length,economical?24:64));const dummy=new T.Object3D();
    model.activityCells.slice(0,economical?24:64).forEach((cell,i)=>{const [cx,cz]=cell.split(',').map(Number);
     dummy.position.set(cx,ground(cx,cz)+.09,cz);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(.12,.12,1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)});
    inst.computeBoundingSphere();inst.frustumCulled=false;linkLayer.add(inst)}
   const panel=$('#observePanel');panel.hidden=false;
-  panel.textContent=(model.reasons[0]||'生態連結成立中。')+' '+(model.hints[0]||'');
+  panel.innerHTML='';const sum=document.createElement('span');sum.className='observeSummary';sum.textContent=model.reasons[0]||'生態連結成立中。';const det=document.createElement('details');const sm=document.createElement('summary');sm.textContent='詳細';det.append(sm,document.createTextNode([...model.reasons,...model.hints].join(' ')));panel.append(sum,det);
  }else{$('#observePanel').hidden=true}
  props.updateMatrixWorld(true);
  const batches=new Map();
@@ -327,7 +327,10 @@ function rebuild(){clearAnimalMarker();applyWorld();applyHomeTerrain();applyBiom
  tickScenery(performance.now(),true);
 }
 // Renderer-independent input/state, and orthographic projection for the fallback.
-let photoMode=false,placePointerId=null,userFramed=false,observing=false,cachedObservation=null;let renderer=null,ctx=null,canvas=null,mode='',quality=profile.settings.quality==='low'?'low':'high',tool='tree',selected=null,pending=null,zoom=1,yaw=.58,pitch=.76,panX=0,panY=0,W=1,H=1,base=12,dirty=true,frames=0,last=0,fps=0,raf=0;
+let photoMode=false,placePointerId=null,userFramed=false,observing=false,cachedObservation=null,cachedMarks=[];
+function observationMarks(model,low){const off={tree:[[-.34,-.34,.14,.035],[.34,.34,.035,.14]],flower:[[-.32,0,.045,.045],[.32,0,.045,.045]],water:[[0,-.35,.20,.04],[0,.35,.20,.04]]};
+ return Object.entries(model.habitats).flatMap(([kind,cells])=>cells.slice(0,low?12:32).flatMap(cell=>{const [cx,cz]=cell.split(',').map(Number);
+  return off[kind].map(([dx,dz,sx,sz])=>({kind,x:cx+dx,z:cz+dz,sx,sz}))}))}let renderer=null,ctx=null,canvas=null,mode='',quality=profile.settings.quality==='low'?'low':'high',tool='tree',selected=null,pending=null,zoom=1,yaw=.58,pitch=.76,panX=0,panY=0,W=1,H=1,base=12,dirty=true,frames=0,last=0,fps=0,raf=0;
 rebuild();
 const benchmark=query.has('bench'),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.15);
 function fallback(reason){pointers.clear();lastPinch=null;if(renderer){renderer.dispose();renderer=null}view.replaceChildren();canvas=document.createElement('canvas');ctx=canvas.getContext('2d');view.append(canvas);mode='2.5D';$('#stage').dataset.mode='2d';tx('#mode','2.5D');tx('#quality','2.5D 模式');$('#quality').disabled=true;bind();resize();notify(reason)}

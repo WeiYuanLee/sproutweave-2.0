@@ -149,7 +149,7 @@ try:
    ctx.close();return by_kind
   obs_scenes=json.loads((root/'tests/fixtures/observation-scenes.json').read_text())
   obs_results=[]
-  for name,w,h,suffix in (('320x568',320,568,''),('390x844',390,844,''),('960x270',960,270,''),('desktop',1280,800,''),('fallback',390,844,'&fallback')):
+  for name,w,h,suffix in (('320x568',320,568,''),('390x844',390,844,''),('960x270',960,270,''),('844x390',844,390,''),('desktop',1280,800,''),('fallback',390,844,'&fallback')):
    try:
     ctx=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=w<600,device_scale_factor=2)
     p=ctx.new_page()
@@ -184,5 +184,5 @@ import subprocess as _msp, sys as _msys
 _msp.run([_msys.executable, str(root/'tests'/'milestone27_browser.py')], check=True)
 # 2.6-dev.3: 30-minute long-run only when explicitly requested (runner limits).
 import os as _os, subprocess as _sp, sys as _sys
-if _os.getenv('SW_LONG_RUN') or json.loads((root/'package.json').read_text())['version']=='2.7.0-dev.3':
+if _os.getenv('SW_LONG_RUN') :
     _sp.run([_sys.executable, str(root/'tests'/'longrun_browser.py')], check=True)
