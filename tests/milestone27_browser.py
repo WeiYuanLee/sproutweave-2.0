@@ -82,14 +82,23 @@ try:
    try:
     ctx,p,errors=open_home(b,scenes['before-removal']['objects'],suffix)
     assert snap(p)['links']==1
+    if not p.locator('#observeToggle').is_visible():p.locator('#collapseMission').click()
+    p.locator('#observeToggle').click();assert snap(p)['observing'] is True
     p.locator('[data-tool=inspect]').click()
     X,Y=p.evaluate('sproutDebug.cellScreen(1,0)');p.touchscreen.tap(X,Y);p.wait_for_timeout(300)
     assert p.locator('#remove').is_visible()
     p.locator('#remove').click();p.wait_for_timeout(300);wait_saved(p)
     p.screenshot(path=out/f'milestone-{case}-removed.png')
-    assert snap(p)['links']==0
+    assert snap(p)['links']==0 and snap(p)['observing'] is True
     p.locator('#undo').click();p.wait_for_timeout(300);wait_saved(p)
-    assert snap(p)['links']==1
+    assert snap(p)['links']==1 and snap(p)['observing'] is True
+    p.locator('#switchMode').click();p.wait_for_timeout(400);assert not snap(p)['inHome'] and not snap(p)['observing']
+    p.locator('#switchMode').click();p.wait_for_timeout(400);assert snap(p)['inHome'] and not snap(p)['observing']
+    if not p.locator('#observeToggle').is_visible():p.locator('#collapseMission').click()
+    p.locator('#observeToggle').click();assert snap(p)['observing'] is True
+    p.locator('#homeManage').click();p.locator('#photoMode').click();p.wait_for_timeout(400)
+    assert snap(p)['photoMode'] and not snap(p)['observing']
+    p.locator('#photoExit').click();p.wait_for_timeout(300);assert not snap(p)['observing']
     p.reload();p.wait_for_function('window.sproutDebug');p.wait_for_timeout(900)
     assert snap(p)['inHome'] is True and snap(p)['links']==1
     p.screenshot(path=out/f'milestone-{case}-reloaded.png')

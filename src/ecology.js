@@ -1,3 +1,4 @@
+import {expedition28Objective} from './expedition28-objectives.js';
 import {groups,neighbors,DIRECTIONS} from './terrain.js';
 import {Island,key,isCell,TOOLS} from './rules.js';
 const coords=k=>k.split(',').map(Number);
@@ -37,7 +38,8 @@ export class Challenge extends Island{
  get finished(){return this.planted===this.level.sequence.length}
  get metrics(){return ecology(this.objects)}
  get objectiveValue(){const [kind]=this.level.objective;return kind==='animals'?this.metrics.animals.length:this.metrics[kind]}
- get complete(){return this.finished&&this.objectiveValue>=this.level.objective[1]}
+ get expeditionObjective(){return this.special?.kind==='expedition'&&['maple','stardew','oasis'].includes(this.special.id)?expedition28Objective(this.special.id,this.objects):null}
+ get complete(){return this.finished&&this.objectiveValue>=this.level.objective[1]&&(this.expeditionObjective?.complete??true)}
  get stars(){if(!this.finished)return 0;return this.complete?(this.metrics.score>=this.level.target?3:2):1}
  place(x,z,tool){return !this.finished&&tool===this.nextTool&&super.place(x,z,tool)}
  preview(x,z,tool){if(this.finished||!isCell(x,z)||tool!==this.nextTool||this.objects.has(key(x,z)))return null;const copy=new Map(this.objects);copy.set(key(x,z),tool);const next=ecology(copy),now=this.metrics;return{delta:next.score-now.score,next}}

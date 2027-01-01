@@ -156,19 +156,18 @@ try:
     p.add_init_script("if(localStorage.getItem('sproutweave.2.profile.v1')===null)localStorage.setItem('sproutweave.2.profile.v1',"+json.dumps(json.dumps(cycle_profile))+")")
     p.goto(f'http://127.0.0.1:{server.server_port}/?home'+suffix);p.wait_for_function('window.sproutDebug');p.wait_for_timeout(900)
     assert snap(p)['inHome'] is True
-    p.screenshot(path=out/f'observe-{name}-before.png')
+    p.screenshot(path=out/f'observe-{name}-before.png');p.screenshot(path=out/f'observe-{name}-before.jpg',type='jpeg',quality=75,scale='css')
     assert p.locator('#observeToggle').is_visible()
     p.locator('#observeToggle').click();p.wait_for_timeout(500)
-    p.screenshot(path=out/f'observe-{name}-on.png')
+    p.screenshot(path=out/f'observe-{name}-on.png');p.screenshot(path=out/f'observe-{name}-on.jpg',type='jpeg',quality=75,scale='css')
     assert p.locator('#observePanel').is_visible() and snap(p)['observing'] is True
-    hit=p.evaluate("""(()=>{const r=document.querySelector('#observeToggle').getBoundingClientRect();
-      const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return el&&el.id})()""")
-    assert hit=='observeToggle',hit
+    rects=p.evaluate("""(()=>{const out={};for(const sel of ['.missionHeading','#homeManage','#observeToggle']){const el=document.querySelector(sel);const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);out[sel]={x:r.x,y:r.y,w:r.width,h:r.height,inView:r.x>=0&&r.y>=0&&r.x+r.width<=innerWidth&&r.y+r.height<=innerHeight,hit:!!hit&&(hit===el||el.contains(hit))}}return out})()""")
+    assert all(v['inView'] and v['w']>0 and v['h']>0 and v['hit'] for v in rects.values()),rects
     p.keyboard.press('Escape');p.wait_for_timeout(400)
-    assert snap(p)['observing'] is False and not p.locator('#observePanel').is_visible()
+    assert snap(p)['observing'] is False and not p.locator('#observePanel').is_visible();p.screenshot(path=out/f'observe-{name}-off.jpg',type='jpeg',quality=75,scale='css')
     for scene in obs_scenes:
      assert isinstance(scene['expectedLinks'],int)
-    obs_results.append({'case':name,'status':'PASS'})
+    obs_results.append({'case':name,'status':'PASS','rects':rects})
     ctx.close()
    except Exception as e:
     obs_results.append({'case':name,'status':'FAIL','error':str(e)[:200]})

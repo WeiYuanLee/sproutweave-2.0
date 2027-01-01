@@ -1,5 +1,65 @@
 [
- {"id":"maple","expectedObjective":["forest",2],"counterexample":"all trees connected into one forest"},
- {"id":"stardew","expectedObjective":["wetland",1],"counterexample":"water cells diagonal only"},
- {"id":"oasis","expectedObjective":["animals",2],"counterexample":"vegetation disconnected from water"}
+  {
+    "id": "maple",
+    "prefix": [
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -4,
+        1
+      ]
+    ],
+    "bad": [
+      4,
+      -1
+    ],
+    "good": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "stardew",
+    "prefix": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "bad": [
+      -4,
+      0
+    ],
+    "good": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "oasis",
+    "prefix": [
+      [
+        -4,
+        -2
+      ]
+    ],
+    "bad": [
+      4,
+      0
+    ],
+    "good": [
+      -1,
+      -1
+    ]
+  }
 ]
