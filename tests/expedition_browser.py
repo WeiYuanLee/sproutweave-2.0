@@ -31,7 +31,7 @@ def put(p,touch,pos):
  assert snap(p)['pending']=={'x':x,'z':z},(pos,snap(p)['pending'],snap(p)['selected'])
  p.locator('#place').click()
 def enter(p,id):
- assert snap(p)['inHome'];p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;p.locator(f'.expedition-card[data-expedition-id="{id}"]').click();assert snap(p)['challenge']['special']=={'kind':'expedition','id':id};assert snap(p)['biome']==id
+ assert snap(p)['inHome'];p.locator('#homeExpeditionOpen').click();assert p.locator('.expedition-card').count()==8;imgs=p.evaluate("[...document.querySelectorAll('.expedition-card img')].map(i=>[i.naturalWidth,i.naturalHeight])");assert imgs==[[480,240]]*3,imgs;p.locator(f'.expedition-card[data-expedition-id="{id}"]').click();assert snap(p)['challenge']['special']=={'kind':'expedition','id':id};assert snap(p)['biome']==id
 def run_new(p,name,touch):
  for f in scenes:
   id=f['id'];row={'device':name,'id':id,'status':'FAIL'};new_results.append(row)
