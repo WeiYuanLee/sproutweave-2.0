@@ -36,14 +36,14 @@ try:
    p.locator('#collapseMission').click();assert p.locator('#challengeInfo').is_visible();p.locator('#collapseMission').click()
    # Round 0 first solve, round 1 re-entry: both auto-settle in place
    # with no claim button and the seed awarded exactly once (U01).
-   for round in range(2):
-    if round:level(p,'1')
+   for replay_idx in range(2):
+    if replay_idx:level(p,'1')
     for x,z in [(0,0),(1,0),(2,0)]:
-     a,c=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,c);assert snap(p)['pending']=={'x':x,'z':z},(name,round,x,z,snap(p)['pending']);p.locator('#place').click()
+     a,c=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,c);assert snap(p)['pending']=={'x':x,'z':z},(name,replay_idx,x,z,snap(p)['pending']);p.locator('#place').click()
     assert snap(p)['challenge']['stars']==3;settled(p,"s.profile.challenges['1']?.stars===3")
-    assert not snap(p)['inHome'] and snap(p)['challenge']['index']==1,(name,round,snap(p)['challenge'])
+    assert not snap(p)['inHome'] and snap(p)['challenge']['index']==1,(name,replay_idx,snap(p)['challenge'])
     assert p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible() and p.locator('#nextChallenge').is_visible()
-    assert earned(p)==1 and len(snap(p)['profile']['challenges'])==1,(name,round,earned(p))
+    assert earned(p)==1 and len(snap(p)['profile']['challenges'])==1,(name,replay_idx,earned(p))
     p.locator('#returnHome').click();assert snap(p)['inHome'],'auto-settle stays, returnHome goes home (U01)'
    assert p.locator('#homeTools').is_hidden()
    p.screenshot(path=out/f'ux-home-{name}.png');p.locator('#homeManage').click();assert p.locator('#guideOpen').is_visible() and p.locator('#season').is_visible();p.screenshot(path=out/f'ux-home-tools-{name}.png');p.locator('#homeToolsClose').click()

@@ -60,7 +60,13 @@ def run_new(p,name,touch):
    # Auto-settled in place (stay on island): seed exactly once, no claim
    # button, return/next shown only after true settlement.
    assert not snap(p)['inHome'] and snap(p)['challenge']['special']=={'kind':'expedition','id':id},(name,id,snap(p)['challenge'])
-   assert p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible() and p.locator('#nextChallenge').is_visible()
+   assert p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible()
+   # Next island only while one remains; on the last island (all 8 done)
+   # there is exactly one home button, never two side by side.
+   if idx<len(scenes)-1:assert p.locator('#nextChallenge').is_visible(),(name,id)
+   else:
+    assert p.locator('#nextChallenge').is_hidden(),(name,id,'duplicate home button')
+    assert p.evaluate("[...document.querySelectorAll('#rewardActions button')].filter(b=>!b.hidden).map(b=>b.id)")==['returnHome'],(name,id)
    assert len(snap(p)['profile']['expeditions'])==n+1 and earned(p)==before+1,(name,id,before,earned(p))
    p.screenshot(path=out/f'new-{id}-{name}-after.jpg',type='jpeg',quality=75,scale='css')
    p.locator('#returnHome').click();assert snap(p)['inHome'] and snap(p)['world']['time']==day and len(snap(p)['profile']['expeditions'])==n+1 and snap(p)['profile']['expeditions'][id]==3
@@ -69,16 +75,20 @@ def run_new(p,name,touch):
    enter(p,id)
    for pos in f['prefix']+[f['good']]:put(p,touch,pos)
    assert snap(p)['challenge']['stars']==3;settled(p,f"s.profile.expeditions['{id}']===3");collapse(p)
-   assert not snap(p)['inHome'] and p.locator('#claim').is_hidden() and p.locator('#nextChallenge').is_visible()
+   assert not snap(p)['inHome'] and p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible()
+   if idx<len(scenes)-1:assert p.locator('#nextChallenge').is_visible(),(name,id)
+   else:
+    assert p.locator('#nextChallenge').is_hidden(),(name,id,'duplicate home button on re-entry')
+    assert p.evaluate("[...document.querySelectorAll('#rewardActions button')].filter(b=>!b.hidden).map(b=>b.id)")==['returnHome'],(name,id)
    assert len(snap(p)['profile']['expeditions'])==n+1 and earned(p)==before+1,(name,id,before,earned(p))
    if idx<len(scenes)-1:
     nxt=scenes[idx+1]['id'];p.locator('#nextChallenge').click()
     assert not snap(p)['inHome'] and snap(p)['challenge']['special']=={'kind':'expedition','id':nxt} and snap(p)['biome']==nxt,(name,id,nxt,snap(p)['challenge'])
    else:
-    # All 8 islands recorded at 3 stars: next goes home, never loops,
-    # and pays nothing more.
+    # All 8 islands recorded at 3 stars: the single returnHome button
+    # goes home, never loops, and pays nothing more.
     assert len(snap(p)['profile']['expeditions'])==8 and all(v==3 for v in snap(p)['profile']['expeditions'].values())
-    p.locator('#nextChallenge').click();s=snap(p)
+    p.locator('#returnHome').click();s=snap(p)
     assert s['inHome'] and s['challenge'] is None and len(s['profile']['expeditions'])==8 and earned(p)==before+1,(name,s['profile']['expeditions'],earned(p))
     assert p.locator('#nextChallenge').is_hidden() and p.locator('#claim').is_hidden()
    row.update(status='PASS',mode=snap(p)['mode'],badStars=bad['challenge']['stars'],goodStars=good['challenge']['stars'],rewardCount=n+1)

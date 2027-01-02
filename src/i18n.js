@@ -56,6 +56,7 @@ const EN={
  '三星門檻 ':'3-star threshold ',
  '剩餘工具：':'Tools left: ',
  '復育成功！已自動結算，可留島復原、繼續探索或回主島':'Restored! Settled automatically. Stay and undo, keep exploring, or go home.',
+ '全部完成！已自動結算，可留島復原，或回主島':'All complete! Settled automatically. Stay and undo, or return home.',
  '復育成功！正在自動結算，請稍候':'Restored! Settling automatically, please wait.',
  '復育成功！結算失敗，請按「重試結算」；仍可復原':'Restored! Settlement failed. Press Retry settlement; undo still works.',
  '圖鑑只記錄主島觀察到的生物；挑戰、群島與旅程的訪客不會收藏。':'The guide only records wildlife observed on your home island; challenge, expedition and journey visitors are not collected.',

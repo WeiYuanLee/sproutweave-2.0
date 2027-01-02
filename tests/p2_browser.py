@@ -290,7 +290,28 @@ try:
             assert not snap(p)['profile']['challenges'], 'failed settle falsely credited'
             assert disk(p) == before and p.evaluate('saveAttempts') == 1
             assert not snap(p)['inHome'] and seeds(p) == 0
-            assert_retry_shown(p); shot(p, 'failure-settle-retry')
+            assert_retry_shown(p)
+            # Let real frames render with the expanded failure mission,
+            # then prove the arrival label cannot cover the retry button:
+            # claim fully in viewport, centre hit is claim itself, and a
+            # visible marker label overlaps neither mission nor rewards.
+            p.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+            geo = p.evaluate("""(() => {const c=document.querySelector('#claim').getBoundingClientRect();
+              const m=document.querySelector('#animalMarker'),mr=m.getBoundingClientRect();
+              const overlap=(a,b)=>a.width&&b.width&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+              const markerShown=!m.hidden&&getComputedStyle(m).visibility==='visible'&&mr.width>0;
+              return {claim:{x:c.x,y:c.y,width:c.width,height:c.height},
+                vw:innerWidth,vh:innerHeight,
+                hit:document.elementFromPoint(c.x+c.width/2,c.y+c.height/2)?.id,
+                markerShown,
+                markerOverMission:markerShown&&overlap(mr,document.querySelector('.mission').getBoundingClientRect()),
+                markerOverRewards:markerShown&&overlap(mr,document.querySelector('#rewardActions').getBoundingClientRect())}})()""")
+            assert geo['claim']['x'] >= 0 and geo['claim']['y'] >= 0, geo
+            assert geo['claim']['x'] + geo['claim']['width'] <= geo['vw'], geo
+            assert geo['claim']['y'] + geo['claim']['height'] <= geo['vh'], geo
+            assert geo['hit'] == 'claim', geo
+            assert not geo['markerOverMission'] and not geo['markerOverRewards'], geo
+            shot(p, 'failure-settle-retry')
             probe_no_nav_no_write(p)
             assert snap(p)['challenge']['index'] == 0 and not snap(p)['inHome']
             assert p.evaluate('saveAttempts') == 1, 'next/return/render auto-retried'
