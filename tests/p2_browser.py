@@ -156,16 +156,41 @@ try:
             shot(p, f'{name}-complete')
             overlap = p.evaluate("""(() => {const m=document.querySelector('.mission').getBoundingClientRect();
               const pts=[[0,0],[1,0],[2,0]].map(([x,z])=>sproutDebug.propScreen(x,z,1.2));
-              const marker=document.querySelector('#animalMarker').getBoundingClientRect();
+              const markerEl=document.querySelector('#animalMarker'),marker=markerEl.getBoundingClientRect();
+              const markerShown=!markerEl.hidden&&getComputedStyle(markerEl).visibility!=='hidden'&&marker.width>0;
+              const ringEl=document.querySelector('#animalRing'),ringRect=ringEl.getBoundingClientRect();
+              const ringShown=!ringEl.hidden&&getComputedStyle(ringEl).visibility!=='hidden'&&ringRect.width>0;
+              const rewards=document.querySelector('#rewardActions').getBoundingClientRect();
               const cam=document.querySelector('.camera').getBoundingClientRect();
               const place=document.querySelector('#place').getBoundingClientRect();
               const inside=(x,y,r)=>x>=r.x&&x<=r.x+r.width&&y>=r.y&&y<=r.y+r.height;
               const rectsOverlap=(a,b)=>a.width&&b.width&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
               return {canopyInMission:pts.map(([x,y])=>inside(x,y,m)),
-                      markerOverMission:rectsOverlap(marker,m),
+                      markerShown,ringShown,
+                      markerOverMission:markerShown&&rectsOverlap(marker,m),
+                      markerOverRewards:markerShown&&rectsOverlap(marker,rewards),
+                      ringOverMission:ringShown&&rectsOverlap(ringRect,m),
+                      ringOverRewards:ringShown&&rectsOverlap(ringRect,rewards),
                       placeOverCamera:rectsOverlap(place,cam),ring:(()=>{const r=document.querySelector('#animalRing').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})(),visitors:sproutDebug.snapshot().visitorScreens}})()""")
             if any(overlap['canopyInMission']): failures.append((name, 'canopyInMission', overlap))
             if overlap['markerOverMission']: failures.append((name, 'markerOverMission', overlap))
+            if overlap['markerOverRewards']: failures.append((name, 'markerOverRewards', overlap))
+            if overlap['ringOverMission']: failures.append((name, 'ringOverMission', overlap))
+            if overlap['ringOverRewards']: failures.append((name, 'ringOverRewards', overlap))
+            # 320: real tap collapse/expand around the settled reward
+            # buttons; next/return stay centre-hittable in both states.
+            if w == 320:
+                for idx, state in enumerate(('collapsed', 'expanded', 'collapsed')):
+                    for sel in ('#nextChallenge', '#returnHome'):
+                        box = p.locator(sel).bounding_box()
+                        assert box and box['height'] >= 44, (name, state, sel, box)
+                        hit = p.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id",
+                                         [box['x'] + box['width'] / 2, box['y'] + box['height'] / 2])
+                        assert hit == sel[1:], (name, state, sel, hit)
+                    if idx < 2:
+                        box = p.locator('#collapseMission').bounding_box()
+                        p.touchscreen.tap(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+                        p.wait_for_timeout(250)
             # 3: settled leave never prompts, on any route (the failed-settle
             # guard itself is exercised in the quota scenes below).
             p.locator('#switchMode').click(); p.wait_for_timeout(200)
@@ -299,18 +324,24 @@ try:
             geo = p.evaluate("""(() => {const c=document.querySelector('#claim').getBoundingClientRect();
               const m=document.querySelector('#animalMarker'),mr=m.getBoundingClientRect();
               const overlap=(a,b)=>a.width&&b.width&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
-              const markerShown=!m.hidden&&getComputedStyle(m).visibility==='visible'&&mr.width>0;
+              const markerShown=!m.hidden&&getComputedStyle(m).visibility!=='hidden'&&mr.width>0;
+              const ring=document.querySelector('#animalRing'),rr=ring.getBoundingClientRect();
+              const ringShown=!ring.hidden&&getComputedStyle(ring).visibility!=='hidden'&&rr.width>0;
               return {claim:{x:c.x,y:c.y,width:c.width,height:c.height},
                 vw:innerWidth,vh:innerHeight,
                 hit:document.elementFromPoint(c.x+c.width/2,c.y+c.height/2)?.id,
                 markerShown,
                 markerOverMission:markerShown&&overlap(mr,document.querySelector('.mission').getBoundingClientRect()),
-                markerOverRewards:markerShown&&overlap(mr,document.querySelector('#rewardActions').getBoundingClientRect())}})()""")
+                markerOverRewards:markerShown&&overlap(mr,document.querySelector('#rewardActions').getBoundingClientRect()),
+                ringShown,
+                ringOverMission:ringShown&&overlap(rr,document.querySelector('.mission').getBoundingClientRect()),
+                ringOverRewards:ringShown&&overlap(rr,document.querySelector('#rewardActions').getBoundingClientRect())}})()""")
             assert geo['claim']['x'] >= 0 and geo['claim']['y'] >= 0, geo
             assert geo['claim']['x'] + geo['claim']['width'] <= geo['vw'], geo
             assert geo['claim']['y'] + geo['claim']['height'] <= geo['vh'], geo
             assert geo['hit'] == 'claim', geo
             assert not geo['markerOverMission'] and not geo['markerOverRewards'], geo
+            assert not geo['ringOverMission'] and not geo['ringOverRewards'], geo
             shot(p, 'failure-settle-retry')
             probe_no_nav_no_write(p)
             assert snap(p)['challenge']['index'] == 0 and not snap(p)['inHome']

@@ -81,8 +81,28 @@ try:
    tap_collapse(p,touch)
    assert p.locator('#collapseMission').get_attribute('aria-expanded')=='true'
    assert p.locator('#collapseMission').get_attribute('aria-label')=='收合資訊'
-   for sel in ['#challengeInfo','#score','#bar','#count','#objective','#remainingTools']:
+   for sel in ['#challengeInfo','#objective','#remainingTools']:
     assert p.locator(sel).is_visible(),(name,'expanded',sel)
+   # #bar is a 0% fill span at 0 builds: width 0 is correct, not a
+   # collapsed card. Verify the progress track is really visible with a
+   # non-zero rect and the fill truly starts at 0.
+   prog=p.locator('.mission .progress').bounding_box()
+   assert prog and prog['width']>0 and prog['height']>0,(name,'progress track',prog)
+   bar0=p.evaluate("document.querySelector('#bar').getBoundingClientRect().width")
+   assert bar0==0,(name,'bar must start at 0%',bar0)
+   # count/score live in the scrollable detail area at compact sizes:
+   # scroll them into view inside the mission and prove they render.
+   for sel in ['#score','#count']:
+    p.evaluate(f"document.querySelector('{sel}').scrollIntoView({{block:'nearest'}})");p.wait_for_timeout(120)
+    box=p.locator(sel).bounding_box();assert box and box['width']>0 and box['height']>0,(name,'expanded detail',sel,box)
+   p.evaluate("document.querySelector('.mission').scrollTop=0");p.wait_for_timeout(120)
+   cbox=p.locator('#collapseMission').bounding_box()
+   assert cbox['height']>=44 and center_hit(p,'#collapseMission')=='collapseMission',(name,'toggle 44px hit',cbox)
+   # One legal build must actually grow the fill width.
+   a,c=p.evaluate('sproutDebug.cellScreen(0,0)');(p.touchscreen.tap if touch else p.mouse.click)(a,c)
+   assert snap(p)['pending']=={'x':0,'z':0},(name,snap(p)['pending']);p.locator('#place').click();p.wait_for_timeout(250)
+   bar1=p.evaluate("document.querySelector('#bar').getBoundingClientRect().width")
+   assert bar1>bar0,(name,'bar must grow after a legal build',bar0,bar1)
    h_expanded=mission_h(p);p.screenshot(path=out/f'ux-collapse-{name}-expanded.png')
    diff=h_expanded-h_collapsed
    assert diff>=(20 if w<=390 else 1),(name,'collapse must shrink card',h_collapsed,h_expanded)

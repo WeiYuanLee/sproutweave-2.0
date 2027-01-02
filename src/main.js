@@ -465,8 +465,13 @@ function cacheMarkerLayout(){markerHudRects=['.mission','#rewardActions','.world
  const m=$('#animalMarker');markerLabelSize={w:m.offsetWidth||120,h:m.offsetHeight||34}}
 function positionAnimalMarker(){if(!markedAnimal)return;const [x,y]=visitorScreen(markedAnimal),m=$('#animalMarker'),ring=$('#animalRing');
  ring.hidden=false;ring.style.left=x+'px';ring.style.top=y+'px';
- const vis=x>=-20&&x<=W+20&&y>=-20&&y<=H+20;ring.style.visibility=vis?'visible':'hidden';m.style.visibility=vis?'visible':'hidden';if(!vis)return;
+ const vis=x>=-20&&x<=W+20&&y>=-20&&y<=H+20;m.style.visibility=vis?'visible':'hidden';if(!vis){ring.style.visibility='hidden';return}
  if(!markerHudRects||!markerLabelSize)cacheMarkerLayout();
+ // Ring anchored on the true visitor position: hide only the ring while
+ // it would paint over HUD controls; it reappears once clear. Cached
+ // rects only, no per-frame DOM measurement, visitorScreen unchanged.
+ const ringRect={x:x-10,y:y-10,width:20,height:20};
+ ring.style.visibility=markerHudRects.some(o=>ringRect.x<o.x+o.width&&o.x<ringRect.x+ringRect.width&&ringRect.y<o.y+o.height&&o.y<ringRect.y+ringRect.height)?'hidden':'visible';
  const {w,h}=markerLabelSize,gap=14;
  const candidates=[[x-w/2,y-h-gap],[x-w/2,y+gap],[x+gap,y-h/2],[x-w-gap,y-h/2]];
  const hit=r=>markerHudRects.some(o=>r.x<o.x+o.width&&o.x<r.x+r.width&&r.y<o.y+o.height&&o.y<r.y+r.height);
