@@ -10,11 +10,13 @@
 - **U01–U03 自動結算／一鍵下一島**：`7985661` CI #40 53229239902 9/9、74 unit、P1 三類故障、P2 18/18、三島 12/12＋卡 4/4、guidance 五尺寸、ABBA 6/6；實圖 oasis 單一回主島、maple 真下一島、failure 標籤不遮重試。技術驗收 PASS。
 - **H01–H04 歸來的候鳥（四功能場景）**：`1391876` CI #44 53250899342 core 真 PASS，4 個 H 場景實際執行成功，87/87 unit，8/9 job 綠；artifact 18447375056 home-results 10/10、12 張 H 真圖核實：草甸 1→2→3→2→3、320/390/844 真 hit、手機 WebGL 回訪、故障 latch／過時 retry 通過。#44 同 SHA attempt2 實際 9/9。`d1a5750` CI #45 53256875813 8/9（87/87、P1/P2、三島12＋卡4、ABBA 6/6 效能全過），唯一紅 core 存檔競態（普通 persist 與 critical 共用 sequence 使 dirty 無法清），後兩場景未驗。
 
+- **H01–H04 最終技術候選（封存）**：`4648f22ea4ad5d2b602d81e45d04ee25d003dbab` / CI #46 `53262927867`：9/9 jobs、87/87 unit、P1 三類故障、P2 18/18、三島 12/12＋卡 4/4、ABBA 6/6。Core `164945818285`、artifact `18450254692` 實際下載核驗 home-results 11/11（含五個 H 場景）及 14 張 H 真圖；真存檔競態修正 `pending=false, dirty=false, busy=false, issue=failed`、returned reject attempts=2，普通春季已落盤，保留失敗 latch、顯式 retry 一次與重載。手機 390 雙通知實測交疊 0、兩張可讀；normal-motion 2.5D 的真 `fernfin` 行為 frame cell=1,1（草甸），並保留 reduced-motion 靜態等效。H01–H04 技術驗收通過，停止新功能擴張。
+
 ## 待定
 
-- **性能**：#44 compare-mobile 滿島高畫 ratio .897 一度低於 .90 門檻；同 SHA attempt2 9/9，#45 ABBA 6/6（living high .955、full79 high .976、low .973、fallback60）。不改門檻、不為 CI 降畫質。
+- **性能**：#44 compare-mobile 滿島高畫 ratio .897 一度低於 .90 門檻；同 SHA attempt2 9/9，#45 ABBA 6/6（living high .955、full79 high .976、low .973、fallback60）。不改門檻、不為 CI 降畫質。#46 最終 ABBA 6/6：living high 32→30.5 (.953)、low 55→52.5 (.955)、full79 high 21→20 (.952)、low 37.5→37 (.987)，兩 fallback 60→60。軟體模擬效能通過，非實機數據。
 - **H05 真人產品 gate**：未驗。
 - **實機（iOS/Android）**：未驗。
 - **官方 Playables SDK**：未驗。
 
-整體 H gate 不提前勾選；以上未驗項目不得標記 pass。
+H01～H04 技術完成不代表 H05 產品門檻、實機或官方 SDK 驗收完成；以上未驗項目不得標記 pass。待 Lence 決定發布／無攻略試玩安排；此記錄不授權合併 main、部署或發布。
