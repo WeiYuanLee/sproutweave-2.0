@@ -72,6 +72,24 @@ def card_hit(p,btn='#encounterOpen',label='clue'):
  assert r['hitId']==btn[1:],(label,'centre hit is not the button',r)
  assert r['overlapCardDiscovery']==0,(label,'newDiscovery banner overlaps encounter card',r)
  return r
+def notices_stacked(p,label,shot):
+ # Both notices truly active at once (discovery banner + toast): measure
+ # immediately, never wait for either to disappear. They must not overlap
+ # and both must stay inside the viewport (layoutNotices stacks the
+ # discovery above the toast).
+ p.wait_for_function("(()=>{const nd=document.querySelector('#newDiscovery'),t=document.querySelector('#toast');return !nd.hidden&&nd.textContent.trim()&&t.classList.contains('visible')&&t.textContent.trim()})()",timeout=4000)
+ r=p.evaluate("""(()=>{const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};
+  const nd=document.querySelector('#newDiscovery'),t=document.querySelector('#toast');
+  const nr=rect(nd),tr=rect(t);
+  const overlap=Math.max(0,Math.min(nr.x+nr.w,tr.x+tr.w)-Math.max(nr.x,tr.x))*Math.max(0,Math.min(nr.y+nr.h,tr.y+tr.h)-Math.max(nr.y,tr.y));
+  return{newDiscovery:nr,toast:tr,overlap,vw:innerWidth,vh:innerHeight,
+   discoveryText:nd.textContent.trim(),toastText:t.textContent.trim()}})()""")
+ print({'notices':label,**r},flush=True)
+ assert r['overlap']==0,(label,'toast overlaps newDiscovery',r)
+ for name in ('newDiscovery','toast'):
+  q=r[name];assert q['w']>0 and q['h']>0 and q['x']>=0 and q['y']>=0 and q['x']+q['w']<=r['vw'] and q['y']+q['h']<=r['vh'],(label,name+' outside viewport',r)
+ p.screenshot(path=out/shot)
+ return r
 def set_season(p,value):
  home_select(p,'#season',value);enc_idle(p)
  if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
@@ -227,12 +245,15 @@ def encounter_failure_scene(b):
  # retry after recovery settles exactly once.
  ctx=b.new_context(viewport={'width':1280,'height':800})
  p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.add_init_script("""window.rejectSave=false;window.rejectReturned=false;window.returnedAttempts=0;
+ p.add_init_script("""window.rejectSave=false;window.rejectReturned=false;
+  window.returnedWrites=0;window.ordinaryWrites=0;
   const __set=Storage.prototype.setItem;
   Storage.prototype.setItem=function(k,v){
    if(window.rejectSave)throw new DOMException('quota','QuotaExceededError');
-   if(window.rejectReturned){try{const prof=JSON.parse(v);
-     if(prof?.encounters?.returningBird?.stage==='returned'){window.returnedAttempts++;throw new DOMException('quota','QuotaExceededError')}
+   if(k==='sproutweave.2.profile.v1'){try{const prof=JSON.parse(v);
+     if(prof?.encounters?.returningBird?.stage==='returned'){window.returnedWrites++;
+       if(window.rejectReturned)throw new DOMException('quota','QuotaExceededError')}
+     else window.ordinaryWrites++;
     }catch(e){if(e?.name==='QuotaExceededError')throw e}}
    return __set.call(this,k,v)}""")
  p.goto(url+'?home');p.wait_for_function('window.sproutDebug');enc_idle(p);assert not errors,('home first load pageerror',errors)
@@ -268,14 +289,14 @@ def encounter_failure_scene(b):
  seed_before=earned(p)
  visits=snap(p)['profile']['encounters']['returningBird']['visits']
  time_before=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))['world']['time']
- p.evaluate('window.rejectReturned=true;window.returnedAttempts=0')
+ p.evaluate('window.rejectReturned=true;window.returnedWrites=0;window.ordinaryWrites=0')
  toggle_time(p)  # legal environment change; ordinary save succeeds
  disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
  assert disk['world']['time']!=time_before,('ordinary time save must succeed under selective reject',disk['world'])
  assert disk['encounters']['returningBird']['stage']=='waiting'
  if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
  p.wait_for_function("!document.querySelector('#stage').inert");p.wait_for_timeout(400)
- attempts=p.evaluate('window.returnedAttempts')
+ attempts=p.evaluate('window.returnedWrites')
  assert attempts>=1,('completion write was never attempted',attempts)
  assert enc_stage(p)=='waiting',('rejected completion falsely credited',snap(p)['profile']['encounters'])
  assert snap(p)['profile']['encounters']['returningBird']['visits']==visits
@@ -292,7 +313,7 @@ def encounter_failure_scene(b):
  p.locator('[data-tool=flower]').click();build(p,-1,0,False);enc_idle(p);p.wait_for_timeout(400)
  disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
  assert ['-1,0','flower'] in disk['home']['objects'],'ordinary build save must succeed under selective reject'
- assert p.evaluate('window.returnedAttempts')==attempts,('latched failure auto-retried on input',attempts,p.evaluate('window.returnedAttempts'))
+ assert p.evaluate('window.returnedWrites')==attempts,('latched failure auto-retried on input',attempts,p.evaluate('window.returnedWrites'))
  assert enc_stage(p)=='waiting' and 'fernfin:companion' not in visitor_ids(p)
  # Stale-condition retry: wrong season must not false-succeed and must
  # clear the stale latch so the player can re-solve under valid terms.
@@ -301,16 +322,37 @@ def encounter_failure_scene(b):
  p.locator('#encounterRetry').click();p.wait_for_timeout(400)
  assert enc_stage(p)=='waiting',('stale retry falsely succeeded',snap(p)['profile']['encounters'])
  assert snap(p)['encounter'].get('failed') is None or p.locator('#encounterRetry').is_hidden(),('stale latch must clear',snap(p)['encounter'])
- assert p.evaluate('window.returnedAttempts')==attempts,'stale retry must not write returned'
- # Restore valid conditions and re-solve: returned exactly once.
- p.evaluate('window.rejectReturned=false')
+ assert p.evaluate('window.returnedWrites')==attempts,'stale retry must not write returned'
+ # Same valid environment, second latch: keep rejecting returned writes
+ # while restoring spring, so the re-solve attempt itself is rejected and
+ # latches again under valid conditions.
+ assert p.evaluate('window.rejectReturned') is True
  set_season(p,'spring');enc_wait(p,"s.encounter.birdPresent===true")
- if enc_stage(p)!='returned':
-  if p.locator('#encounterRetry').is_visible():p.locator('#encounterRetry').click()
-  elif p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
-  else:
-   p.locator('#observeToggle').click();p.locator('#observeToggle').click()
+ p.wait_for_function("!document.querySelector('#stage').inert");p.wait_for_timeout(400)
+ attempts2=p.evaluate('window.returnedWrites')
+ assert attempts2>attempts,('valid-environment re-solve was never attempted',attempts,attempts2)
+ assert enc_stage(p)=='waiting' and snap(p)['profile']['encounters']['returningBird']['visits']==visits
+ assert p.locator('#encounterRetry').is_visible(),'second failure must latch explicit retry'
+ # Release the rejection but keep the latch: a legal ordinary operation
+ # (weather) persists normally and must NOT auto-return or write returned.
+ p.evaluate('window.rejectReturned=false')
+ ordinary_before=p.evaluate('window.ordinaryWrites')
+ weather_before=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))['world']['weather']
+ home_click(p,'#weatherToggle')
+ if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
+ enc_idle(p);p.wait_for_timeout(400)
+ disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
+ assert disk['world']['weather']!=weather_before,('ordinary weather save must succeed after release',disk['world'])
+ assert p.evaluate('window.ordinaryWrites')>ordinary_before,'ordinary persist must be counted separately'
+ assert p.evaluate('window.returnedWrites')==attempts2,('latched completion auto-retried after release',attempts2,p.evaluate('window.returnedWrites'))
+ assert enc_stage(p)=='waiting' and disk['encounters']['returningBird']['stage']=='waiting'
+ assert snap(p)['profile']['encounters']['returningBird']['visits']==visits
+ assert 'fernfin:companion' not in visitor_ids(p),visitor_ids(p)
+ # Explicit retry in the same valid environment completes exactly once.
+ assert p.locator('#encounterRetry').is_visible()
+ p.locator('#encounterRetry').click()
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'");enc_idle(p)
+ assert p.evaluate('window.returnedWrites')>attempts2,'explicit retry must write returned'
  assert snap(p)['profile']['encounters']['returningBird']['visits']==visits+1,'re-solve settles exactly once'
  assert earned(p)==seed_before,('encounter must not change seeds',seed_before,earned(p))
  companion_sample(p)
@@ -336,10 +378,51 @@ def encounter_mobile_webgl_scene(b):
  p.screenshot(path=out/'encounter-mobile-webgl-waiting.png')
  toggle_time(p)
  if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
- enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'");enc_idle(p)
+ enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'")
+ # Return notify (toast) lands while the time-change discovery banner is
+ # still active: both must be readable, stacked, non-overlapping.
+ notices_stacked(p,'mobile-webgl-returned','encounter-notices-mobile.png')
+ enc_idle(p)
  companion_sample(p);card_hit(p,label='mobile-webgl-390-returned')
  p.screenshot(path=out/'encounter-mobile-webgl-returned.png')
  assert not errors,errors;results.append(dict(device='encounter-mobile-webgl',status='PASS'));print(results[-1],flush=True);ctx.close()
+
+def encounter_shelter_motion_scene(b):
+ # Normal-motion shelter (390 fallback, no reduced motion): after the
+ # shelter return, observing must show the real fernfin behavior frame
+ # entering an actual meadow cell, not only crossHabitat metadata. The
+ # reduced-motion 2.5D static equivalent stays in the shelter scene.
+ profile={'version':8,'journey':{'daily':[],'weekly':[],'seasonal':[]},
+  'journal':{'fernfin':{'season':'autumn','time':'day','weather':'clear'}},
+  'expeditions':{k:3 for k in ['sunreef','fernveil','reedmirror','frostbloom','emberreach','maple','stardew','oasis']},
+  'season':'autumn','world':{'time':'day','weather':'clear'},
+  'settings':{'lang':'zh-Hant','sound':False,'reducedMotion':False,'quality':'low'},
+  'records':{},'home':{'stage':2,'objects':[['0,0','tree'],['1,0','tree'],['2,0','tree'],['1,1','flower'],['2,1','flower']]},
+  'challenges':{str(i):{'stars':3,'claimed':True} for i in range(8)},'collections':['fernfin']}
+ ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='no-preference')
+ p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ p.add_init_script(f"if(!localStorage.getItem('sproutweave.2.profile.v1'))localStorage.setItem('sproutweave.2.profile.v1',{json.dumps(json.dumps(profile))})")
+ p.goto(url+'?home&fallback');p.wait_for_function('window.sproutDebug');enc_idle(p);assert not errors,('motion shelter first load pageerror',errors)
+ assert snap(p)['art']['reduced'] is False,('scene must run normal motion',snap(p)['art'])
+ enc_wait(p,"s.encounter.canMeet===true")
+ assert 'fernfin' in visitor_ids(p),visitor_ids(p)
+ p.locator('#encounterOpen').click();p.locator('#encounterDialog').wait_for(state='visible')
+ enc_wait(p,"s.profile.encounters?.returningBird?.stage==='met'");enc_idle(p)
+ p.locator('#encounterShelter').click()
+ enc_wait(p,"s.profile.encounters?.returningBird?.stage==='sheltering'");enc_idle(p)
+ p.keyboard.press('Escape');p.wait_for_timeout(200);assert p.locator('#encounterDialog').is_hidden()
+ # Third connected flower completes the real >=3 meadow beside the forest.
+ p.locator('[data-tool=flower]').click();build(p,1,2,True)
+ enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'&&s.encounter.crossHabitat===true");enc_idle(p)
+ assert meadow_component(p)==['1,1','1,2','2,1'],meadow_component(p)
+ if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
+ # Sample the true behavior frame: fernfin cell enters a meadow cell.
+ p.wait_for_function("(()=>{const f=sproutDebug.snapshot().behavior.find(v=>v.id==='fernfin');return !!f&&['1,1','2,1','1,2'].includes(f.cell)})()",timeout=25000)
+ frame=[v for v in snap(p)['behavior'] if v['id']=='fernfin'][0]
+ print({'shelter_motion_frame':frame},flush=True)
+ assert frame['cell'] in ('1,1','2,1','1,2'),frame
+ p.screenshot(path=out/'encounter-shelter-motion.png')
+ assert not errors,errors;results.append(dict(device='encounter-shelter-motion',status='PASS'));print(results[-1],flush=True);ctx.close()
 
 try:
  with sync_playwright() as pw:
@@ -366,7 +449,7 @@ try:
    p.locator('[data-tool=inspect]').click();tap(p,3,0,touch);p.locator('#remove').click();assert ['3,0','water'] not in snap(p)['objects']
    p.locator('#undo').click();assert ['3,0','water'] in snap(p)['objects'];p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert ['3,0','water'] in snap(p)['objects'];assert snap(p)['profile']['home']['stage']==1
    p.screenshot(path=out/f'dev3-{name}.png');assert not errors,errors;results.append(dict(device=name,status='PASS'));print(results[-1],flush=True);p.close()
-  encounter_observe_scene(b);encounter_shelter_scene(b);encounter_failure_scene(b);encounter_mobile_webgl_scene(b)
+  encounter_observe_scene(b);encounter_shelter_scene(b);encounter_failure_scene(b);encounter_mobile_webgl_scene(b);encounter_shelter_motion_scene(b)
   # Corrupt and quota exceptions are tested on isolated browser contexts.
   p=b.new_page();p.add_init_script("localStorage.setItem('sproutweave.2.profile.v1','not-json')");p.goto(url+'?home&fallback');p.wait_for_function('window.sproutDebug');assert '無法讀取' in p.locator('#saveStatus').inner_text();build(p,1,0,False);assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")=='not-json';p.close();results.append(dict(device='corrupt-save',status='PASS'))
   p=b.new_page();p.add_init_script("Storage.prototype.setItem=function(){throw new Error('quota')};");p.goto(url+'?home&fallback');p.wait_for_function('window.sproutDebug');build(p,1,0,False);p.wait_for_function("sproutDebug.snapshot().save.issue==='failed'");assert '儲存失敗' in p.locator('#saveStatus').inner_text();p.close();results.append(dict(device='quota-error',status='PASS'))
