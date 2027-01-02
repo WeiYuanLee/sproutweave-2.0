@@ -1,4 +1,4 @@
-"""2.5 UTC journey, seasonal challenge completion, repeat claim, migration, persistence."""
+"""2.5 UTC journey, seasonal auto-settle (U01), re-entry without re-award, migration, persistence."""
 import os,json,threading,functools,subprocess
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
@@ -12,6 +12,22 @@ r=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import 
 results=[]
 profile={'version':7,'journal':{},'expeditions':{},'season':'spring','world':{'time':'day','weather':'clear'},'settings':{'lang':'en','sound':False,'reducedMotion':True,'quality':'high'},'records':{'daily-20000':3,'weekly-2800':2},'home':{'stage':0,'objects':[['0,0','tree'],['0,1','flower']]},'challenges':{},'collections':[]}
 def snap(p):return p.evaluate('sproutDebug.snapshot()')
+def settled(p,expr):
+ # U01: auto critical settlement is only done once the true profile shows
+ # it and the save is idle (not dirty/busy, stage not inert).
+ p.wait_for_function(f"(()=>{{const s=sproutDebug.snapshot();return ({expr})&&!s.save.dirty&&!s.save.busy&&!document.querySelector('#stage').inert&&document.querySelector('#claim').hidden&&!document.querySelector('#returnHome').hidden}})()")
+def earned(p):
+ q=snap(p)['profile'];return len(q['challenges'])+len(q['expeditions'])
+def solve_seasonal(p,touch):
+ collapse(p)
+ for x,z in r['level']['solution']:
+  for attempt in range(6):
+   a,bb=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,bb)
+   if snap(p)['pending']=={'x':x,'z':z}:break
+   tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
+   for _ in range(9):p.keyboard.press('ArrowLeft')
+  assert snap(p)['pending']=={'x':x,'z':z},(x,z,snap(p)['pending']);p.locator('#place').click()
+ assert snap(p)['challenge']['stars']==3
 try:
  with sync_playwright() as pw:
   opts=dict(args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
@@ -26,15 +42,21 @@ try:
    assert p.locator('#journeyTitle').inner_text()=='Journey';assert p.locator('.journey-card[data-kind="seasonal"]').inner_text().count('UTC')==1
    p.screenshot(path=out/f'journey-start-{name}.png');p.locator('.journey-card[data-kind="seasonal"]').click()
    assert snap(p)['challenge']['special']=={'kind':'seasonal','id':r['id']} and snap(p)['biome']==r['level']['biome']
-   collapse(p)
-   for x,z in r['level']['solution']:
-    for attempt in range(6):
-     a,bb=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,bb)
-     if snap(p)['pending']=={'x':x,'z':z}:break
-     tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
-     for _ in range(9):p.keyboard.press('ArrowLeft')
-    assert snap(p)['pending']=={'x':x,'z':z},(name,x,z,snap(p)['pending']);p.locator('#place').click()
-   assert snap(p)['challenge']['stars']==3;collapse(p);p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome'];p.locator('#switchMode').click();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome']
+   solve_seasonal(p,touch);collapse(p);settled(p,"s.profile.records['"+r['id']+"']===3")
+   # Auto-settled in place: still on the seasonal island, no claim button,
+   # journey awards no seed; leaving is an explicit returnHome.
+   assert not snap(p)['inHome'] and snap(p)['challenge']['special']=={'kind':'seasonal','id':r['id']},(name,snap(p)['challenge'])
+   assert p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible();assert earned(p)==0,'journey awards no seed (U01)'
+   p.locator('#returnHome').click();assert snap(p)['inHome']
+   q1=snap(p)['profile']
+   # Re-entry: solving the completed seasonal again must not re-award or
+   # change records/journey/challenges/expeditions.
+   p.locator('#journeyOpen').click();p.locator('.journey-card[data-kind="seasonal"]').click()
+   assert snap(p)['challenge']['special']=={'kind':'seasonal','id':r['id']}
+   solve_seasonal(p,touch);collapse(p);settled(p,"s.profile.records['"+r['id']+"']===3")
+   assert not snap(p)['inHome'] and p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible()
+   q2=snap(p)['profile'];assert earned(p)==0 and q2['records']==q1['records'] and q2['journey']==q1['journey'] and q2['challenges']==q1['challenges'] and q2['expeditions']==q1['expeditions'],(name,q1,q2)
+   p.locator('#returnHome').click();assert snap(p)['inHome']
    token=int(r['id'].split('-')[1]);q=snap(p)['profile'];assert q['records'][r['id']]==3 and q['journey']['seasonal']==[[token,token]] and not q['challenges'] and not q['expeditions']
    p.locator('#journeyOpen').click();assert p.locator('#seasonStamps .known').count()==1 and '★★★' in p.locator('.journey-card[data-kind="seasonal"]').inner_text()
    p.screenshot(path=out/f'journey-complete-{name}.png');p.locator('#journeyAchievements').click();assert p.locator('#achievementList article').count()==12 and p.locator('#achievementList .known').count()==2;p.locator('#achievementsClose').click();assert p.locator('#journeyDialog').is_visible(),'achievements return to journey (P2)';p.locator('#journeyClose').click()

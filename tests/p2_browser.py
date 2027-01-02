@@ -1,7 +1,10 @@
-"""2.6-dev.2 P2 acceptance: two-step placement guide, goal/star separation,
-claim-returns-home, unclaimed-leave confirmation on every route, home
+"""P2 acceptance (SW28-U01~03 auto-settle): two-step placement guide,
+goal/star separation, completion auto-settles and stays on the island
+(#claim only as explicit retry after a real failure, settled leave never
+prompts, failed-settle leave confirmation on every route), home
 wildlife/guide entry + locate, nested dialog return/focus/Escape/sticky,
-four viewports in WebGL and 2.5D, touch and keyboard.
+four viewports in WebGL and 2.5D, touch and keyboard, journey records
+without seeds, and real quota-failure leave-guard scenes (18 cases).
 
 Usage: python tests/p2_browser.py [dist] [label] [--shots-only]
 --shots-only captures the same first/home/full-island frames without P2
@@ -43,6 +46,30 @@ def shot(p, name):
 def idle(p):
     p.wait_for_function("!document.querySelector('#stage').inert")
 
+SAVE_KEY = 'sproutweave.2.profile.v1'
+# Real quota stub: injected before the final legal place in failure scenes.
+REJECT_STUB = """window.rejectSave=false;window.saveAttempts=0;const set=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){if(k==='sproutweave.2.profile.v1')saveAttempts++;
+if(rejectSave)throw new DOMException('quota','QuotaExceededError');return set.call(this,k,v)}"""
+def seeds(p):
+    pr = snap(p)['profile']
+    return (sum(1 for c in pr['challenges'].values() if c.get('claimed'))
+            + len(pr['expeditions']) - sum([2, 3, 4][:pr['home']['stage']]))
+def disk(p): return p.evaluate(f"localStorage.getItem('{SAVE_KEY}')")
+def probe_no_nav_no_write(p):
+    # next/return/render while unsettled: no navigation, no re-write
+    # (no render-driven auto-retry). Cancel the leave guard if a route opens it.
+    for sel in ('#nextChallenge', '#returnHome'):
+        p.evaluate(f"document.querySelector('{sel}')?.click()"); p.wait_for_timeout(200)
+        if p.locator('#leaveConfirm').is_visible():
+            p.locator('#leaveCancel').click(); p.wait_for_timeout(150)
+    p.evaluate("""document.querySelector('[data-tool="inspect"]')?.click();
+                  window.dispatchEvent(new Event('resize'))""")
+    p.wait_for_timeout(300); idle(p)
+def assert_retry_shown(p):
+    assert p.locator('#claim').is_visible(), 'failed settle must show retry'
+    assert '重試' in p.locator('#claim').inner_text(), p.locator('#claim').inner_text()
+
 sizes = [('compact-320x568', 320, 568, True, False),
          ('portrait-390x844', 390, 844, True, False),
          ('landscape-844x390', 844, 390, True, False),
@@ -76,7 +103,7 @@ try:
             assert '點空白格預覽' in p.locator('#placeStep1').inner_text()
             assert '再點同格' in p.locator('#placeStep2').inner_text()
             assert p.locator('#objective').inner_text().startswith('目標：'), p.locator('#objective').inner_text()
-            assert '達成目標即可領獎' in p.locator('#objectiveStatus').inner_text()
+            assert '領獎' not in p.locator('#objectiveStatus').inner_text(), p.locator('#objectiveStatus').inner_text()
             assert '三星門檻' in p.locator('#score').inner_text()
             assert '剩餘工具' in p.locator('#remainingTools').inner_text()
             assert p.locator('#remainingTools').is_visible(), 'remaining tools must not be collapsed'
@@ -114,8 +141,18 @@ try:
             # two-step input B: tap preview, press confirm button
             place(p, 1, 0, touch); place(p, 2, 0, touch)
             assert snap(p)['challenge']['complete'] and snap(p)['challenge']['stars'] == 3
-            assert '目標達成' in p.locator('#objectiveStatus').inner_text()
-            assert p.locator('#claim').is_visible()
+            # Auto-settle: credited without any claim click, stays on the
+            # island, #claim hidden, settled state shown only after save.
+            idle(p); p.wait_for_function("sproutDebug.snapshot().profile.challenges['0']?.claimed")
+            assert not snap(p)['inHome'], 'auto-settle must stay on island'
+            assert p.locator('#claim').is_hidden(), 'claim hidden after settle'
+            assert p.locator('#returnHome').is_visible() and p.locator('#nextChallenge').is_visible()
+            settled_text = (p.locator('#objectiveStatus').inner_text()
+                            + p.locator('#remainingTools').inner_text()
+                            + p.locator('#toast').inner_text())
+            assert '自動結算' in settled_text, settled_text
+            assert '領獎' not in settled_text, settled_text
+            assert seeds(p) == 1
             shot(p, f'{name}-complete')
             overlap = p.evaluate("""(() => {const m=document.querySelector('.mission').getBoundingClientRect();
               const pts=[[0,0],[1,0],[2,0]].map(([x,z])=>sproutDebug.propScreen(x,z,1.2));
@@ -129,30 +166,27 @@ try:
                       placeOverCamera:rectsOverlap(place,cam),ring:(()=>{const r=document.querySelector('#animalRing').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})(),visitors:sproutDebug.snapshot().visitorScreens}})()""")
             if any(overlap['canopyInMission']): failures.append((name, 'canopyInMission', overlap))
             if overlap['markerOverMission']: failures.append((name, 'markerOverMission', overlap))
-            # 3: unclaimed leave via top nav -> confirm, Escape stays, focus restored
-            p.locator('#switchMode').click()
-            assert p.locator('#leaveConfirm').is_visible(), 'unclaimed leave must confirm'
-            assert p.evaluate("document.activeElement.id") == 'leaveCancel'
-            shot(p, f'{name}-leave-confirm')
-            p.keyboard.press('Escape'); p.wait_for_timeout(150)
-            assert p.locator('#leaveConfirm').is_hidden() and not snap(p)['inHome']
-            assert p.evaluate("document.activeElement.id") == 'switchMode', 'focus must return to opener'
-            # unclaimed leave via level list: cancel returns to list, claim-and-leave works
+            # 3: settled leave never prompts, on any route (the failed-settle
+            # guard itself is exercised in the quota scenes below).
+            p.locator('#switchMode').click(); p.wait_for_timeout(200)
+            assert snap(p)['inHome'] and p.locator('#leaveConfirm').is_hidden(), 'settled top-nav leave must not confirm'
+            p.locator('#switchMode').click(); p.wait_for_timeout(200)
+            assert not snap(p)['inHome'] and snap(p)['challenge']['complete']
+            assert p.locator('#leaveConfirm').is_hidden()
+            # settled leave via level list goes straight to the next level
             p.locator('#currentNav').click(); assert p.locator('#levelsDialog').is_visible()
-            p.locator('[data-level="1"]').click()
-            assert p.locator('#leaveConfirm').is_visible()
-            p.locator('#leaveCancel').click(); p.wait_for_timeout(150)
-            assert p.locator('#levelsDialog').is_visible(), 'cancel must return to level list'
-            assert snap(p)['challenge']['index'] == 0
-            p.locator('[data-level="1"]').click()
-            p.locator('#leaveClaim').click(); idle(p)
-            assert snap(p)['challenge']['index'] == 1, 'claim-and-leave must navigate after save'
+            p.locator('[data-level="1"]').click(); p.wait_for_timeout(200)
+            assert p.locator('#leaveConfirm').is_hidden(), 'settled level-list leave must not confirm'
+            assert snap(p)['challenge']['index'] == 1
             assert snap(p)['profile']['challenges']['0']['claimed']
-            # solve level 2, claim returns home directly
+            # solve level 2: auto-settles and stays, returnHome goes home
             for x, z in [(0, 0), (1, 0), (2, 0)]: place(p, x, z, touch)
             assert snap(p)['challenge']['complete']
-            p.locator('#claim').click(); idle(p)
-            assert snap(p)['inHome'], 'claim must return home directly'
+            idle(p); p.wait_for_function("sproutDebug.snapshot().profile.challenges['1']?.claimed")
+            assert not snap(p)['inHome'] and p.locator('#claim').is_hidden()
+            assert seeds(p) == 2
+            p.locator('#returnHome').click(); idle(p)
+            assert snap(p)['inHome'] and p.locator('#leaveConfirm').is_hidden(), 'returnHome after settle'
             assert p.locator('#homeQuickActions').is_visible()
             shot(p, f'{name}-home')
             # 4: home wildlife/guide direct entry, locate, main-island-only note
@@ -197,21 +231,24 @@ try:
             p.locator('#achievementsClose').click(); p.wait_for_timeout(150)
             assert p.locator('#journeyDialog').is_visible(), 'achievements must return to journey'
             p.locator('#journeyClose').click()
-            # expedition + journey unclaimed-leave routes
+            # expedition route: completion auto-settles and stays; leaving a
+            # settled island for the next card never prompts.
             level(p, 'exp:sunreef')
             for x, z in [(-1, -1), (0, 1), (2, 1)]: place(p, x, z, touch)
             assert snap(p)['challenge']['complete']
+            idle(p); p.wait_for_function("sproutDebug.snapshot().profile.expeditions.sunreef>=2")
+            assert not snap(p)['inHome'] and p.locator('#claim').is_hidden()
             p.locator('#expeditionOpen').click()
-            p.locator('.expedition-card').nth(1).click()
-            assert p.locator('#leaveConfirm').is_visible(), 'expedition leave must confirm'
-            p.locator('#leaveDiscard').click(); p.wait_for_timeout(200)
+            p.locator('.expedition-card').nth(1).click(); p.wait_for_timeout(200)
+            assert p.locator('#leaveConfirm').is_hidden(), 'settled expedition leave must not confirm'
             assert snap(p)['challenge']['special'] == {'kind': 'expedition', 'id': 'fernveil'}
-            assert 'sunreef' not in snap(p)['profile']['expeditions'], 'discard must not credit'
+            assert snap(p)['profile']['expeditions'].get('sunreef', 0) >= 2, 'auto-settle must credit sunreef'
             assert not snap(p)['challenge']['complete']
             assert not errors, errors
             results.append(dict(device=name, status='PASS' if len(failures) == failures_before else 'FAIL', mode=snap(p)['mode'], failures=failures[failures_before:]))
             print(results[-1], flush=True); p.close()
-        # journey: real rotating solutions, unclaimed-leave guard, no seeds
+        # journey: real rotating solutions auto-record and stay, no seeds;
+        # settled leave home never prompts (failure guard scenes below)
         if not shots_only:
             for kind, fb in [('daily', False), ('weekly', True), ('seasonal', False)]:
                 cfg = json.loads(subprocess.check_output(
@@ -221,31 +258,132 @@ try:
                 errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
                 p.goto(base + ('?fallback' if fb else ''))
                 p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(500)
+                seeds_before = seeds(p)
                 level(p, kind)
                 for x, z in cfg['level']['solution']: place(p, x, z, True)
                 assert snap(p)['challenge']['complete'], (kind, snap(p)['challenge'])
-                seeds_before = len(snap(p)['profile']['challenges']) + len(snap(p)['profile']['expeditions'])
-                if kind == 'daily':
-                    # discard to home resets the round; returning shows it incomplete
-                    p.locator('#switchMode').click()
-                    assert p.locator('#leaveConfirm').is_visible()
-                    p.locator('#leaveDiscard').click(); p.wait_for_timeout(200)
-                    assert snap(p)['inHome']
-                    level(p, kind)
-                    assert not snap(p)['challenge']['complete'] and snap(p)['planted'] == 0, 'discarded journey round must reset'
-                    for x, z in cfg['level']['solution']: place(p, x, z, True)
-                    assert snap(p)['challenge']['complete']
-                p.locator('#claim').click(); idle(p)
-                assert snap(p)['inHome'], f'{kind} claim returns home'
+                idle(p); p.wait_for_function('Object.keys(sproutDebug.snapshot().profile.records).length===1')
+                assert not snap(p)['inHome'], f'{kind} auto-settle must stay on island'
+                assert p.locator('#claim').is_hidden(), f'{kind} claim hidden after settle'
                 toast = p.locator('#toast').inner_text()
-                assert '已記錄成績' in toast and '種子' not in toast, (kind, toast)
-                seeds_after = len(snap(p)['profile']['challenges']) + len(snap(p)['profile']['expeditions'])
-                assert seeds_after == seeds_before, f'{kind} must not award seeds'
+                assert ('自動記錄' in toast or '自動結算' in toast) and '種子' not in toast, (kind, toast)
+                assert seeds(p) == seeds_before, f'{kind} must not award seeds'
                 assert snap(p)['profile']['records'], f'{kind} record saved'
                 shot(p, f'journey-{kind}-claimed')
+                p.locator('#returnHome').click(); idle(p)
+                assert snap(p)['inHome'] and p.locator('#leaveConfirm').is_hidden(), f'{kind} settled returnHome'
                 assert not errors, errors
                 results.append(dict(device=f'journey-{kind}', status='PASS'))
                 print(results[-1], flush=True); p.close()
+        # Real failed-settle leave guard: quota stub injected BEFORE the
+        # final legal place, so completion itself fails to settle. Only
+        # then may leaving prompt; cancel/Escape/focus, leaveClaim while
+        # still rejecting, and leaveClaim retry after recovery.
+        if not shots_only:
+            p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+            errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+            p.add_init_script(REJECT_STUB)
+            p.goto(base); p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(500)
+            place(p, 0, 0, True); place(p, 1, 0, True)
+            before = disk(p); p.evaluate('rejectSave=true;saveAttempts=0')
+            place(p, 2, 0, True); assert snap(p)['challenge']['complete']; idle(p)
+            assert not snap(p)['profile']['challenges'], 'failed settle falsely credited'
+            assert disk(p) == before and p.evaluate('saveAttempts') == 1
+            assert not snap(p)['inHome'] and seeds(p) == 0
+            assert_retry_shown(p); shot(p, 'failure-settle-retry')
+            probe_no_nav_no_write(p)
+            assert snap(p)['challenge']['index'] == 0 and not snap(p)['inHome']
+            assert p.evaluate('saveAttempts') == 1, 'next/return/render auto-retried'
+            # leave via top nav -> guard, Escape stays, focus restored
+            p.locator('#switchMode').click()
+            assert p.locator('#leaveConfirm').is_visible(), 'failed-settle leave must confirm'
+            assert p.evaluate("document.activeElement.id") == 'leaveCancel'
+            shot(p, 'failure-leave-confirm')
+            p.keyboard.press('Escape'); p.wait_for_timeout(150)
+            assert p.locator('#leaveConfirm').is_hidden() and not snap(p)['inHome']
+            assert p.evaluate("document.activeElement.id") == 'switchMode', 'focus must return to opener'
+            # cancel button also stays and restores focus
+            p.locator('#switchMode').click()
+            assert p.locator('#leaveConfirm').is_visible()
+            p.locator('#leaveCancel').click(); p.wait_for_timeout(150)
+            assert p.locator('#leaveConfirm').is_hidden() and not snap(p)['inHome']
+            assert p.evaluate("document.activeElement.id") == 'switchMode', 'cancel must restore focus'
+            # leaveClaim while still rejecting: no leave, no false success,
+            # guard stays up for another explicit retry
+            p.locator('#switchMode').click()
+            assert p.locator('#leaveConfirm').is_visible()
+            p.locator('#leaveClaim').click(); idle(p); p.wait_for_timeout(200)
+            assert not snap(p)['inHome'] and snap(p)['challenge']['index'] == 0
+            assert not snap(p)['profile']['challenges'] and disk(p) == before
+            assert p.locator('#leaveConfirm').is_visible(), 'failed leaveClaim must keep the guard'
+            assert p.evaluate('saveAttempts') == 2, 'leaveClaim is one explicit retry'
+            # recovery: leaveClaim retry succeeds, only then navigates home
+            p.evaluate('rejectSave=false')
+            p.locator('#leaveClaim').click(); idle(p)
+            p.wait_for_function('sproutDebug.snapshot().inHome')
+            assert p.locator('#leaveConfirm').is_hidden()
+            assert snap(p)['profile']['challenges']['0']['claimed'] and seeds(p) == 1
+            assert json.loads(disk(p))['challenges']['0'] == {'stars': 3, 'claimed': True}
+            assert not errors, errors
+            results.append(dict(device='failure-leave-guard', status='PASS'))
+            print(results[-1], flush=True); p.close()
+        # Failed-settle discard: truly abandons the round, credits nothing,
+        # returning shows it reset; re-solving then settles exactly once.
+        if not shots_only:
+            p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+            errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+            p.add_init_script(REJECT_STUB)
+            p.goto(base); p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(500)
+            place(p, 0, 0, True); place(p, 1, 0, True)
+            before = disk(p); p.evaluate('rejectSave=true;saveAttempts=0')
+            place(p, 2, 0, True); assert snap(p)['challenge']['complete']; idle(p)
+            assert not snap(p)['profile']['challenges'] and disk(p) == before
+            assert_retry_shown(p)
+            p.locator('#switchMode').click()
+            assert p.locator('#leaveConfirm').is_visible()
+            p.locator('#leaveDiscard').click(); p.wait_for_timeout(250)
+            assert snap(p)['inHome'] and p.locator('#leaveConfirm').is_hidden()
+            assert not snap(p)['profile']['challenges'] and seeds(p) == 0, 'discard must not credit'
+            assert disk(p) == before, 'discard wrote the reward to disk'
+            p.locator('#switchMode').click(); p.wait_for_timeout(200)
+            assert not snap(p)['challenge']['complete'] and snap(p)['planted'] == 0, 'discarded round must reset'
+            p.evaluate('rejectSave=false')
+            for x, z in [(0, 0), (1, 0), (2, 0)]: place(p, x, z, True)
+            assert snap(p)['challenge']['complete']
+            idle(p); p.wait_for_function("sproutDebug.snapshot().profile.challenges['0']?.claimed")
+            assert not snap(p)['inHome'] and p.locator('#claim').is_hidden() and seeds(p) == 1
+            assert not errors, errors
+            results.append(dict(device='failure-leave-discard', status='PASS'))
+            print(results[-1], flush=True); p.close()
+        # Daily failure: no record, no seed; explicit retry records only.
+        if not shots_only:
+            cfg = json.loads(subprocess.check_output(
+                ['node', '--input-type=module', '-e',
+                 "import {rotatingLevel} from './src/content.js';console.log(JSON.stringify(rotatingLevel('daily')))"], cwd=root))
+            sol = cfg['level']['solution']
+            p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+            errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+            p.add_init_script(REJECT_STUB)
+            p.goto(base); p.wait_for_function('window.sproutDebug'); p.wait_for_timeout(500)
+            level(p, 'daily')
+            for x, z in sol[:-1]: place(p, x, z, True)
+            before = disk(p); p.evaluate('rejectSave=true;saveAttempts=0')
+            place(p, *sol[-1], True); assert snap(p)['challenge']['complete']; idle(p)
+            assert not snap(p)['profile']['records'], 'daily failure falsely recorded'
+            assert seeds(p) == 0 and disk(p) == before and p.evaluate('saveAttempts') == 1
+            assert_retry_shown(p); probe_no_nav_no_write(p)
+            assert not snap(p)['inHome'] and p.evaluate('saveAttempts') == 1
+            assert not snap(p)['profile']['records'] and seeds(p) == 0
+            p.evaluate('rejectSave=false')
+            p.locator('#claim').click(); idle(p)
+            p.wait_for_function('Object.keys(sproutDebug.snapshot().profile.records).length===1')
+            assert not snap(p)['inHome'] and p.locator('#claim').is_hidden()
+            assert seeds(p) == 0, 'daily retry must not award a seed'
+            p.locator('#returnHome').click(); idle(p)
+            assert snap(p)['inHome'] and p.locator('#leaveConfirm').is_hidden()
+            assert not errors, errors
+            results.append(dict(device='failure-daily-no-seed', status='PASS'))
+            print(results[-1], flush=True); p.close()
         # gesture-source confirm: 960x270 fallback, immediate independent clicks
         if not shots_only:
             p = b.new_page(viewport={'width': 960, 'height': 270}, has_touch=True, is_mobile=True)

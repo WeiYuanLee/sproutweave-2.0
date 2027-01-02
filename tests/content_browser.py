@@ -11,6 +11,21 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=roo
 solutions=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {rotatingLevel} from './src/content.js';console.log(JSON.stringify(Object.fromEntries(['daily','weekly'].map(k=>[k,rotatingLevel(k).level.solution]))))"],cwd=root))
 results=[]
 def snap(p):return p.evaluate('sproutDebug.snapshot()')
+def settled(p,expr):
+ # U01: auto critical settlement is only done once the true profile shows
+ # it and the save is idle (not dirty/busy, stage not inert).
+ p.wait_for_function(f"(()=>{{const s=sproutDebug.snapshot();return ({expr})&&!s.save.dirty&&!s.save.busy&&!document.querySelector('#stage').inert&&document.querySelector('#claim').hidden&&!document.querySelector('#returnHome').hidden}})()")
+def earned(p):
+ q=snap(p)['profile'];return len(q['challenges'])+len(q['expeditions'])
+def solve(p,solution,touch):
+ for x,z in solution:
+  for attempt in range(6):
+   a,bb=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,bb)
+   if snap(p)['pending']=={'x':x,'z':z}:break
+   tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
+   for _ in range(9):p.keyboard.press('ArrowLeft')
+  assert snap(p)['pending']=={'x':x,'z':z},(x,z,snap(p)['pending']);p.locator('#place').click()
+ assert snap(p)['challenge']['stars']==3
 try:
  with sync_playwright() as pw:
   opts=dict(args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
@@ -21,16 +36,22 @@ try:
    p.goto(f'http://127.0.0.1:{server.server_port}/'+('?fallback' if force else ''));p.wait_for_function('window.sproutDebug')
    p.locator('#settingsOpen').click();p.locator('#language').select_option('en');assert p.locator('#settingsTitle').inner_text()=='Settings';p.locator('#soundToggle').check();p.locator('#motionToggle').check();p.locator('#tutorialOpen').click();assert p.locator('#tutorialTitle').inner_text()=='How to play';p.locator('#tutorialClose').click();assert p.locator('#settings').is_visible(),'tutorial returns to settings (P2)';p.locator('#settingsClose').click()
    assert p.locator('#missionTitle').inner_text()=='Forest Sprout'
-   for kind,solution in solutions.items():
+   for n,(kind,solution) in enumerate(solutions.items(),1):
     level(p, kind);assert snap(p)['challenge']['special']['kind']==kind
-    for x,z in solution:
-     for attempt in range(6):
-      a,bb=p.evaluate(f'sproutDebug.cellScreen({x},{z})');(p.touchscreen.tap if touch else p.mouse.click)(a,bb)
-      if snap(p)['pending']=={'x':x,'z':z}:break
-      tool=snap(p)['tool'];p.locator('[data-tool='+tool+']').click();p.locator('#view canvas').focus()
-      for _ in range(9):p.keyboard.press('ArrowLeft')
-     assert snap(p)['pending']=={'x':x,'z':z},(name,kind,x,z,snap(p)['pending']);p.locator('#place').click()
-    assert snap(p)['challenge']['stars']==3;p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome'];p.locator('#switchMode').click();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert snap(p)['inHome']
+    solve(p,solution,touch);collapse(p);settled(p,f'Object.keys(s.profile.records).length==={n}')
+    # Auto-settled in place: still on the journey island, no claim button,
+    # no seed for daily/weekly; leaving is an explicit returnHome.
+    assert not snap(p)['inHome'] and snap(p)['challenge']['special']['kind']==kind,(name,kind,snap(p)['challenge'])
+    assert p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible();assert earned(p)==0,'journey awards no seed (U01)'
+    p.locator('#returnHome').click();assert snap(p)['inHome']
+   # Re-entry: solving a completed journey again must not re-award or
+   # change records/challenges/expeditions.
+   kind0,solution0=next(iter(solutions.items()));q1=snap(p)['profile']
+   level(p, kind0);assert snap(p)['challenge']['special']['kind']==kind0
+   solve(p,solution0,touch);collapse(p);settled(p,'Object.keys(s.profile.records).length===2')
+   assert not snap(p)['inHome'] and p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible()
+   q2=snap(p)['profile'];assert earned(p)==0 and q2['records']==q1['records'] and q2['journey']==q1['journey'] and q2['challenges']==q1['challenges'] and q2['expeditions']==q1['expeditions'],(name,q1,q2)
+   p.locator('#returnHome').click();assert snap(p)['inHome']
    assert len(snap(p)['profile']['records'])==2 and not snap(p)['profile']['challenges']
    p.locator('#settingsOpen').click();p.locator('#achievementsOpen').click();assert p.locator('#achievementList .known').count()==2;p.screenshot(path=out/f'dev5-achievements-{name}.png');p.locator('#achievementsClose').click();assert p.locator('#settings').is_visible(),'achievements return to settings (P2)';p.locator('#settingsClose').click();p.locator('#switchMode').click()
    collapse(p,False);assert not p.locator('#challengeInfo').is_visible();collapse(p,True);assert p.locator('#challengeInfo').is_visible();p.locator('#switchMode').click();assert snap(p)['inHome'];assert p.locator('#missionTitle').inner_text()=='Sprout Bay'

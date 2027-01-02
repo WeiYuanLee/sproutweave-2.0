@@ -11,16 +11,29 @@ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=roo
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/';results=[]
 def snap(p):return p.evaluate('sproutDebug.snapshot()')
+def settled(p,expr):
+ # U01: auto critical settlement is only done once the true profile shows
+ # it and the save is idle (not dirty/busy, stage not inert).
+ p.wait_for_function(f"(()=>{{const s=sproutDebug.snapshot();return ({expr})&&!s.save.dirty&&!s.save.busy&&!document.querySelector('#stage').inert&&document.querySelector('#claim').hidden&&!document.querySelector('#returnHome').hidden}})()")
+def earned(p):
+ q=snap(p)['profile'];return len(q['challenges'])+len(q['expeditions'])
 def tap(p,x,z,touch):
  a,b=p.evaluate(f'sproutDebug.cellScreen({x},{z})')
  (p.touchscreen.tap if touch else p.mouse.click)(a,b)
 def build(p,x,z,touch):
  tap(p,x,z,touch);assert snap(p)['pending']=={'x':x,'z':z},(x,z,snap(p));p.locator('#place').click()
-def solve(p,i,touch):
- level(p, str(i))
+def build_solution(p,i,touch):
  for x,z in ([(0,0),(1,0),(2,0)] if i<2 else [(0,0),(1,0),(0,1)]):build(p,x,z,touch)
  assert snap(p)['challenge']['stars']==3
- p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert")
+def solve(p,i,touch):
+ before=earned(p);level(p, str(i));build_solution(p,i,touch)
+ settled(p,f"s.profile.challenges['{i}']?.stars===3")
+ # Auto-settled in place: still on the challenge island, seed exactly
+ # once, no claim button; next/return shown, leaving is explicit.
+ assert not snap(p)['inHome'] and snap(p)['challenge']['index']==i,(i,snap(p)['challenge'])
+ assert p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible() and p.locator('#nextChallenge').is_visible()
+ assert earned(p)==before+1,(i,before,earned(p))
+ p.locator('#returnHome').click();assert snap(p)['inHome']
 try:
  with sync_playwright() as pw:
   opts=dict(args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
@@ -29,7 +42,12 @@ try:
   for name,w,h,touch,fallback in [('desktop',1280,800,False,False),('portrait',390,844,True,False),('landscape',844,390,True,False),('fallback',390,844,True,True)]:
    p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
    p.goto(url+('?fallback' if fallback else ''));p.wait_for_function('window.sproutDebug')
-   solve(p,0,touch);assert snap(p)['inHome'],'claim returns home (P2)';p.locator('#switchMode').click();p.locator('#claim').click();p.wait_for_function("!document.querySelector('#stage').inert");assert len(snap(p)['profile']['challenges'])==1 and snap(p)['inHome']
+   solve(p,0,touch);assert snap(p)['inHome'],'auto-settle stays, returnHome goes home (U01)'
+   # Re-entry: solving the completed challenge again must not re-award.
+   level(p,'0');build_solution(p,0,touch);settled(p,"s.profile.challenges['0']?.stars===3")
+   assert not snap(p)['inHome'] and p.locator('#claim').is_hidden() and p.locator('#returnHome').is_visible()
+   assert len(snap(p)['profile']['challenges'])==1 and earned(p)==1,(name,snap(p)['profile']['challenges'])
+   p.locator('#returnHome').click();assert snap(p)['inHome']
    assert p.locator('#homeManage').is_visible();assert p.locator('#expand').is_disabled();assert p.locator('[data-tool=water]').is_disabled()
    p.locator('[data-tool=rock]').click();build(p,1,0,touch)
    assert ['1,0','rock'] in snap(p)['profile']['home']['objects']

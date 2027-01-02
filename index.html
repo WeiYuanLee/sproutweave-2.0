@@ -23,7 +23,7 @@
       <div class="progress"><span id="bar"></span></div><div class="mission-meta"><span id="count">0 / 3 次建造</span><span id="goal">復育中</span></div>
       <div id="challengeInfo" hidden><p id="breakdown"></p><p id="best"></p></div>
       <small id="saveProgress" hidden role="status">儲存中</small><aside id="saveNotice" hidden><span id="saveNoticeText" role="status"></span><button id="saveNoticeOpen">存檔管理</button></aside>
-      <div id="rewardActions"><button id="claim" hidden>領取獎勵</button><button id="returnHome" hidden>回主島</button><button id="nextChallenge" hidden>下一關</button></div>
+      <div id="rewardActions"><button id="claim" hidden>重試結算</button><button id="returnHome" hidden>回主島</button><button id="nextChallenge" hidden>下一關</button></div>
     </aside>
     <div class="camera"><button id="cameraToggle" aria-label="鏡頭控制" aria-expanded="false">⌕</button><button id="zoomIn" aria-label="放大">+</button><button id="zoomOut" aria-label="縮小">−</button><button id="home" aria-label="重置鏡頭">◎</button></div>
     <div class="telemetry"><span id="mode">載入中</span><span id="fps">— FPS</span></div>
@@ -81,13 +81,13 @@
       <button id="saveManage">存檔管理</button><button id="reset" aria-label="重開島嶼">重新開始</button><button id="journeySettings">長期旅程</button><button id="tutorialOpen">操作教學</button><button id="achievementsOpen">成就</button>
       <p class="buildVersion">Sproutweave · 2.8-dev.0</p><p id="credits">貢獻與授權 · 原創遊戲與程序化美術：Sproutweave。Three.js：MIT。</p>
     </section></dialog>
-    <dialog id="tutorial" aria-labelledby="tutorialTitle"><div class="guideHead"><h2 id="tutorialTitle">操作教學</h2><button id="tutorialClose">關閉</button></div><ol><li id="tip1">選擇工具，放置相鄰物件形成棲地。點選空格預覽，確認後才建造。</li><li id="tip2">挑戰完成可領取種子，返回主島擴建與收集生物。</li><li id="tip3">拖曳旋轉、雙指縮放與平移；Esc 取消，復原可重來。</li></ol></dialog>
+    <dialog id="tutorial" aria-labelledby="tutorialTitle"><div class="guideHead"><h2 id="tutorialTitle">操作教學</h2><button id="tutorialClose">關閉</button></div><ol><li id="tip1">選擇工具，放置相鄰物件形成棲地。點選空格預覽，確認後才建造。</li><li id="tip2">挑戰完成會自動結算種子，返回主島擴建與收集生物。</li><li id="tip3">拖曳旋轉、雙指縮放與平移；Esc 取消，復原可重來。</li></ol></dialog>
     <dialog id="expeditionMap" aria-labelledby="expeditionTitle"><div class="guideHead"><h2 id="expeditionTitle">群島探索</h2><button id="expeditionClose">關閉</button></div><p id="expeditionSummary"></p><section id="expeditionList"></section></dialog>
     <div id="photoControls" hidden><button id="photoExit">返回建造</button><button id="photoCapture">拍攝照片</button></div>
     <dialog id="decorDialog" aria-labelledby="decorTitle"><div class="guideHead"><h2 id="decorTitle">景觀布置</h2><button id="decorClose">關閉</button></div><p id="decorSummary"></p><section id="decorList"></section></dialog>
     <dialog id="journeyDialog" aria-labelledby="journeyTitle"><div class="guideHead"><h2 id="journeyTitle">長期旅程</h2><button id="journeyClose">關閉</button></div><p id="journeySummary"></p><section id="journeyList"></section><h3 id="stampsTitle">四季印章</h3><div id="seasonStamps"></div><button id="journeyAchievements">成就</button></dialog>
     <dialog id="achievements" aria-labelledby="achievementsTitle"><div class="guideHead"><h2 id="achievementsTitle">成就</h2><button id="achievementsClose">關閉</button></div><p id="achievementSummary"></p><section id="achievementList"></section></dialog>
-    <dialog id="leaveConfirm" aria-labelledby="leaveTitle"><div class="guideHead"><h2 id="leaveTitle">尚未領取獎勵</h2></div><p id="leaveText">這次復育已完成，但獎勵還沒領取。離開後本次成績不會保存。</p><div class="leaveActions"><button id="leaveClaim">領獎後離開</button><button id="leaveDiscard">不領獎離開</button><button id="leaveCancel">留下來</button></div></dialog>
+    <dialog id="leaveConfirm" aria-labelledby="leaveTitle"><div class="guideHead"><h2 id="leaveTitle">尚未結算成績</h2></div><p id="leaveText">這次復育已完成，但成績尚未保存。離開後本次成績不會保存。</p><div class="leaveActions"><button id="leaveClaim">重試結算後離開</button><button id="leaveDiscard">不結算離開</button><button id="leaveCancel">留下來</button></div></dialog>
     <dialog id="saveRecovery" aria-labelledby="saveRecoveryTitle"><div class="guideHead"><h2 id="saveRecoveryTitle">存檔管理</h2><button id="saveRecoveryClose">關閉</button></div><p id="saveRecoveryStatus" role="status"></p><section class="saveRecoveryActions"><button id="saveExport">備份原存檔</button><button id="saveExportDraft">備份本次進度</button><button id="saveRetry" hidden>重試自動存檔</button><button id="saveReload">重新載入</button><button id="saveReset" hidden>確認重置存檔</button></section><textarea id="saveBackup" readonly hidden aria-label="Save backup"></textarea></dialog>
   </main>
   <dialog id="savePending" aria-labelledby="savePendingText"><p id="savePendingText" role="status">儲存中</p></dialog>
