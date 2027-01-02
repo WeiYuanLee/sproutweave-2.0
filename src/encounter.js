@@ -1,19 +1,34 @@
 // SW28-H01~H04 returning-bird encounter: pure decision logic, no DOM.
 // State is persisted by the caller inside the existing v8 profile; this
 // module only validates transitions so save/rollback stays with main.js.
+// History (journal) and the present clue are separate: evaluateEncounter
+// always describes the island as it is now, never claims the bird is
+// here when forest/season/visitor say otherwise.
 export const ENCOUNTER_ID = 'returningBird';
 
-const STAGES = ['met', 'sheltering', 'returned'];
+const STAGES = ['met', 'waiting', 'sheltering', 'returned'];
 const CHOICES = ['observe', 'shelter'];
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const MEET_SEASONS = ['spring', 'autumn'];
+const TIMES = ['day', 'dusk', 'night'];
+const CELL_RE = /^-?\d+,-?\d+$/;
 
 const isIntIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+
+function validMark(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (!SEASONS.includes(raw.season) || !TIMES.includes(raw.time)) return null;
+  return { season: raw.season, time: raw.time };
+}
 
 function validBaseline(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (!isIntIn(raw.trees, 0, 200) || !isIntIn(raw.flowers, 0, 200)) return null;
-  return { trees: raw.trees, flowers: raw.flowers };
+  // Old baselines have no cells; normalize to an empty cluster snapshot.
+  const cells = raw.cells === undefined ? [] : raw.cells;
+  if (!Array.isArray(cells) || cells.length > 64) return null;
+  if (cells.some(c => typeof c !== 'string' || !CELL_RE.test(c))) return null;
+  return { trees: raw.trees, flowers: raw.flowers, cells: [...cells] };
 }
 
 // Old saves have no encounter field: undefined/null normalize to null.
@@ -22,44 +37,58 @@ function validBaseline(raw) {
 export function validateEncounter(raw) {
   if (raw === undefined || raw === null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw new TypeError('encounter state must be an object');
-  const { stage, choice, season, baseline, visits } = raw;
+  const { stage, choice, season, baseline, mark, visits } = raw;
   if (!STAGES.includes(stage)) throw new TypeError('encounter stage invalid');
   if (choice !== null && !CHOICES.includes(choice)) throw new TypeError('encounter choice invalid');
   if (!SEASONS.includes(season)) throw new TypeError('encounter season invalid');
   if (!isIntIn(visits, 0, 99)) throw new RangeError('encounter visits out of bounds');
   if (stage === 'met' && choice !== null) throw new TypeError('met encounter cannot have a choice');
+  if (stage === 'waiting' && choice !== 'observe') throw new TypeError('waiting encounter needs observe choice');
   if (stage === 'sheltering' && choice !== 'shelter') throw new TypeError('sheltering encounter needs shelter choice');
   if (stage === 'returned' && !CHOICES.includes(choice)) throw new TypeError('returned encounter needs a choice');
+  // mark records when quiet observation began; only waiting and the
+  // returned-observe aftermath may carry one. Old returned-observe
+  // states have none and normalize to null.
+  const markAllowed = stage === 'waiting' || (stage === 'returned' && choice === 'observe');
+  const normalizedMark = mark === null || mark === undefined ? null : validMark(mark);
+  if (mark !== null && mark !== undefined && !normalizedMark) throw new TypeError('encounter mark invalid');
+  if (!markAllowed && normalizedMark) throw new TypeError('encounter mark without observe choice');
+  if (stage === 'waiting' && !normalizedMark) throw new TypeError('waiting encounter needs a mark');
   const needsBaseline = choice === 'shelter';
   const base = baseline === null || baseline === undefined ? null : validBaseline(baseline);
   if (needsBaseline && !base) throw new TypeError('shelter encounter needs a bounded baseline');
   if (!needsBaseline && baseline !== null && baseline !== undefined) throw new TypeError('encounter baseline without shelter choice');
-  return { stage, choice, season, baseline: base, visits };
+  return { stage, choice, season, baseline: base, mark: normalizedMark, visits };
 }
 
 const birdPresentIn = visitors => Array.isArray(visitors) && visitors.some(v => v && v.id === 'fernfin');
 
-// Clue priority gives a true, non-spoiling environmental hint: missing
-// forest first, then wrong season, then the bird simply is not here
-// (restless traces), and feeding only when it can actually be met.
+// Present-first clue priority: torn-down forest, wrong season and an
+// absent bird all outrank history, so the card never claims two birds
+// are answering each other after the habitat is gone. Saved memory is
+// untouched; only the description of now changes.
 export function evaluateEncounter({ bio, season, visitors, state } = {}) {
   const forest = bio?.forest ?? 0;
   const meadow = bio?.meadow ?? 0;
   const birdPresent = birdPresentIn(visitors);
   const current = state ?? null;
+  const meetSeason = MEET_SEASONS.includes(season);
   let clue;
-  let canMeet = false;
-  if (current?.stage === 'met') clue = 'met';
+  if (forest < 1) clue = 'noForest';
+  else if (!meetSeason) clue = 'season';
+  else if (!birdPresent) clue = 'away';
+  else if (current?.stage === 'met') clue = 'met';
+  else if (current?.stage === 'waiting') clue = 'waiting';
   else if (current?.stage === 'sheltering') clue = 'sheltering';
-  else if (current?.stage === 'returned') clue = current.choice === 'shelter' ? 'returnedShelter' : 'returnedObserve';
-  else if (forest < 1) clue = 'noForest';
-  else if (!MEET_SEASONS.includes(season)) clue = 'season';
-  else if (!birdPresent) clue = 'restless';
-  else { clue = 'feeding'; canMeet = true; }
+  else if (current?.stage === 'returned' && current.choice === 'observe') clue = 'returnedObserve';
+  else if (current?.stage === 'returned' && current.choice === 'shelter') clue = meadow >= 1 ? 'returnedShelter' : 'restless';
+  else clue = meadow >= 1 ? 'feeding' : 'restless';
   return {
     clue,
-    canMeet,
+    canMeet: !current && meetSeason && forest >= 1 && birdPresent,
+    canChoose: current?.stage === 'met' && meetSeason && forest >= 1 && birdPresent,
     birdPresent,
+    waiting: current?.stage === 'waiting',
     companion: current?.stage === 'returned' && current.choice === 'observe' && birdPresent,
     crossHabitat: current?.stage === 'returned' && current.choice === 'shelter' && birdPresent && meadow >= 1,
   };
@@ -68,38 +97,95 @@ export function evaluateEncounter({ bio, season, visitors, state } = {}) {
 export function meetEncounter(state, season) {
   if (state) return state;
   if (!SEASONS.includes(season)) throw new TypeError('encounter season invalid');
-  return { stage: 'met', choice: null, season, baseline: null, visits: 0 };
+  return { stage: 'met', choice: null, season, baseline: null, mark: null, visits: 0 };
 }
 
-export function chooseObserve(state) {
+// Quiet observation is a promise to wait, not an instant reward: the
+// choice and the season/time it was made are saved, and the companion
+// only arrives on a later, inferable return (observeProgress).
+export function chooseObserve(state, mark) {
   if (!state || state.stage !== 'met') return state ?? null;
-  return { ...state, stage: 'returned', choice: 'observe', baseline: null, visits: Math.min(99, state.visits + 1) };
+  const normalized = validMark(mark);
+  if (!normalized) throw new TypeError('observe mark invalid');
+  return { ...state, stage: 'waiting', choice: 'observe', baseline: null, mark: normalized };
 }
 
-export function chooseShelter(state, counts) {
+export function observeProgress(state, { season, time, birdPresent, observing } = {}) {
+  if (!state || state.stage !== 'waiting' || !state.mark) return false;
+  if (!birdPresent || !observing) return false;
+  return season !== state.mark.season || time !== state.mark.time;
+}
+
+export function completeObserve(state) {
+  if (!state || state.stage !== 'waiting') return state ?? null;
+  return {
+    ...state, stage: 'returned', baseline: null,
+    mark: state.mark ? { ...state.mark } : null,
+    visits: Math.min(99, state.visits + 1),
+  };
+}
+
+export function chooseShelter(state, baselineInput) {
   if (!state || state.stage !== 'met') return state ?? null;
-  const baseline = validBaseline(counts);
-  if (!baseline) throw new TypeError('shelter baseline counts invalid');
-  return { ...state, stage: 'sheltering', choice: 'shelter', baseline };
+  const baseline = validBaseline(baselineInput);
+  if (!baseline) throw new TypeError('shelter baseline invalid');
+  return { ...state, stage: 'sheltering', choice: 'shelter', baseline, mark: null };
 }
 
-// Shelter completes only on a real improvement over the recorded baseline
-// with forest and meadow actually linked; rearranging alone is not enough.
-export function shelterProgress(state, { bio, counts, linked } = {}) {
+// Shelter completes only when the bird's own forest/meadow cluster gains
+// a cell it did not have at choice time, with the bird actually present.
+// Planting far away on the island does not count.
+export function shelterProgress(state, { birdPresent, clusterCells } = {}) {
   if (!state || state.stage !== 'sheltering' || !state.baseline) return false;
-  if (!counts || !isIntIn(counts.trees, 0, 200) || !isIntIn(counts.flowers, 0, 200)) return false;
-  const improved = counts.trees > state.baseline.trees || counts.flowers > state.baseline.flowers;
-  return improved && (bio?.forest ?? 0) >= 1 && (bio?.meadow ?? 0) >= 1 && linked === true;
+  if (!birdPresent || !Array.isArray(clusterCells)) return false;
+  const before = new Set(state.baseline.cells || []);
+  return clusterCells.some(c => typeof c === 'string' && !before.has(c));
 }
 
 export function completeShelter(state) {
   if (!state || state.stage !== 'sheltering') return state ?? null;
-  return { ...state, stage: 'returned', baseline: state.baseline ? { ...state.baseline } : null, visits: Math.min(99, state.visits + 1) };
+  return {
+    ...state, stage: 'returned', mark: null,
+    baseline: state.baseline
+      ? { ...state.baseline, cells: [...(state.baseline.cells || [])] }
+      : null,
+    visits: Math.min(99, state.visits + 1),
+  };
+}
+
+// Real route from the bird's tree through adjacent tree/flower cells to
+// the nearest flower (BFS, 4-directional). Returns the cell path
+// including both ends, or null when no connected meadow is reachable.
+export function encounterRoute(objects, birdCell) {
+  if (!(objects instanceof Map) || typeof birdCell !== 'string') return null;
+  if (objects.get(birdCell) !== 'tree') return null;
+  const prev = new Map([[birdCell, null]]);
+  const queue = [birdCell];
+  while (queue.length) {
+    const cur = queue.shift();
+    const [x, z] = cur.split(',').map(Number);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const next = `${x + dx},${z + dz}`;
+      if (prev.has(next)) continue;
+      const type = objects.get(next);
+      if (type !== 'tree' && type !== 'flower') continue;
+      prev.set(next, cur);
+      if (type === 'flower') {
+        const path = [next];
+        let step = cur;
+        while (step !== null) { path.unshift(step); step = prev.get(step); }
+        return path;
+      }
+      queue.push(next);
+    }
+  }
+  return null;
 }
 
 export function journalKeys(state) {
   if (!state) return [];
   if (state.stage === 'met') return ['met'];
+  if (state.stage === 'waiting') return ['met', 'observe'];
   if (state.stage === 'sheltering') return ['met', 'shelter'];
   if (state.stage === 'returned' && state.choice === 'observe') return ['met', 'observe', 'returnedObserve'];
   if (state.stage === 'returned' && state.choice === 'shelter') return ['met', 'shelter', 'returnedShelter'];

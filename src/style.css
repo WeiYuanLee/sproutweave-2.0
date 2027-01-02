@@ -311,3 +311,5 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
 .encounterActions button{flex:1 1 30%;min-height:44px;padding:8px;border-radius:10px;background:var(--ui-green);color:#fff;font-weight:700}
 .encounterActions #encounterLeave{background:var(--ui-soft);color:var(--ui-ink)}
 #encounterJournal{margin:6px 0;padding-left:18px;line-height:1.55}
+#encounterRetry{flex-shrink:0;min-height:44px;padding:6px 10px;border-radius:9px;background:#b3543f;color:#fff;font-weight:700;font-size:12px}
+#encounterRetry[hidden],#encounterDialogRetry[hidden]{display:none}

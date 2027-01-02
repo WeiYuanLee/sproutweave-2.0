@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ENCOUNTER_ID, validateEncounter, evaluateEncounter, meetEncounter,
-  chooseObserve, chooseShelter, shelterProgress, completeShelter, journalKeys,
+  chooseObserve, observeProgress, completeObserve,
+  chooseShelter, shelterProgress, completeShelter, encounterRoute, journalKeys,
 } from '../src/encounter.js';
 
 const bio = (forest = 1, meadow = 1) => ({
@@ -11,125 +12,221 @@ const bio = (forest = 1, meadow = 1) => ({
 });
 const bird = [{ id: 'fernfin', kind: 'bird', cell: '0,0' }];
 const met = () => meetEncounter(null, 'spring');
+const ev = (over = {}) => evaluateEncounter({ bio: bio(), season: 'spring', visitors: bird, state: null, ...over });
 
 test('encounter id is stable', () => {
   assert.equal(ENCOUNTER_ID, 'returningBird');
 });
 
-test('non-trigger clues: no forest, wrong season, bird absent', () => {
-  assert.deepEqual(
-    evaluateEncounter({ bio: bio(0), season: 'spring', visitors: bird, state: null }),
-    { clue: 'noForest', canMeet: false, birdPresent: true, companion: false, crossHabitat: false });
-  assert.equal(evaluateEncounter({ bio: bio(), season: 'summer', visitors: bird, state: null }).clue, 'season');
-  assert.equal(evaluateEncounter({ bio: bio(), season: 'winter', visitors: bird, state: null }).canMeet, false);
-  const absent = evaluateEncounter({ bio: bio(), season: 'autumn', visitors: [], state: null });
-  assert.equal(absent.clue, 'restless');
-  assert.equal(absent.canMeet, false);
-  assert.equal(absent.birdPresent, false);
+test('present-first clues: torn forest, wrong season, bird away never fake presence', () => {
+  const returned = completeObserve(chooseObserve(met(), { season: 'spring', time: 'day' }));
+  // Forest torn down after the return: no "two birds answering" claim.
+  const torn = ev({ bio: bio(0), state: returned });
+  assert.equal(torn.clue, 'noForest');
+  assert.equal(torn.companion, true, 'companion flag is bird-gated only; clue tells the truth');
+  assert.equal(ev({ bio: bio(0), visitors: [], state: returned }).companion, false);
+  // Wrong season outranks history.
+  assert.equal(ev({ season: 'summer', state: returned }).clue, 'season');
+  assert.equal(ev({ season: 'winter', state: met() }).clue, 'season');
+  // Bird absent: away, for every stage, and nothing can be chosen/met.
+  for (const state of [null, met(), chooseObserve(met(), { season: 'spring', time: 'day' }),
+    chooseShelter(met(), { trees: 3, flowers: 2, cells: ['0,0'] }), returned]) {
+    const r = ev({ visitors: [], state });
+    assert.equal(r.clue, 'away');
+    assert.equal(r.birdPresent, false);
+    assert.equal(r.canMeet, false);
+    assert.equal(r.canChoose, false);
+    assert.equal(r.companion, false);
+    assert.equal(r.crossHabitat, false);
+  }
   // Other species do not count as the returning bird.
-  assert.equal(evaluateEncounter({ bio: bio(), season: 'spring', visitors: [{ kind: 'frog', cell: '1,0' }], state: null }).canMeet, false);
+  assert.equal(ev({ visitors: [{ id: 'dewleaf', kind: 'frog', cell: '1,0' }] }).clue, 'away');
+  assert.equal(ev({ visitors: [{ id: 'fernfin:companion', kind: 'bird', cell: '0,0' }] }).birdPresent, false);
 });
 
-test('true trigger in spring and autumn only', () => {
+test('feeding vs restless, canMeet and canChoose need the real bird now', () => {
   for (const season of ['spring', 'autumn']) {
-    const r = evaluateEncounter({ bio: bio(), season, visitors: bird, state: null });
-    assert.equal(r.clue, 'feeding', season);
-    assert.equal(r.canMeet, true, season);
-    assert.equal(r.birdPresent, true, season);
+    const fed = ev({ season });
+    assert.equal(fed.clue, 'feeding', season);
+    assert.equal(fed.canMeet, true, season);
+    const hungry = ev({ season, bio: bio(1, 0) });
+    assert.equal(hungry.clue, 'restless', 'forest without meadow is not feeding');
+    assert.equal(hungry.canMeet, true, 'meeting still possible, clue just honest');
   }
+  assert.equal(ev({ season: 'summer' }).canMeet, false);
+  assert.equal(ev({ bio: bio(0) }).canMeet, false);
+  const s = met();
+  assert.equal(ev({ state: s }).clue, 'met');
+  assert.equal(ev({ state: s }).canMeet, false);
+  assert.equal(ev({ state: s }).canChoose, true);
+  assert.equal(ev({ state: s, season: 'autumn' }).canChoose, true);
+  assert.equal(ev({ state: s, season: 'summer' }).canChoose, false, 'wrong season blocks choice');
+  assert.equal(ev({ state: s, bio: bio(0) }).canChoose, false, 'torn forest blocks choice');
+  assert.equal(ev({ state: s, visitors: [] }).canChoose, false, 'absent bird blocks choice');
 });
 
 test('meet is idempotent and does not mutate', () => {
   const s = met();
-  assert.deepEqual(s, { stage: 'met', choice: null, season: 'spring', baseline: null, visits: 0 });
+  assert.deepEqual(s, { stage: 'met', choice: null, season: 'spring', baseline: null, mark: null, visits: 0 });
   assert.equal(meetEncounter(s, 'autumn'), s);
-  assert.equal(evaluateEncounter({ bio: bio(), season: 'spring', visitors: bird, state: s }).clue, 'met');
-  assert.equal(evaluateEncounter({ bio: bio(), season: 'spring', visitors: bird, state: s }).canMeet, false);
   assert.throws(() => meetEncounter(null, 'monsoon'), TypeError);
 });
 
-test('observe choice returns as companion only while bird present', () => {
+test('observe waits for an inferable return, then companion', () => {
   const s = met();
-  const done = chooseObserve(s);
-  assert.deepEqual(done, { stage: 'returned', choice: 'observe', season: 'spring', baseline: null, visits: 1 });
+  const waiting = chooseObserve(s, { season: 'spring', time: 'day' });
+  assert.deepEqual(waiting, {
+    stage: 'waiting', choice: 'observe', season: 'spring', baseline: null,
+    mark: { season: 'spring', time: 'day' }, visits: 0,
+  }, 'no instant reward, visits unchanged');
   assert.equal(s.stage, 'met', 'input not mutated');
-  assert.equal(chooseObserve(done), done, 'idempotent');
-  assert.equal(chooseShelter(done, { trees: 3, flowers: 2 }), done, 'no re-choice after return');
-  const here = evaluateEncounter({ bio: bio(), season: 'summer', visitors: bird, state: done });
+  assert.equal(chooseObserve(waiting, { season: 'autumn', time: 'dusk' }), waiting, 'idempotent');
+  assert.throws(() => chooseObserve(met(), { season: 'spring', time: 'midnight' }), TypeError);
+  assert.throws(() => chooseObserve(met(), null), TypeError);
+  assert.deepEqual(journalKeys(waiting), ['met', 'observe']);
+  const now = ev({ state: waiting });
+  assert.equal(now.clue, 'waiting');
+  assert.equal(now.waiting, true);
+  assert.equal(now.companion, false, 'companion not yet');
+  assert.equal(now.canChoose, false);
+
+  const base = { season: 'spring', time: 'day', birdPresent: true, observing: true };
+  assert.equal(observeProgress(waiting, base), false, 'same season+time is not a return');
+  assert.equal(observeProgress(waiting, { ...base, time: 'dusk' }), true, 'later time of day');
+  assert.equal(observeProgress(waiting, { ...base, season: 'autumn' }), true, 'later season');
+  assert.equal(observeProgress(waiting, { ...base, time: 'dusk', birdPresent: false }), false, 'bird must be here');
+  assert.equal(observeProgress(waiting, { ...base, time: 'dusk', observing: false }), false, 'must be observing');
+  assert.equal(observeProgress(s, { ...base, time: 'dusk' }), false, 'only while waiting');
+
+  const done = completeObserve(waiting);
+  assert.equal(done.stage, 'returned');
+  assert.equal(done.choice, 'observe');
+  assert.equal(done.visits, 1);
+  assert.deepEqual(done.mark, { season: 'spring', time: 'day' });
+  assert.equal(waiting.stage, 'waiting', 'input not mutated');
+  assert.equal(completeObserve(done), done, 'idempotent, visits not double counted');
+  assert.equal(completeObserve({ ...waiting, visits: 99 }).visits, 99, 'visits bounded');
+  assert.deepEqual(journalKeys(done), ['met', 'observe', 'returnedObserve']);
+  const here = ev({ state: done });
   assert.equal(here.clue, 'returnedObserve');
   assert.equal(here.companion, true);
-  assert.equal(here.crossHabitat, false);
-  const gone = evaluateEncounter({ bio: bio(), season: 'summer', visitors: [], state: done });
-  assert.equal(gone.companion, false, 'bird still comes and goes freely');
-  assert.deepEqual(journalKeys(done), ['met', 'observe', 'returnedObserve']);
+  assert.equal(here.waiting, false);
+  assert.equal(chooseShelter(done, { trees: 3, flowers: 2, cells: [] }), done, 'no re-choice after return');
 });
 
-test('shelter choice needs real improvement plus linked habitats', () => {
+test('shelter completes only on a new cell in the bird cluster, bird present', () => {
   const s = met();
-  const sheltering = chooseShelter(s, { trees: 3, flowers: 2 });
+  const baseline = { trees: 3, flowers: 2, cells: ['0,0', '1,0', '2,0', '0,1'] };
+  const sheltering = chooseShelter(s, baseline);
   assert.deepEqual(sheltering, {
     stage: 'sheltering', choice: 'shelter', season: 'spring',
-    baseline: { trees: 3, flowers: 2 }, visits: 0,
+    baseline, mark: null, visits: 0,
   });
+  assert.notEqual(sheltering.baseline.cells, baseline.cells, 'cells copied');
   assert.equal(s.stage, 'met', 'input not mutated');
-  assert.equal(chooseShelter(sheltering, { trees: 9, flowers: 9 }), sheltering, 'baseline not rewritten');
-  assert.equal(evaluateEncounter({ bio: bio(), season: 'spring', visitors: bird, state: sheltering }).clue, 'sheltering');
+  assert.equal(chooseShelter(sheltering, { trees: 9, flowers: 9, cells: [] }), sheltering, 'baseline not rewritten');
+  assert.equal(ev({ state: sheltering }).clue, 'sheltering');
   assert.deepEqual(journalKeys(sheltering), ['met', 'shelter']);
 
-  const same = { bio: bio(), counts: { trees: 3, flowers: 2 }, linked: true };
-  assert.equal(shelterProgress(sheltering, same), false, 'no improvement, no completion');
-  assert.equal(shelterProgress(sheltering, { ...same, counts: { trees: 2, flowers: 2 } }), false, 'shrinking is not improvement');
-  assert.equal(shelterProgress(sheltering, { bio: bio(), counts: { trees: 4, flowers: 2 }, linked: false }), false, 'unlinked habitats do not count');
-  assert.equal(shelterProgress(sheltering, { bio: bio(1, 0), counts: { trees: 4, flowers: 2 }, linked: true }), false, 'meadow required');
-  assert.equal(shelterProgress(sheltering, { bio: bio(0, 1), counts: { trees: 3, flowers: 3 }, linked: true }), false, 'forest required');
-  assert.equal(shelterProgress(sheltering, { bio: bio(), counts: { trees: 3, flowers: 3 }, linked: true }), true, 'more flowers completes');
-  assert.equal(shelterProgress(sheltering, { bio: bio(), counts: { trees: 4, flowers: 0 }, linked: true }), true, 'more trees completes');
-  assert.equal(shelterProgress(s, { bio: bio(), counts: { trees: 9, flowers: 9 }, linked: true }), false, 'only while sheltering');
+  const cluster = [...baseline.cells];
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster }), false, 'unchanged cluster');
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster.slice(1) }), false, 'shrinking is not improvement');
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: [...cluster, '1,1'] }), true, 'new adjacent cell completes');
+  assert.equal(shelterProgress(sheltering, { birdPresent: false, clusterCells: [...cluster, '1,1'] }), false, 'bird must be present');
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: null }), false);
+  assert.equal(shelterProgress(s, { birdPresent: true, clusterCells: ['9,9'] }), false, 'only while sheltering');
+  // Far-away planting never enters clusterCells, so it cannot complete:
+  // the caller passes only the bird cluster, unchanged here.
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster }), false, 'distant flower does not count');
 });
 
-test('completeShelter returns once, crossHabitat needs bird and meadow', () => {
-  const sheltering = chooseShelter(met(), { trees: 3, flowers: 2 });
+test('completeShelter returns once, crossHabitat needs bird and meadow now', () => {
+  const sheltering = chooseShelter(met(), { trees: 3, flowers: 2, cells: ['0,0'] });
   const done = completeShelter(sheltering);
   assert.equal(done.stage, 'returned');
   assert.equal(done.choice, 'shelter');
   assert.equal(done.visits, 1);
-  assert.deepEqual(done.baseline, { trees: 3, flowers: 2 });
+  assert.deepEqual(done.baseline, { trees: 3, flowers: 2, cells: ['0,0'] });
   assert.equal(sheltering.stage, 'sheltering', 'input not mutated');
-  assert.equal(completeShelter(done), done, 'idempotent, visits not double counted');
+  assert.equal(completeShelter(done), done, 'idempotent');
+  assert.equal(completeShelter({ ...sheltering, visits: 99 }).visits, 99, 'visits bounded');
   assert.deepEqual(journalKeys(done), ['met', 'shelter', 'returnedShelter']);
-  const here = evaluateEncounter({ bio: bio(1, 1), season: 'winter', visitors: bird, state: done });
+  const here = ev({ state: done });
   assert.equal(here.clue, 'returnedShelter');
   assert.equal(here.crossHabitat, true);
   assert.equal(here.companion, false);
-  assert.equal(evaluateEncounter({ bio: bio(1, 0), season: 'winter', visitors: bird, state: done }).crossHabitat, false, 'no meadow, no crossing');
-  assert.equal(evaluateEncounter({ bio: bio(1, 1), season: 'winter', visitors: [], state: done }).crossHabitat, false, 'bird absent');
-  const capped = completeShelter({ ...sheltering, visits: 99 });
-  assert.equal(capped.visits, 99, 'visits bounded');
+  const noMeadow = ev({ bio: bio(1, 0), state: done });
+  assert.equal(noMeadow.clue, 'restless', 'meadow gone, no crossing claim');
+  assert.equal(noMeadow.crossHabitat, false);
 });
 
-test('validateEncounter: old saves, normalization, illegal and bounds', () => {
+test('encounterRoute walks adjacent tree/flower cells to nearest flower', () => {
+  const objects = new Map([
+    ['0,0', 'tree'], ['1,0', 'tree'], ['2,0', 'tree'],
+    ['2,1', 'flower'], ['0,1', 'rock'], ['5,5', 'flower'],
+  ]);
+  assert.deepEqual(encounterRoute(objects, '0,0'), ['0,0', '1,0', '2,0', '2,1']);
+  assert.deepEqual(encounterRoute(objects, '2,0'), ['2,0', '2,1'], 'adjacent flower');
+  // Diagonal flower is not reachable.
+  const diagonal = new Map([['0,0', 'tree'], ['1,1', 'flower']]);
+  assert.equal(encounterRoute(diagonal, '0,0'), null);
+  // Rock/water/decor block the way.
+  const blocked = new Map([['0,0', 'tree'], ['1,0', 'rock'], ['2,0', 'flower']]);
+  assert.equal(encounterRoute(blocked, '0,0'), null);
+  // Start must be a tree; unknown cell has no route.
+  assert.equal(encounterRoute(objects, '2,1'), null, 'start on flower');
+  assert.equal(encounterRoute(objects, '9,9'), null);
+  assert.equal(encounterRoute(null, '0,0'), null);
+  // Nearest flower wins over a farther connected one.
+  const two = new Map([
+    ['0,0', 'tree'], ['1,0', 'tree'], ['2,0', 'tree'], ['3,0', 'flower'], ['0,1', 'flower'],
+  ]);
+  assert.deepEqual(encounterRoute(two, '0,0'), ['0,0', '0,1']);
+});
+
+test('validateEncounter: old-state compatibility, normalization, bounds', () => {
   assert.equal(validateEncounter(undefined), null, 'old v8 save without field');
   assert.equal(validateEncounter(null), null);
-  const raw = { stage: 'sheltering', choice: 'shelter', season: 'autumn', baseline: { trees: 3, flowers: 2 }, visits: 0 };
-  const normalized = validateEncounter(raw);
-  assert.deepEqual(normalized, raw);
-  assert.notEqual(normalized, raw, 'fresh copy');
-  assert.notEqual(normalized.baseline, raw.baseline, 'baseline copied');
+  // Old returned-observe: no mark field at all.
+  const oldObserve = { stage: 'returned', choice: 'observe', season: 'spring', baseline: null, visits: 1 };
+  assert.deepEqual(validateEncounter(oldObserve), { ...oldObserve, mark: null });
+  // Old shelter baseline: no cells.
+  const oldShelter = { stage: 'sheltering', choice: 'shelter', season: 'autumn', baseline: { trees: 3, flowers: 2 }, visits: 0 };
+  const normalized = validateEncounter(oldShelter);
+  assert.deepEqual(normalized, { ...oldShelter, baseline: { trees: 3, flowers: 2, cells: [] }, mark: null });
+  assert.notEqual(normalized, oldShelter, 'fresh copy');
+  assert.notEqual(normalized.baseline, oldShelter.baseline, 'baseline copied');
+  // New waiting state round-trips.
+  const waiting = chooseObserve(met(), { season: 'autumn', time: 'night' });
+  assert.deepEqual(validateEncounter(structuredClone(waiting)), waiting);
   assert.deepEqual(validateEncounter(met()), met());
+
   assert.throws(() => validateEncounter('met'), TypeError);
   assert.throws(() => validateEncounter({ ...met(), stage: 'gone' }), TypeError);
   assert.throws(() => validateEncounter({ ...met(), choice: 'observe' }), TypeError);
   assert.throws(() => validateEncounter({ ...met(), season: 'monsoon' }), TypeError);
   assert.throws(() => validateEncounter({ stage: 'returned', choice: null, season: 'spring', baseline: null, visits: 1 }), TypeError);
+  assert.throws(() => validateEncounter({ stage: 'waiting', choice: 'shelter', season: 'spring', baseline: null, mark: { season: 'spring', time: 'day' }, visits: 0 }), TypeError);
+  assert.throws(() => validateEncounter({ stage: 'waiting', choice: 'observe', season: 'spring', baseline: null, visits: 0 }), TypeError, 'waiting needs mark');
+  assert.throws(() => validateEncounter({ ...waiting, mark: { season: 'spring', time: 'midnight' } }), TypeError);
+  assert.throws(() => validateEncounter({ ...met(), mark: { season: 'spring', time: 'day' } }), TypeError, 'mark only for observe aftermath');
   assert.throws(() => validateEncounter({ stage: 'sheltering', choice: 'shelter', season: 'spring', baseline: null, visits: 0 }), TypeError);
   assert.throws(() => validateEncounter({ ...met(), visits: 100 }), RangeError);
   assert.throws(() => validateEncounter({ ...met(), visits: -1 }), RangeError);
   assert.throws(() => validateEncounter({ ...met(), visits: 1.5 }), RangeError);
   assert.throws(() => validateEncounter({
     stage: 'sheltering', choice: 'shelter', season: 'spring',
-    baseline: { trees: 201, flowers: 0 }, visits: 0,
+    baseline: { trees: 201, flowers: 0, cells: [] }, visits: 0,
   }), TypeError);
-  assert.throws(() => chooseShelter(met(), { trees: -1, flowers: 0 }), TypeError);
+  assert.throws(() => validateEncounter({
+    stage: 'sheltering', choice: 'shelter', season: 'spring',
+    baseline: { trees: 3, flowers: 2, cells: Array.from({ length: 65 }, (_, i) => `${i},0`) }, visits: 0,
+  }), TypeError, 'cells bounded at 64');
+  assert.throws(() => validateEncounter({
+    stage: 'sheltering', choice: 'shelter', season: 'spring',
+    baseline: { trees: 3, flowers: 2, cells: ['not-a-cell'] }, visits: 0,
+  }), TypeError);
+  assert.throws(() => chooseShelter(met(), { trees: -1, flowers: 0, cells: [] }), TypeError);
 });
 
 test('journalKeys follows history, empty before meeting', () => {
@@ -143,7 +240,10 @@ test('v8 profile compatibility: old save without encounters, bounded new state',
   const old = fresh(); delete old.encounters;
   assert.deepEqual(validate(structuredClone(old)).encounters, {});
   const p = fresh();
-  p.encounters.returningBird = { stage: 'returned', choice: 'observe', season: 'spring', baseline: null, visits: 1 };
+  p.encounters.returningBird = {
+    stage: 'returned', choice: 'observe', season: 'spring', baseline: null,
+    mark: { season: 'spring', time: 'day' }, visits: 1,
+  };
   assert.deepEqual(validate(structuredClone(p)).encounters, p.encounters);
   const bad = fresh(); bad.encounters = { unknownBird: p.encounters.returningBird };
   assert.throws(() => validate(bad));
