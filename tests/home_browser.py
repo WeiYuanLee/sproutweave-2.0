@@ -274,7 +274,17 @@ def encounter_failure_scene(b):
  card_hit(p,btn='#encounterRetry',label='failure-bottom-retry')
  p.locator('#encounterOpen').click();p.locator('#encounterDialog').wait_for(state='visible')
  assert p.locator('#encounterDialogRetry').is_visible(),'modal retry must show after failure'
+ p.keyboard.press('Escape');p.wait_for_timeout(200);assert p.locator('#encounterDialog').is_hidden()
+ home_click(p,'#weatherToggle')
+ if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
+ p.wait_for_timeout(400)
+ assert snap(p)['save']['dirty'] is True,('failed ordinary write must stay dirty',snap(p)['save'])
  p.evaluate('window.rejectSave=false')
+ home_click(p,'#weatherToggle')
+ if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
+ enc_idle(p)
+ assert snap(p)['save']['dirty'] is False,('ordinary success after failure must clear dirty',snap(p)['save'])
+ p.locator('#encounterOpen').click();p.locator('#encounterDialog').wait_for(state='visible')
  p.locator('#encounterDialogRetry').click()
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='waiting'");enc_idle(p)
  assert list(snap(p)['profile']['encounters'].keys())==['returningBird'],'retry must settle exactly once'
@@ -333,6 +343,17 @@ def encounter_failure_scene(b):
  assert attempts2>attempts,('valid-environment re-solve was never attempted',attempts,attempts2)
  assert enc_stage(p)=='waiting' and snap(p)['profile']['encounters']['returningBird']['visits']==visits
  assert p.locator('#encounterRetry').is_visible(),'second failure must latch explicit retry'
+ # Save race regression: the ordinary spring persist landed on disk, only
+ # the critical returned write was rejected. Dirty must clear (ordinary
+ # generation), while issue/latch keep the real critical failure visible.
+ enc_idle(p)
+ disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
+ assert disk['season']=='spring',('ordinary spring persist must land',disk['season'])
+ assert disk['encounters']['returningBird']['stage']=='waiting'
+ save=snap(p)['save'];print('save-race',save,'attempts',attempts2,flush=True)
+ assert save['dirty'] is False,('ordinary success must clear dirty despite critical failure',save)
+ assert save['issue']=='failed',('critical failure must stay visible',save)
+ assert snap(p)['encounter'].get('failed')=='completeObserve',snap(p)['encounter']
  # Release the rejection but keep the latch: a legal ordinary operation
  # (weather) persists normally and must NOT auto-return or write returned.
  p.evaluate('window.rejectReturned=false')

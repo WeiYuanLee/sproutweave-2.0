@@ -27,7 +27,7 @@ const $=s=>document.querySelector(s),view=$('#view'),query=new URLSearchParams(l
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},loaded=diagnostic?{profile:benchmarkProfile(query.has('expanded')),error:null}:cloud.active?{profile:cloud.profile,error:cloud.error}:read(storage),profile=loaded.profile,challenge=new Challenge(),mainIsland=new HomeIsland(profile);let inHome=diagnostic||!sandbox&&query.has('home'),game=sandbox?new Island():inHome?mainIsland:challenge,saveMessage=diagnostic?'測試島 · 不儲存進度':loaded.error||'自動存檔已就緒',platformPaused=false;
 const tr=s=>translate(s,profile.settings.lang);function tx(id,s){$(id).textContent=tr(s)}
 const localSession=!diagnostic&&!cloud.active?localSaveSession(storage,loaded,fn=>navigator.locks?.request?navigator.locks.request(SAVE_KEY,fn):fn()):null;
-let saveTail=Promise.resolve(),saveSeq=0,dirtySave=false,criticalBusy=false,saveIssue=loaded.error?'protected':null;
+let saveTail=Promise.resolve(),saveSeq=0,persistGen=0,dirtySave=false,criticalBusy=false,saveIssue=loaded.error?'protected':null;
 const failureText={failed:'儲存失敗 · 進度未寫入，請重試',conflict:'另一分頁已更新存檔 · 請備份後重新載入',protected:loaded.error||'存檔受到保護'};
 function saveStatus(message,issue=null){
  saveMessage=message;saveIssue=issue;tx('#saveProgress',message);$('#saveProgress').hidden=message!=='儲存中'||criticalBusy;tx('#saveStatus',message);tx('#saveNoticeText',message);tx('#saveRecoveryStatus',message);
@@ -46,8 +46,8 @@ function writeSnapshot(snapshot,reset=false){
 }
 function persist(){
  if(diagnostic)return Promise.resolve(true);if(criticalBusy)return Promise.resolve(false);
- dirtySave=true;const snapshot=structuredClone(profile),job=writeSnapshot(snapshot),n=saveSeq;
- return job.then(r=>{if(r.ok&&n===saveSeq)dirtySave=false;return r.ok});
+ dirtySave=true;const gen=++persistGen,snapshot=structuredClone(profile),job=writeSnapshot(snapshot);
+ return job.then(r=>{if(r.ok&&gen===persistGen)dirtySave=false;return r.ok});
 }
 // Critical actions commit a detached candidate before exposing its effects.
 // While the write is in flight neither a second action nor pause-autosave
