@@ -46,11 +46,22 @@ def close_encounter(p):
  if p.locator('#encounterDialog').is_visible():
   p.locator('#encounterClose').click();p.wait_for_timeout(150)
 
-def card_hit(p):
- # Encounter card + open button fully in viewport and really hittable.
- r=p.evaluate("""(()=>{const c=document.querySelector('#encounterCard').getBoundingClientRect(),b=document.querySelector('#encounterOpen');const br=b.getBoundingClientRect();const hit=document.elementFromPoint(br.x+br.width/2,br.y+br.height/2);return{card:{x:c.x,y:c.y,w:c.width,h:c.height},vw:innerWidth,vh:innerHeight,hit:hit===b}})()""")
- assert r['card']['x']>=0 and r['card']['y']>=0 and r['card']['x']+r['card']['w']<=r['vw'] and r['card']['y']+r['card']['h']<=r['vh'],r
- assert r['hit'],('encounterOpen centre not hittable',r)
+def card_hit(p,btn='#encounterOpen',label='clue'):
+ # Real hit evidence: card/button/mission/newDiscovery rects, pairwise
+ # overlaps, and the actual elementFromPoint id at the button centre.
+ r=p.evaluate("""(sel=>{const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}};
+  const card=document.querySelector('#encounterCard'),b=document.querySelector(sel),m=document.querySelector('.mission'),nd=document.querySelector('#newDiscovery');
+  const cr=rect(card),br=rect(b),mr=rect(m),nr=nd.hidden?null:rect(nd);
+  const overlap=(a,c)=>c?Math.max(0,Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x))*Math.max(0,Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y)):0;
+  const hit=document.elementFromPoint(br.x+br.w/2,br.y+br.h/2);
+  return{card:cr,btn:br,mission:mr,newDiscovery:nr,overlapCardMission:overlap(cr,mr),overlapCardDiscovery:overlap(cr,nr),
+   vw:innerWidth,vh:innerHeight,hitId:hit?.id||null,hitTag:hit?.tagName||null}})""",btn)
+ print({'card_hit':label,**r},flush=True)
+ assert r['btn']['x']>=0 and r['btn']['y']>=0 and r['btn']['x']+r['btn']['w']<=r['vw'] and r['btn']['y']+r['btn']['h']<=r['vh'],(label,r)
+ assert r['btn']['h']>=44,(label,'encounter button under 44px',r)
+ assert r['hitId']==btn[1:],(label,'centre hit is not the button',r)
+ assert r['overlapCardDiscovery']==0,(label,'newDiscovery banner overlaps encounter card',r)
+ return r
 def set_season(p,value):
  home_select(p,'#season',value);enc_idle(p)
  if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
@@ -135,14 +146,14 @@ def encounter_shelter_scene(b):
   'expeditions':{k:3 for k in ['sunreef','fernveil','reedmirror','frostbloom','emberreach','maple','stardew','oasis']},
   'season':'autumn','world':{'time':'day','weather':'clear'},
   'settings':{'lang':'zh-Hant','sound':False,'reducedMotion':True,'quality':'low'},
-  'records':{},'home':{'stage':2,'objects':[['0,0','tree'],['1,0','tree'],['2,0','tree'],['0,1','flower'],['-1,1','flower']]},
+  'records':{},'home':{'stage':2,'objects':[['0,0','tree'],['1,0','tree'],['2,0','tree'],['-2,-1','flower'],['-3,-1','flower']]},
   'challenges':{str(i):{'stars':3,'claimed':True} for i in range(8)},'collections':['fernfin']}
  ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
  p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
  p.add_init_script(f"if(!localStorage.getItem('sproutweave.2.profile.v1'))localStorage.setItem('sproutweave.2.profile.v1',{json.dumps(json.dumps(profile))})")
  p.goto(url+'?home&fallback');p.wait_for_function('window.sproutDebug');enc_idle(p);assert not errors,('old v8 home first load pageerror',errors)
  assert snap(p)['inHome'] and snap(p)['profile']['home']['stage']==2
- card_hit(p)
+ card_hit(p,label='shelter-390-clue');p.screenshot(path=out/'encounter-card-390-clue.png')
  enc_wait(p,"s.encounter.canMeet===true")
  assert 'fernfin' in visitor_ids(p),visitor_ids(p)
  p.screenshot(path=out/'encounter-before-fallback.png')
@@ -158,17 +169,33 @@ def encounter_shelter_scene(b):
  p.locator('[data-tool=flower]').click();build(p,3,1,True);enc_idle(p);p.wait_for_timeout(300)
  assert enc_stage(p)=='sheltering',('far flower falsely completed shelter',snap(p)['profile']['encounters'])
  assert snap(p)['encounter']['crossHabitat'] is False,snap(p)['encounter']
- # Third connected flower beside the forest row is the real improvement.
- build(p,1,1,True)
+ # One adjacent lone flower is not yet a meadow: still sheltering.
+ build(p,1,1,True);enc_idle(p);p.wait_for_timeout(300)
+ assert enc_stage(p)=='sheltering',('lone adjacent flower falsely completed shelter',snap(p)['profile']['encounters'])
+ assert snap(p)['encounter']['crossHabitat'] is False,snap(p)['encounter']
+ build(p,2,1,True);enc_idle(p);p.wait_for_timeout(300)
+ assert enc_stage(p)=='sheltering',('two-flower patch falsely completed shelter',snap(p)['profile']['encounters'])
+ # Third connected flower makes a real >=3 meadow joined to the forest.
+ build(p,1,2,True)
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'&&s.encounter.crossHabitat===true");enc_idle(p)
  assert 'fernfin' in visitor_ids(p),visitor_ids(p)
- p.screenshot(path=out/'encounter-shelter-fallback.png')
+ if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
+ p.wait_for_timeout(300);card_hit(p,label='shelter-390-observing');p.screenshot(path=out/'encounter-shelter-fallback.png')
+ visits=snap(p)['profile']['encounters']['returningBird']['visits']
  p.reload();p.wait_for_function('window.sproutDebug');enc_idle(p)
  assert enc_stage(p)=='returned' and snap(p)['encounter']['crossHabitat'] is True
  assert ['1,1','flower'] in snap(p)['profile']['home']['objects']
- # HUD hit/viewport at 320 portrait and landscape.
- p.set_viewport_size({'width':320,'height':568});p.wait_for_timeout(300);card_hit(p)
- p.set_viewport_size({'width':844,'height':390});p.wait_for_timeout(300);card_hit(p)
+ # Dismantle one meadow flower: route/cross-habitat must drop, history stays.
+ remove_cell(p,1,2,True)
+ assert snap(p)['encounter']['crossHabitat'] is False,snap(p)['encounter']
+ assert enc_stage(p)=='returned'
+ p.locator('[data-tool=flower]').click();build(p,1,2,True);enc_idle(p)
+ assert snap(p)['encounter']['crossHabitat'] is True,snap(p)['encounter']
+ assert snap(p)['profile']['encounters']['returningBird']['visits']==visits,'restore must not duplicate the return'
+ # HUD hit/viewport at 320 portrait and landscape, with readable shots.
+ p.set_viewport_size({'width':320,'height':568});p.wait_for_timeout(300);card_hit(p,label='shelter-320')
+ p.screenshot(path=out/'encounter-card-320.png')
+ p.set_viewport_size({'width':844,'height':390});p.wait_for_timeout(300);card_hit(p,label='shelter-844-landscape')
  p.screenshot(path=out/'encounter-shelter-landscape.png')
  assert not errors,errors;results.append(dict(device='encounter-shelter-fallback',status='PASS'));print(results[-1],flush=True);ctx.close()
 def encounter_failure_scene(b):
@@ -188,22 +215,73 @@ def encounter_failure_scene(b):
  p.wait_for_function("!document.querySelector('#stage').inert");p.wait_for_timeout(400)
  assert enc_stage(p)=='met',('failed observe falsely credited',snap(p)['profile'].get('encounters'))
  assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")==before,'failed observe changed disk'
- assert p.locator('#encounterRetry').is_visible(),'explicit retry must be offered after failure'
+ # Dialog is still open (modal): bottom-card retry is behind it, so first
+ # prove the bottom retry is visible/hittable once the dialog closes,
+ # then use the real visible modal retry to settle exactly once.
+ p.keyboard.press('Escape');p.wait_for_timeout(200);assert p.locator('#encounterDialog').is_hidden()
+ assert p.locator('#encounterRetry').is_visible(),'bottom retry must show after failure'
+ card_hit(p,btn='#encounterRetry',label='failure-bottom-retry')
+ p.locator('#encounterOpen').click();p.locator('#encounterDialog').wait_for(state='visible')
+ assert p.locator('#encounterDialogRetry').is_visible(),'modal retry must show after failure'
  p.evaluate('window.rejectSave=false')
- p.locator('#encounterRetry').click()
+ p.locator('#encounterDialogRetry').click()
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='waiting'");enc_idle(p)
  assert list(snap(p)['profile']['encounters'].keys())==['returningBird'],'retry must settle exactly once'
  disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
  assert disk['encounters']['returningBird']['stage']=='waiting'
  assert 'fernfin:companion' not in visitor_ids(p),'waiting is not yet a return'
  close_encounter(p)
- toggle_time(p)
+ # Completion-transaction reject: pre-arm rejection, then change time
+ # and observe. No returned/visits may be credited and disk must not move.
+ before=p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")
+ visits=snap(p)['profile']['encounters']['returningBird']['visits']
+ p.evaluate('window.rejectSave=true')
+ home_click(p,'#timeToggle')
+ if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
  if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
+ p.wait_for_function("!document.querySelector('#stage').inert");p.wait_for_timeout(400)
+ assert enc_stage(p)=='waiting',('rejected completion falsely credited',snap(p)['profile']['encounters'])
+ assert snap(p)['profile']['encounters']['returningBird']['visits']==visits
+ assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")==before,'rejected completion changed disk'
+ assert p.locator('#encounterRetry').is_visible(),'completion failure must latch explicit retry'
+ card_hit(p,btn='#encounterRetry',label='failure-completion-retry');p.screenshot(path=out/'encounter-failure-retry.png')
+ # Further environment/build inputs must not auto-retry behind the latch.
+ home_click(p,'#weatherToggle')
+ if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
+ p.locator('[data-tool=flower]').click();build(p,-1,0,False);p.wait_for_timeout(400)
+ assert enc_stage(p)=='waiting',('latched failure auto-retried on input',snap(p)['profile']['encounters'])
+ assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")==before,'latched failure wrote on input'
+ p.evaluate('window.rejectSave=false')
+ p.locator('#encounterRetry').click()
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'");enc_idle(p)
+ assert snap(p)['profile']['encounters']['returningBird']['visits']==visits+1,'explicit retry settles exactly once'
  companion_sample(p)
  p.reload();p.wait_for_function('window.sproutDebug');enc_idle(p);assert not errors,errors
  assert enc_stage(p)=='returned' and 'fernfin:companion' in visitor_ids(p),visitor_ids(p)
  assert not errors,errors;results.append(dict(device='encounter-failure-retry',status='PASS'));print(results[-1],flush=True);ctx.close()
+def encounter_mobile_webgl_scene(b):
+ # Phone WebGL (not fallback): newcomer waiting -> revisit -> companion.
+ ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
+ p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ p.goto(url+'?home');p.wait_for_function('window.sproutDebug');enc_idle(p);assert not errors,('mobile WebGL home first load pageerror',errors)
+ assert snap(p)['mode']=='WebGL',snap(p)['mode']
+ card_hit(p,label='mobile-webgl-390-clue')
+ build(p,1,0,True);build(p,2,0,True)
+ enc_wait(p,"s.encounter.canMeet===true");enc_idle(p)
+ p.locator('#encounterOpen').click();p.locator('#encounterDialog').wait_for(state='visible')
+ enc_wait(p,"s.profile.encounters?.returningBird?.stage==='met'");enc_idle(p)
+ p.locator('#encounterObserve').click()
+ enc_wait(p,"s.profile.encounters?.returningBird?.stage==='waiting'");enc_idle(p)
+ assert 'fernfin:companion' not in visitor_ids(p),visitor_ids(p)
+ close_encounter(p);card_hit(p,label='mobile-webgl-390-waiting')
+ p.screenshot(path=out/'encounter-mobile-webgl-waiting.png')
+ toggle_time(p)
+ if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
+ enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'");enc_idle(p)
+ companion_sample(p);card_hit(p,label='mobile-webgl-390-returned')
+ p.screenshot(path=out/'encounter-mobile-webgl-returned.png')
+ assert not errors,errors;results.append(dict(device='encounter-mobile-webgl',status='PASS'));print(results[-1],flush=True);ctx.close()
+
 try:
  with sync_playwright() as pw:
   opts=dict(args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
@@ -229,7 +307,7 @@ try:
    p.locator('[data-tool=inspect]').click();tap(p,3,0,touch);p.locator('#remove').click();assert ['3,0','water'] not in snap(p)['objects']
    p.locator('#undo').click();assert ['3,0','water'] in snap(p)['objects'];p.wait_for_function('!sproutDebug.snapshot().save.dirty && !sproutDebug.snapshot().save.busy');p.reload();p.wait_for_function('window.sproutDebug');assert ['3,0','water'] in snap(p)['objects'];assert snap(p)['profile']['home']['stage']==1
    p.screenshot(path=out/f'dev3-{name}.png');assert not errors,errors;results.append(dict(device=name,status='PASS'));print(results[-1],flush=True);p.close()
-  encounter_observe_scene(b);encounter_shelter_scene(b);encounter_failure_scene(b)
+  encounter_observe_scene(b);encounter_shelter_scene(b);encounter_failure_scene(b);encounter_mobile_webgl_scene(b)
   # Corrupt and quota exceptions are tested on isolated browser contexts.
   p=b.new_page();p.add_init_script("localStorage.setItem('sproutweave.2.profile.v1','not-json')");p.goto(url+'?home&fallback');p.wait_for_function('window.sproutDebug');assert '無法讀取' in p.locator('#saveStatus').inner_text();build(p,1,0,False);assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")=='not-json';p.close();results.append(dict(device='corrupt-save',status='PASS'))
   p=b.new_page();p.add_init_script("Storage.prototype.setItem=function(){throw new Error('quota')};");p.goto(url+'?home&fallback');p.wait_for_function('window.sproutDebug');build(p,1,0,False);p.wait_for_function("sproutDebug.snapshot().save.issue==='failed'");assert '儲存失敗' in p.locator('#saveStatus').inner_text();p.close();results.append(dict(device='quota-error',status='PASS'))

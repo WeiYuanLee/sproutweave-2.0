@@ -67,12 +67,21 @@ const birdPresentIn = visitors => Array.isArray(visitors) && visitors.some(v => 
 // absent bird all outrank history, so the card never claims two birds
 // are answering each other after the habitat is gone. Saved memory is
 // untouched; only the description of now changes.
-export function evaluateEncounter({ bio, season, visitors, state } = {}) {
+export function evaluateEncounter({ bio, season, visitors, state, routeInfo = null } = {}) {
   const forest = bio?.forest ?? 0;
   const meadow = bio?.meadow ?? 0;
   const birdPresent = birdPresentIn(visitors);
   const current = state ?? null;
   const meetSeason = MEET_SEASONS.includes(season);
+  // World response follows the same present-valid rules as the clue:
+  // no companion or crossing claim in the wrong season or without the
+  // forest, and crossing needs a real connected route into a meadow of
+  // at least 3 cells, not a distant or lone flower.
+  const presentValid = meetSeason && forest >= 1 && birdPresent;
+  const companion = current?.stage === 'returned' && current.choice === 'observe' && presentValid;
+  const crossHabitat = current?.stage === 'returned' && current.choice === 'shelter' && presentValid
+    && Array.isArray(routeInfo?.path) && routeInfo.path.length > 1
+    && Number.isInteger(routeInfo?.meadowSize) && routeInfo.meadowSize >= 3;
   let clue;
   if (forest < 1) clue = 'noForest';
   else if (!meetSeason) clue = 'season';
@@ -81,16 +90,16 @@ export function evaluateEncounter({ bio, season, visitors, state } = {}) {
   else if (current?.stage === 'waiting') clue = 'waiting';
   else if (current?.stage === 'sheltering') clue = 'sheltering';
   else if (current?.stage === 'returned' && current.choice === 'observe') clue = 'returnedObserve';
-  else if (current?.stage === 'returned' && current.choice === 'shelter') clue = meadow >= 1 ? 'returnedShelter' : 'restless';
+  else if (current?.stage === 'returned' && current.choice === 'shelter') clue = crossHabitat ? 'returnedShelter' : 'restless';
   else clue = meadow >= 1 ? 'feeding' : 'restless';
   return {
     clue,
-    canMeet: !current && meetSeason && forest >= 1 && birdPresent,
-    canChoose: current?.stage === 'met' && meetSeason && forest >= 1 && birdPresent,
+    canMeet: !current && presentValid,
+    canChoose: current?.stage === 'met' && presentValid,
     birdPresent,
     waiting: current?.stage === 'waiting',
-    companion: current?.stage === 'returned' && current.choice === 'observe' && birdPresent,
-    crossHabitat: current?.stage === 'returned' && current.choice === 'shelter' && birdPresent && meadow >= 1,
+    companion,
+    crossHabitat,
   };
 }
 
@@ -112,6 +121,7 @@ export function chooseObserve(state, mark) {
 
 export function observeProgress(state, { season, time, birdPresent, observing } = {}) {
   if (!state || state.stage !== 'waiting' || !state.mark) return false;
+  if (!MEET_SEASONS.includes(season)) return false;
   if (!birdPresent || !observing) return false;
   return season !== state.mark.season || time !== state.mark.time;
 }
@@ -133,11 +143,13 @@ export function chooseShelter(state, baselineInput) {
 }
 
 // Shelter completes only when the bird's own forest/meadow cluster gains
-// a cell it did not have at choice time, with the bird actually present.
-// Planting far away on the island does not count.
-export function shelterProgress(state, { birdPresent, clusterCells } = {}) {
+// a cell it did not have at choice time, the connected meadow beside
+// that forest is a real meadow (>=3 cells, not a lone flower), and the
+// bird is actually present. Planting far away does not count.
+export function shelterProgress(state, { birdPresent, clusterCells, meadowSize } = {}) {
   if (!state || state.stage !== 'sheltering' || !state.baseline) return false;
   if (!birdPresent || !Array.isArray(clusterCells)) return false;
+  if (!Number.isInteger(meadowSize) || meadowSize < 3) return false;
   const before = new Set(state.baseline.cells || []);
   return clusterCells.some(c => typeof c === 'string' && !before.has(c));
 }

@@ -23,7 +23,7 @@ test('present-first clues: torn forest, wrong season, bird away never fake prese
   // Forest torn down after the return: no "two birds answering" claim.
   const torn = ev({ bio: bio(0), state: returned });
   assert.equal(torn.clue, 'noForest');
-  assert.equal(torn.companion, true, 'companion flag is bird-gated only; clue tells the truth');
+  assert.equal(torn.companion, false, 'no forest, no companion claim');
   assert.equal(ev({ bio: bio(0), visitors: [], state: returned }).companion, false);
   // Wrong season outranks history.
   assert.equal(ev({ season: 'summer', state: returned }).clue, 'season');
@@ -131,7 +131,7 @@ test('shelter completes only on a new cell in the bird cluster, bird present', (
   const cluster = [...baseline.cells];
   assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster }), false, 'unchanged cluster');
   assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster.slice(1) }), false, 'shrinking is not improvement');
-  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: [...cluster, '1,1'] }), true, 'new adjacent cell completes');
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: [...cluster, '1,1'], meadowSize: 3 }), true, 'new adjacent cell + real meadow completes');
   assert.equal(shelterProgress(sheltering, { birdPresent: false, clusterCells: [...cluster, '1,1'] }), false, 'bird must be present');
   assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: null }), false);
   assert.equal(shelterProgress(s, { birdPresent: true, clusterCells: ['9,9'] }), false, 'only while sheltering');
@@ -151,7 +151,7 @@ test('completeShelter returns once, crossHabitat needs bird and meadow now', () 
   assert.equal(completeShelter(done), done, 'idempotent');
   assert.equal(completeShelter({ ...sheltering, visits: 99 }).visits, 99, 'visits bounded');
   assert.deepEqual(journalKeys(done), ['met', 'shelter', 'returnedShelter']);
-  const here = ev({ state: done });
+  const here = ev({ state: done, routeInfo: { path: ['0,0', '0,1'], meadowSize: 3 } });
   assert.equal(here.clue, 'returnedShelter');
   assert.equal(here.crossHabitat, true);
   assert.equal(here.companion, false);
@@ -247,4 +247,47 @@ test('v8 profile compatibility: old save without encounters, bounded new state',
   assert.deepEqual(validate(structuredClone(p)).encounters, p.encounters);
   const bad = fresh(); bad.encounters = { unknownBird: p.encounters.returningBird };
   assert.throws(() => validate(bad));
+});
+
+test('present-valid world response: season, route and meadow size gates', () => {
+  const observed = completeObserve(chooseObserve(met(), { season: 'spring', time: 'day' }));
+  const sheltered = completeShelter(chooseShelter(met(), { trees: 3, flowers: 2, cells: ['0,0'] }));
+  const route = { path: ['0,0', '1,0', '1,1'], meadowSize: 3 };
+  // Wrong season: clue says the bird is away for the season, and no
+  // companion/crossing is claimed either.
+  for (const season of ['summer', 'winter']) {
+    assert.equal(ev({ season, state: observed }).companion, false, season);
+    assert.equal(ev({ season, state: sheltered, routeInfo: route }).crossHabitat, false, season);
+  }
+  assert.equal(ev({ state: observed }).companion, true, 'spring companion');
+  assert.equal(ev({ bio: bio(0), state: observed }).companion, false, 'forest gone');
+  // Crossing needs the real connected route into a >=3-cell meadow.
+  assert.equal(ev({ state: sheltered }).crossHabitat, false, 'no routeInfo');
+  assert.equal(ev({ state: sheltered, routeInfo: null }).clue, 'restless');
+  assert.equal(ev({ state: sheltered, routeInfo: { path: null, meadowSize: 5 } }).crossHabitat, false, 'route failed');
+  assert.equal(ev({ state: sheltered, routeInfo: { path: ['0,0'], meadowSize: 5 } }).crossHabitat, false, 'path too short');
+  for (const meadowSize of [1, 2]) {
+    const r = ev({ state: sheltered, routeInfo: { path: route.path, meadowSize } });
+    assert.equal(r.crossHabitat, false, `lone/small meadow ${meadowSize}`);
+    assert.equal(r.clue, 'restless', `no forest-meadow claim at ${meadowSize}`);
+  }
+  const crossed = ev({ state: sheltered, routeInfo: route });
+  assert.equal(crossed.crossHabitat, true, 'meadowSize 3 crosses');
+  assert.equal(crossed.clue, 'returnedShelter');
+  // A distant full meadow (bio.meadow) without the route does not count.
+  assert.equal(ev({ bio: bio(1, 2), state: sheltered }).crossHabitat, false, 'distant meadow ignored');
+});
+
+test('observeProgress and shelterProgress season/meadow gates', () => {
+  const waiting = chooseObserve(met(), { season: 'spring', time: 'day' });
+  const base = { time: 'dusk', birdPresent: true, observing: true };
+  assert.equal(observeProgress(waiting, { ...base, season: 'summer' }), false, 'no return in wrong season');
+  assert.equal(observeProgress(waiting, { ...base, season: 'winter' }), false);
+  assert.equal(observeProgress(waiting, { ...base, season: 'autumn' }), true, 'return season works');
+  const sheltering = chooseShelter(met(), { trees: 3, flowers: 2, cells: ['0,0', '1,0', '2,0', '0,1', '-1,1'] });
+  const cluster = ['0,0', '1,0', '2,0', '0,1', '-1,1', '1,1'];
+  for (const meadowSize of [undefined, 1, 2]) {
+    assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster, meadowSize }), false, `meadowSize ${meadowSize}`);
+  }
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster, meadowSize: 3 }), true);
 });
