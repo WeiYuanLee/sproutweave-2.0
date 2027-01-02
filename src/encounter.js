@@ -143,15 +143,26 @@ export function chooseShelter(state, baselineInput) {
 }
 
 // Shelter completes only when the bird's own forest/meadow cluster gains
-// a cell it did not have at choice time, the connected meadow beside
-// that forest is a real meadow (>=3 cells, not a lone flower), and the
-// bird is actually present. Planting far away does not count.
-export function shelterProgress(state, { birdPresent, clusterCells, meadowSize } = {}) {
+// a cell it did not have at choice time, that new cell belongs to the
+// route's real meadow component (>=3 cells) or the forest cluster
+// beside it, and the bird is actually present. A new cell from a
+// different, unconnected group does not count, however it is listed.
+export function shelterProgress(state, { birdPresent, clusterCells, meadowCells } = {}) {
   if (!state || state.stage !== 'sheltering' || !state.baseline) return false;
-  if (!birdPresent || !Array.isArray(clusterCells)) return false;
-  if (!Number.isInteger(meadowSize) || meadowSize < 3) return false;
+  if (!birdPresent || !Array.isArray(clusterCells) || !Array.isArray(meadowCells)) return false;
+  if (meadowCells.length < 3) return false;
   const before = new Set(state.baseline.cells || []);
-  return clusterCells.some(c => typeof c === 'string' && !before.has(c));
+  const meadow = new Set(meadowCells);
+  const anchors = [...before, ...meadow];
+  const adjacentToCluster = cell => {
+    const [x, z] = cell.split(',').map(Number);
+    return anchors.some(a => {
+      const [ax, az] = a.split(',').map(Number);
+      return Math.abs(ax - x) + Math.abs(az - z) === 1;
+    });
+  };
+  return clusterCells.some(c => typeof c === 'string' && !before.has(c)
+    && (meadow.has(c) || adjacentToCluster(c)));
 }
 
 export function completeShelter(state) {
@@ -166,11 +177,36 @@ export function completeShelter(state) {
 }
 
 // Real route from the bird's tree through adjacent tree/flower cells to
-// the nearest flower (BFS, 4-directional). Returns the cell path
-// including both ends, or null when no connected meadow is reachable.
+// a real meadow: only flower components of >=3 cells are valid targets.
+// A nearer lone flower is walked past, never returned as the meadow and
+// never blocks a farther valid group. BFS, 4-directional; returns the
+// cell path including both ends, or null when no valid meadow is
+// reachable from the bird's tree.
 export function encounterRoute(objects, birdCell) {
   if (!(objects instanceof Map) || typeof birdCell !== 'string') return null;
   if (objects.get(birdCell) !== 'tree') return null;
+  // Valid meadow keys: every flower in a connected component of >=3.
+  const valid = new Set();
+  const seenFlowers = new Set();
+  for (const [cell, type] of objects) {
+    if (type !== 'flower' || seenFlowers.has(cell)) continue;
+    const component = [];
+    const stack = [cell];
+    seenFlowers.add(cell);
+    while (stack.length) {
+      const cur = stack.pop();
+      component.push(cur);
+      const [x, z] = cur.split(',').map(Number);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const next = `${x + dx},${z + dz}`;
+        if (seenFlowers.has(next) || objects.get(next) !== 'flower') continue;
+        seenFlowers.add(next);
+        stack.push(next);
+      }
+    }
+    if (component.length >= 3) for (const c of component) valid.add(c);
+  }
+  if (!valid.size) return null;
   const prev = new Map([[birdCell, null]]);
   const queue = [birdCell];
   while (queue.length) {
@@ -182,7 +218,7 @@ export function encounterRoute(objects, birdCell) {
       const type = objects.get(next);
       if (type !== 'tree' && type !== 'flower') continue;
       prev.set(next, cur);
-      if (type === 'flower') {
+      if (valid.has(next)) {
         const path = [next];
         let step = cur;
         while (step !== null) { path.unshift(step); step = prev.get(step); }

@@ -131,7 +131,7 @@ test('shelter completes only on a new cell in the bird cluster, bird present', (
   const cluster = [...baseline.cells];
   assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster }), false, 'unchanged cluster');
   assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster.slice(1) }), false, 'shrinking is not improvement');
-  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: [...cluster, '1,1'], meadowSize: 3 }), true, 'new adjacent cell + real meadow completes');
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: [...cluster, '1,1'], meadowCells: ['0,1', '-1,1', '1,1'] }), true, 'new adjacent cell + real meadow completes');
   assert.equal(shelterProgress(sheltering, { birdPresent: false, clusterCells: [...cluster, '1,1'] }), false, 'bird must be present');
   assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: null }), false);
   assert.equal(shelterProgress(s, { birdPresent: true, clusterCells: ['9,9'] }), false, 'only while sheltering');
@@ -160,10 +160,11 @@ test('completeShelter returns once, crossHabitat needs bird and meadow now', () 
   assert.equal(noMeadow.crossHabitat, false);
 });
 
-test('encounterRoute walks adjacent tree/flower cells to nearest flower', () => {
+test('encounterRoute walks adjacent tree/flower cells to a valid >=3 meadow', () => {
   const objects = new Map([
     ['0,0', 'tree'], ['1,0', 'tree'], ['2,0', 'tree'],
-    ['2,1', 'flower'], ['0,1', 'rock'], ['5,5', 'flower'],
+    ['2,1', 'flower'], ['2,2', 'flower'], ['1,2', 'flower'],
+    ['0,1', 'rock'], ['5,5', 'flower'],
   ]);
   assert.deepEqual(encounterRoute(objects, '0,0'), ['0,0', '1,0', '2,0', '2,1']);
   assert.deepEqual(encounterRoute(objects, '2,0'), ['2,0', '2,1'], 'adjacent flower');
@@ -177,11 +178,28 @@ test('encounterRoute walks adjacent tree/flower cells to nearest flower', () => 
   assert.equal(encounterRoute(objects, '2,1'), null, 'start on flower');
   assert.equal(encounterRoute(objects, '9,9'), null);
   assert.equal(encounterRoute(null, '0,0'), null);
-  // Nearest flower wins over a farther connected one.
+  // A nearer lone flower neither wins nor blocks a farther valid
+  // meadow (>=3 connected flowers); the path steps 4-directionally.
   const two = new Map([
-    ['0,0', 'tree'], ['1,0', 'tree'], ['2,0', 'tree'], ['3,0', 'flower'], ['0,1', 'flower'],
+    ['0,0', 'tree'], ['1,0', 'tree'], ['2,0', 'tree'], ['3,0', 'tree'],
+    ['0,1', 'flower'],
+    ['3,1', 'flower'], ['3,2', 'flower'], ['2,2', 'flower'],
   ]);
-  assert.deepEqual(encounterRoute(two, '0,0'), ['0,0', '0,1']);
+  const path = encounterRoute(two, '0,0');
+  assert.deepEqual(path, ['0,0', '1,0', '2,0', '3,0', '3,1']);
+  for (let i = 1; i < path.length; i++) {
+    const [ax, az] = path[i - 1].split(',').map(Number);
+    const [bx, bz] = path[i].split(',').map(Number);
+    assert.equal(Math.abs(ax - bx) + Math.abs(az - bz), 1, `step ${i} is 4-directional`);
+  }
+  // Dismantling the valid meadow to 2 cells leaves only the lone
+  // flower: no route. Restoring the third flower brings it back.
+  two.delete('2,2');
+  assert.equal(encounterRoute(two, '0,0'), null, 'meadow of 2 is not a meadow');
+  two.set('2,2', 'flower');
+  assert.deepEqual(encounterRoute(two, '0,0'), path, 'restored meadow routes again');
+  // Lone flower alone is explicitly not a route target.
+  assert.equal(encounterRoute(new Map([['0,0', 'tree'], ['0,1', 'flower']]), '0,0'), null);
 });
 
 test('validateEncounter: old-state compatibility, normalization, bounds', () => {
@@ -286,8 +304,19 @@ test('observeProgress and shelterProgress season/meadow gates', () => {
   assert.equal(observeProgress(waiting, { ...base, season: 'autumn' }), true, 'return season works');
   const sheltering = chooseShelter(met(), { trees: 3, flowers: 2, cells: ['0,0', '1,0', '2,0', '0,1', '-1,1'] });
   const cluster = ['0,0', '1,0', '2,0', '0,1', '-1,1', '1,1'];
-  for (const meadowSize of [undefined, 1, 2]) {
-    assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster, meadowSize }), false, `meadowSize ${meadowSize}`);
+  for (const meadowCells of [undefined, ['1,1'], ['0,1', '1,1']]) {
+    assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster, meadowCells }), false, `meadowCells ${meadowCells}`);
   }
-  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster, meadowSize: 3 }), true);
+  assert.equal(shelterProgress(sheltering, { birdPresent: true, clusterCells: cluster, meadowCells: ['0,1', '-1,1', '1,1'] }), true);
+  // A new cell from a different, unconnected group does not count even
+  // when listed in clusterCells; a new forest-cluster cell beside the
+  // baseline does.
+  assert.equal(shelterProgress(sheltering, {
+    birdPresent: true, clusterCells: [...cluster.slice(0, 5), '9,9'],
+    meadowCells: ['0,1', '-1,1', '1,1'],
+  }), false, 'different-group new cell');
+  assert.equal(shelterProgress(sheltering, {
+    birdPresent: true, clusterCells: [...cluster.slice(0, 5), '3,0'],
+    meadowCells: ['0,1', '-1,1', '1,1'],
+  }), true, 'new tree beside the forest cluster');
 });

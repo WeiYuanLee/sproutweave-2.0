@@ -42,6 +42,16 @@ def visitor_ids(p):
  s=snap(p);return [v['id'] for v in s['visitors']]+[v['id'] for v in s['visitorScreens']]
 def enc_stage(p):
  return snap(p)['profile'].get('encounters',{}).get('returningBird',{}).get('stage')
+def meadow_component(p,cell='1,1'):
+ # Actual connected flower component containing cell, from real objects.
+ flowers={k for k,t in snap(p)['objects'] if t=='flower'}
+ if cell not in flowers:return []
+ seen={cell};front=[cell]
+ while front:
+  x,z=map(int,front.pop().split(','))
+  for n in (f'{x+1},{z}',f'{x-1},{z}',f'{x},{z+1}',f'{x},{z-1}'):
+   if n in flowers and n not in seen:seen.add(n);front.append(n)
+ return sorted(seen)
 def close_encounter(p):
  if p.locator('#encounterDialog').is_visible():
   p.locator('#encounterClose').click();p.wait_for_timeout(150)
@@ -163,20 +173,29 @@ def encounter_shelter_scene(b):
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='sheltering'");enc_idle(p)
  assert snap(p)['profile']['encounters']['returningBird']['choice']=='shelter'
  p.keyboard.press('Escape');p.wait_for_timeout(200);assert p.locator('#encounterDialog').is_hidden()
- # Far-away flower (legal stage-2 cell, adjacent to no tree/existing
- # flower) must NOT complete the shelter: improvement has to land on
- # the real forest-edge meadow.
- p.locator('[data-tool=flower]').click();build(p,3,1,True);enc_idle(p);p.wait_for_timeout(300)
+ # Far-away flower at (3,-1): legal stage-2 cell, four-directionally
+ # adjacent to no tree, no existing flower, and none of (1,1)/(2,1)/(1,2),
+ # so the patch below really is 1 -> 2 -> 3 connected flowers. It must
+ # NOT complete the shelter: improvement has to land on the real
+ # forest-edge meadow.
+ p.locator('[data-tool=flower]').click();build(p,3,-1,True);enc_idle(p);p.wait_for_timeout(300)
  assert enc_stage(p)=='sheltering',('far flower falsely completed shelter',snap(p)['profile']['encounters'])
  assert snap(p)['encounter']['crossHabitat'] is False,snap(p)['encounter']
  # One adjacent lone flower is not yet a meadow: still sheltering.
  build(p,1,1,True);enc_idle(p);p.wait_for_timeout(300)
+ comp=meadow_component(p);print({'meadow_component':comp,'size':len(comp)},flush=True)
+ assert comp==['1,1'],('lone flower component must be exactly 1 cell',comp)
  assert enc_stage(p)=='sheltering',('lone adjacent flower falsely completed shelter',snap(p)['profile']['encounters'])
  assert snap(p)['encounter']['crossHabitat'] is False,snap(p)['encounter']
  build(p,2,1,True);enc_idle(p);p.wait_for_timeout(300)
+ comp=meadow_component(p);print({'meadow_component':comp,'size':len(comp)},flush=True)
+ assert comp==['1,1','2,1'],('two-flower component must be exactly 2 cells',comp)
  assert enc_stage(p)=='sheltering',('two-flower patch falsely completed shelter',snap(p)['profile']['encounters'])
+ assert snap(p)['encounter']['crossHabitat'] is False,snap(p)['encounter']
  # Third connected flower makes a real >=3 meadow joined to the forest.
  build(p,1,2,True)
+ comp=meadow_component(p);print({'meadow_component':comp,'size':len(comp)},flush=True)
+ assert comp==['1,1','1,2','2,1'],('meadow component must be exactly 3 cells',comp)
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'&&s.encounter.crossHabitat===true");enc_idle(p)
  assert 'fernfin' in visitor_ids(p),visitor_ids(p)
  if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
@@ -187,9 +206,13 @@ def encounter_shelter_scene(b):
  assert ['1,1','flower'] in snap(p)['profile']['home']['objects']
  # Dismantle one meadow flower: route/cross-habitat must drop, history stays.
  remove_cell(p,1,2,True)
+ comp=meadow_component(p);print({'meadow_component':comp,'size':len(comp)},flush=True)
+ assert comp==['1,1','2,1'],('dismantled meadow must drop back to 2 cells',comp)
  assert snap(p)['encounter']['crossHabitat'] is False,snap(p)['encounter']
  assert enc_stage(p)=='returned'
  p.locator('[data-tool=flower]').click();build(p,1,2,True);enc_idle(p)
+ comp=meadow_component(p);print({'meadow_component':comp,'size':len(comp)},flush=True)
+ assert len(comp)==3,('restored meadow must be 3 cells again',comp)
  assert snap(p)['encounter']['crossHabitat'] is True,snap(p)['encounter']
  assert snap(p)['profile']['encounters']['returningBird']['visits']==visits,'restore must not duplicate the return'
  # HUD hit/viewport at 320 portrait and landscape, with readable shots.
@@ -204,7 +227,14 @@ def encounter_failure_scene(b):
  # retry after recovery settles exactly once.
  ctx=b.new_context(viewport={'width':1280,'height':800})
  p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.add_init_script("window.rejectSave=false;const __set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.rejectSave)throw new DOMException('quota','QuotaExceededError');return __set.call(this,k,v)}")
+ p.add_init_script("""window.rejectSave=false;window.rejectReturned=false;window.returnedAttempts=0;
+  const __set=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+   if(window.rejectSave)throw new DOMException('quota','QuotaExceededError');
+   if(window.rejectReturned){try{const prof=JSON.parse(v);
+     if(prof?.encounters?.returningBird?.stage==='returned'){window.returnedAttempts++;throw new DOMException('quota','QuotaExceededError')}
+    }catch(e){if(e?.name==='QuotaExceededError')throw e}}
+   return __set.call(this,k,v)}""")
  p.goto(url+'?home');p.wait_for_function('window.sproutDebug');enc_idle(p);assert not errors,('home first load pageerror',errors)
  build(p,1,0,False);build(p,2,0,False)
  enc_wait(p,"s.encounter.canMeet===true");enc_idle(p)
@@ -231,33 +261,62 @@ def encounter_failure_scene(b):
  assert disk['encounters']['returningBird']['stage']=='waiting'
  assert 'fernfin:companion' not in visitor_ids(p),'waiting is not yet a return'
  close_encounter(p)
- # Completion-transaction reject: pre-arm rejection, then change time
- # and observe. No returned/visits may be credited and disk must not move.
- before=p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")
+ # Completion-transaction reject, selectively: only writes whose profile
+ # carries returningBird.stage==='returned' are rejected (and counted);
+ # ordinary environment/build saves must still succeed, proving the
+ # latch rather than a global save outage.
+ seed_before=earned(p)
  visits=snap(p)['profile']['encounters']['returningBird']['visits']
- p.evaluate('window.rejectSave=true')
- home_click(p,'#timeToggle')
- if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
+ time_before=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))['world']['time']
+ p.evaluate('window.rejectReturned=true;window.returnedAttempts=0')
+ toggle_time(p)  # legal environment change; ordinary save succeeds
+ disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
+ assert disk['world']['time']!=time_before,('ordinary time save must succeed under selective reject',disk['world'])
+ assert disk['encounters']['returningBird']['stage']=='waiting'
  if p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
  p.wait_for_function("!document.querySelector('#stage').inert");p.wait_for_timeout(400)
+ attempts=p.evaluate('window.returnedAttempts')
+ assert attempts>=1,('completion write was never attempted',attempts)
  assert enc_stage(p)=='waiting',('rejected completion falsely credited',snap(p)['profile']['encounters'])
  assert snap(p)['profile']['encounters']['returningBird']['visits']==visits
- assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")==before,'rejected completion changed disk'
+ assert 'fernfin:companion' not in visitor_ids(p),visitor_ids(p)
+ disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
+ assert disk['encounters']['returningBird']['stage']=='waiting' and disk['encounters']['returningBird']['visits']==visits
  assert p.locator('#encounterRetry').is_visible(),'completion failure must latch explicit retry'
  card_hit(p,btn='#encounterRetry',label='failure-completion-retry');p.screenshot(path=out/'encounter-failure-retry.png')
- # Further environment/build inputs must not auto-retry behind the latch.
+ # Keep rejecting returned writes: legal weather/build ordinary saves
+ # succeed, but the latch must not auto-retry the completion.
  home_click(p,'#weatherToggle')
  if p.locator('#homeTools').is_visible():p.locator('#homeToolsClose').click()
- p.locator('[data-tool=flower]').click();build(p,-1,0,False);p.wait_for_timeout(400)
- assert enc_stage(p)=='waiting',('latched failure auto-retried on input',snap(p)['profile']['encounters'])
- assert p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')")==before,'latched failure wrote on input'
- p.evaluate('window.rejectSave=false')
- p.locator('#encounterRetry').click()
+ enc_idle(p)
+ p.locator('[data-tool=flower]').click();build(p,-1,0,False);enc_idle(p);p.wait_for_timeout(400)
+ disk=json.loads(p.evaluate("localStorage.getItem('sproutweave.2.profile.v1')"))
+ assert ['-1,0','flower'] in disk['home']['objects'],'ordinary build save must succeed under selective reject'
+ assert p.evaluate('window.returnedAttempts')==attempts,('latched failure auto-retried on input',attempts,p.evaluate('window.returnedAttempts'))
+ assert enc_stage(p)=='waiting' and 'fernfin:companion' not in visitor_ids(p)
+ # Stale-condition retry: wrong season must not false-succeed and must
+ # clear the stale latch so the player can re-solve under valid terms.
+ set_season(p,'summer')
+ assert p.locator('#encounterRetry').is_visible(),'latch must survive until explicit retry'
+ p.locator('#encounterRetry').click();p.wait_for_timeout(400)
+ assert enc_stage(p)=='waiting',('stale retry falsely succeeded',snap(p)['profile']['encounters'])
+ assert snap(p)['encounter'].get('failed') is None or p.locator('#encounterRetry').is_hidden(),('stale latch must clear',snap(p)['encounter'])
+ assert p.evaluate('window.returnedAttempts')==attempts,'stale retry must not write returned'
+ # Restore valid conditions and re-solve: returned exactly once.
+ p.evaluate('window.rejectReturned=false')
+ set_season(p,'spring');enc_wait(p,"s.encounter.birdPresent===true")
+ if enc_stage(p)!='returned':
+  if p.locator('#encounterRetry').is_visible():p.locator('#encounterRetry').click()
+  elif p.locator('#observeToggle').get_attribute('aria-pressed')!='true':p.locator('#observeToggle').click()
+  else:
+   p.locator('#observeToggle').click();p.locator('#observeToggle').click()
  enc_wait(p,"s.profile.encounters?.returningBird?.stage==='returned'");enc_idle(p)
- assert snap(p)['profile']['encounters']['returningBird']['visits']==visits+1,'explicit retry settles exactly once'
+ assert snap(p)['profile']['encounters']['returningBird']['visits']==visits+1,'re-solve settles exactly once'
+ assert earned(p)==seed_before,('encounter must not change seeds',seed_before,earned(p))
  companion_sample(p)
  p.reload();p.wait_for_function('window.sproutDebug');enc_idle(p);assert not errors,errors
  assert enc_stage(p)=='returned' and 'fernfin:companion' in visitor_ids(p),visitor_ids(p)
+ assert earned(p)==seed_before
  assert not errors,errors;results.append(dict(device='encounter-failure-retry',status='PASS'));print(results[-1],flush=True);ctx.close()
 def encounter_mobile_webgl_scene(b):
  # Phone WebGL (not fallback): newcomer waiting -> revisit -> companion.
