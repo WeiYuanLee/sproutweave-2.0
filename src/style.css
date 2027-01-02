@@ -299,3 +299,15 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
 .observeSummary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #observePanel details{margin-top:4px}
 .missionHeading{position:sticky;top:0}
+
+/* SW28-H home-island encounter card + journal dialog */
+#encounterCard{display:flex;gap:6px;align-items:center;margin-top:6px;padding:6px 8px;border:1px solid #cda760;border-radius:10px;background:#fff8e2;color:#4a3a1a;font-size:12px}
+#encounterCard[hidden]{display:none}
+#encounterClue{flex:1 1 auto;overflow-wrap:anywhere}
+#encounterOpen{flex-shrink:0;min-height:44px;padding:6px 10px;border-radius:9px;background:var(--ui-green);color:#fff;font-weight:700;font-size:12px}
+#encounterDialog{max-width:min(440px,92vw)}
+#encounterStory{line-height:1.55}
+.encounterActions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.encounterActions button{flex:1 1 30%;min-height:44px;padding:8px;border-radius:10px;background:var(--ui-green);color:#fff;font-weight:700}
+.encounterActions #encounterLeave{background:var(--ui-soft);color:var(--ui-ink)}
+#encounterJournal{margin:6px 0;padding-left:18px;line-height:1.55}

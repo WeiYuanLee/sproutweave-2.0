@@ -6,10 +6,11 @@ import {defaults} from './content.js';
 import {Island,TOOLS,cells,key,isCell} from './rules.js';
 import {SEASONS,SPECIES} from './discoveries.js';
 import {CHALLENGES} from './ecology.js';
+import {ENCOUNTER_ID,validateEncounter} from './encounter.js';
 export const SAVE_KEY='sproutweave.2.profile.v1';
 export const EXPANSION_COST=[2,3,4];
 const starter=()=>[['0,0','tree'],['0,1','flower']];
-export const fresh=()=>({version:8,journey:emptyJourney(),journal:{},expeditions:{},season:'spring',world:defaultWorld(),settings:defaults(),records:{},home:{stage:0,objects:starter()},challenges:{},collections:[]});
+export const fresh=()=>({version:8,journey:emptyJourney(),journal:{},expeditions:{},season:'spring',world:defaultWorld(),settings:defaults(),records:{},home:{stage:0,objects:starter()},challenges:{},collections:[],encounters:{}});
 // Reproducible, isolated maximum-occupancy scene for device QA.
 export function benchmarkProfile(expanded=false){
  const p=fresh();p.home.stage=expanded?3:2;p.home.objects=(expanded?extendedCells:cells).map(({x,z})=>[key(x,z),expanded&&!isCell(x,z)?DECOR_TOOLS[(x+z+20)%4]:x< -1?'tree':z>0?'flower':x>1?'water':'rock']);
@@ -29,7 +30,10 @@ export function validate(raw){
  const seen=new Set(),types=unlocked(p);
  for(const entry of raw.home.objects){if(!Array.isArray(entry)||entry.length!==2)throw Error('Invalid object');const [k,t]=entry;if(typeof k!=='string'||!/^[-]?\d+,[-]?\d+$/.test(k)||seen.has(k)||!types.includes(t)||(raw.version<7&&DECOR_TOOLS.includes(t)))throw Error('Invalid object');const [x,z]=k.split(',').map(Number);if(key(x,z)!==k||!homeCell(p.home.stage,x,z))throw Error('Object outside island');seen.add(k);p.home.objects.push([k,t])}
  // Collection identifiers are isolated from challenge placement or reward records.
- if(raw.collections.some(k=>typeof k!=='string'||!SPECIES.some(s=>s.id===k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];if(raw.version>=6){if(!raw.journal||typeof raw.journal!=='object'||Array.isArray(raw.journal))throw Error('Invalid journal');for(const [id,entry] of Object.entries(raw.journal)){if(!p.collections.includes(id)||!entry||!Object.hasOwn(SEASONS,entry.season))throw Error('Invalid observation');p.journal[id]={season:entry.season,...validateWorld(entry)}}}return p
+ if(raw.collections.some(k=>typeof k!=='string'||!SPECIES.some(s=>s.id===k)))throw Error('Invalid collection');p.collections=[...new Set(raw.collections)];if(raw.version>=6){if(!raw.journal||typeof raw.journal!=='object'||Array.isArray(raw.journal))throw Error('Invalid journal');for(const [id,entry] of Object.entries(raw.journal)){if(!p.collections.includes(id)||!entry||!Object.hasOwn(SEASONS,entry.season))throw Error('Invalid observation');p.journal[id]={season:entry.season,...validateWorld(entry)}}}
+ // SW28-H: bounded encounter history inside v8. Old saves have no field
+ // and default to empty; unknown ids or malformed state are rejected.
+ if(raw.encounters!==undefined){if(!raw.encounters||typeof raw.encounters!=='object'||Array.isArray(raw.encounters))throw Error('Invalid encounters');for(const [id,entry] of Object.entries(raw.encounters)){if(id!==ENCOUNTER_ID)throw Error('Invalid encounter id');const state=validateEncounter(entry);if(state)p.encounters[id]=state}}return p
 }
 export function read(storage){let raw;try{raw=storage.getItem(SAVE_KEY)??null;return {profile:raw===null?fresh():validate(JSON.parse(raw)),error:null,raw}}catch{return{profile:fresh(),raw,error:'存檔無法讀取，暫時以新島遊玩；原存檔不會被覆寫。'}}}
 export function write(storage,p,expected){try{if(arguments.length>=3&&(storage.getItem(SAVE_KEY)??null)!==expected)return false;storage.setItem(SAVE_KEY,JSON.stringify(validate(p)));return true}catch{return false}}
