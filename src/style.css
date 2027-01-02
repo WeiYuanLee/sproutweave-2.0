@@ -326,3 +326,13 @@ dialog>.guideHead{position:sticky;top:-18px;z-index:2;background:var(--ui-paper)
  #encounterClue{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  #encounterOpen,#encounterRetry{min-height:44px;padding:4px 8px}
 }
+
+/* Challenge collapse hotfix: collapsed really shrinks the mission card.
+   Heading, objective, remaining tools, reward actions and save notice stay;
+   score/progress/count/details are expand-only. Home has no collapse
+   button and is out of scope via data-play-mode. */
+#stage[data-play-mode="challenge"] .mission.collapsed #objectiveMeta,
+#stage[data-play-mode="challenge"] .mission.collapsed .progress,
+#stage[data-play-mode="challenge"] .mission.collapsed .mission-meta,
+#stage[data-play-mode="challenge"] .mission.collapsed #challengeInfo{display:none!important}
+#stage[data-play-mode="challenge"] .mission.collapsed{max-height:none;overflow:visible}

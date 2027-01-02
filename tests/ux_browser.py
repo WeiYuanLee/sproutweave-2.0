@@ -52,6 +52,47 @@ try:
    p.locator('#cameraToggle').click();assert p.locator('#zoomIn').is_visible();p.locator('#zoomIn').click();assert snap(p)['zoom']>1;p.locator('#home').click();assert snap(p)['zoom']==1
    p.locator('#settingsOpen').click();assert p.locator('#reset').is_visible() and p.locator('#displayQuality').is_visible();p.locator('#settingsClose').click()
    assert not errors,errors;results.append(dict(device=name,status='PASS',missionHeight=m['height'],mission_fraction=round(m['height']/h,3),mode=snap(p)['mode']));print(results[-1],flush=True);p.close()
+  # Collapse hotfix: challenge 2 mission card must really shrink when
+  # collapsed (client rect, not scrollHeight) at every size/renderer,
+  # keeping heading/objective/remainingTools and the 44px toggle usable.
+  def mission_h(p):return p.locator('.mission').bounding_box()['height']
+  def center_hit(p,sel):
+   box=p.locator(sel).bounding_box();assert box,(sel,box)
+   hit=p.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.id||e.className||e.tagName):null}",[box['x']+box['width']/2,box['y']+box['height']/2])
+   return hit
+  def tap_collapse(p,touch):
+   box=p.locator('#collapseMission').bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
+   (p.touchscreen.tap if touch else p.mouse.click)(x,y);p.wait_for_timeout(250)
+  for name,w,h,touch,fb in [('compact320',320,568,True,False),('portrait390',390,844,True,False),('landscape844',844,390,True,False),('desktop',1280,800,False,False),('fallback390',390,844,True,True)]:
+   p=b.new_page(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=2 if touch else 1);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+   p.goto(f'http://127.0.0.1:{server.server_port}/'+('?fallback' if fb else ''));p.wait_for_function('window.sproutDebug')
+   level(p,'1');assert p.locator('#missionTitle').inner_text()=='花開小徑'
+   # Starts collapsed: essentials visible and truly hittable.
+   assert p.locator('#collapseMission').get_attribute('aria-expanded')=='false'
+   assert p.locator('#collapseMission').get_attribute('aria-label')=='展開資訊'
+   assert p.locator('#challengeInfo').is_hidden()
+   for sel in ['#collapseMission','#objective','#remainingTools']:
+    assert p.locator(sel).is_visible(),(name,sel)
+    box=p.locator(sel).bounding_box();assert 0<=box['x'] and box['x']+box['width']<=w and 0<=box['y'] and box['y']+box['height']<=h,(name,sel,box)
+   # The toggle itself must be the true center hit (mission text is
+   # pointer-events:none by design so the island stays tappable).
+   assert center_hit(p,'#collapseMission')=='collapseMission',(name,center_hit(p,'#collapseMission'))
+   h_collapsed=mission_h(p);p.screenshot(path=out/f'ux-collapse-{name}-collapsed.png')
+   tap_collapse(p,touch)
+   assert p.locator('#collapseMission').get_attribute('aria-expanded')=='true'
+   assert p.locator('#collapseMission').get_attribute('aria-label')=='收合資訊'
+   for sel in ['#challengeInfo','#score','#bar','#count','#objective','#remainingTools']:
+    assert p.locator(sel).is_visible(),(name,'expanded',sel)
+   h_expanded=mission_h(p);p.screenshot(path=out/f'ux-collapse-{name}-expanded.png')
+   diff=h_expanded-h_collapsed
+   assert diff>=(20 if w<=390 else 1),(name,'collapse must shrink card',h_collapsed,h_expanded)
+   tap_collapse(p,touch)
+   assert p.locator('#collapseMission').get_attribute('aria-expanded')=='false'
+   assert p.locator('#challengeInfo').is_hidden()
+   h_recollapsed=mission_h(p)
+   assert abs(h_recollapsed-h_collapsed)<=2,(name,h_collapsed,h_recollapsed)
+   assert not errors,errors
+   results.append(dict(device='collapse-'+name,status='PASS',collapsedHeight=round(h_collapsed,1),expandedHeight=round(h_expanded,1),diff=round(diff,1),mode=snap(p)['mode']));print(results[-1],flush=True);p.close()
   b.close()
 finally:
  server.shutdown();(out/'ux-results.json').write_text(json.dumps(results,indent=2))
