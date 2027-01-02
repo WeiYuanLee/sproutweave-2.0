@@ -32,7 +32,7 @@ try:
    assert s['profile']['journal']['moonheron']['time']=='night';assert s['objects']==before['objects']
    home_click(p, '#guideOpen');assert p.locator('.species').count()==9;assert p.locator('.known').count()==9
    assert p.locator('[data-visitor=moonheron]').inner_text()=='休息'
-   p.screenshot(path=out/f'living-stories-guide-{name}.png');p.locator('#guideClose').click()
+   p.screenshot(path=out/f'living-stories-guide-{name}.png');p.locator('#guideClose').click();assert p.locator('#homeTools').is_visible(),'guide returns to home manager (P2)';p.locator('#homeToolsClose').click()
    p.locator('#settingsOpen').click();p.locator('#motionToggle').check();p.locator('#settingsClose').click()
    reduced=snap(p)['behavior'];assert all(x['x']==0 and x['z']==0 for x in reduced)
    p.wait_for_timeout(750);assert snap(p)['behavior']==reduced

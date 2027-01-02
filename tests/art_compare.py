@@ -35,8 +35,9 @@ try:
   for scene in ('living','full79'):
    for mode in ('high','low','2.5D'):
     runs={'before':[],'after':[]}
-    balanced=bool(os.getenv('SW_PAIRED_REPEAT')) and scene=='living' and mode=='high'
-    order=('before','after','after','before','after','before','before','after') if balanced else ('before','after')
+    paired=bool(os.getenv('SW_PAIRED_REPEAT'))
+    balanced=paired and scene=='living' and mode=='high'
+    order=('before','after','after','before','after','before','before','after') if balanced else (('before','after','after','before') if paired else ('before','after'))
     for run_index,version in enumerate(order):
      # Restart the browser before the reverse block so both builds run first
      # in a fresh renderer process, with identical warm-up and sampling.

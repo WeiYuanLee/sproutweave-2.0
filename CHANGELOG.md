@@ -1,5 +1,46 @@
 # Changelog
 
+## 2.8.0-dev.0 — 公開試玩候選（2027-01-02）
+
+- 三座原創群島及卡圖，各自復育策略；自主生態連結與觀察模式。
+- 自動結算最佳星數與首通種子、一鍵前往下一未完成島，保留 v8、離開及保存失敗保護。
+- 主島新增第一個探索故事，依島況與選擇產生不同後續；技術候選 4648f22 / CI #46 9/9、87 單元；文件封存 37a6ff7 / #47 9/9。
+- Lence 允許主網頁更新供真人試玩；H05、真實硬體及官方 SDK 仍未驗，未提交 YouTube Playables。版本號維持 dev.0。
+
+## 2.7-dev.3 — SW27-04 milestone integration
+
+- SW27-02 技術候選 ba825cb/53069116619；SW27-03 技術候選 cbea7f9（非完整驗收，320/960 裁切等殘項）。
+- A milestone27 專項 runner（fixture 真 links、拆→undo→reload、兩 renderer）＋B 分離三類/無岸單測；首次真姿態截圖；版本限定觸發一次 30 分鐘長測。真人/真機/SDK BLOCKED。
+
+## 2.7-dev.2 — observation mode candidate (SW27-03)
+
+- SW27-02 技術候選通過 ba825cb / CI 53069116619 9/9，雙 renderer 真循環實圖；殘項（日夜/低/reduced/拆復/marker/長測/真機）明列 SW27-04。
+- 主島生態觀察模式：棲地範圍色標、暖色廊道、活動區、原因/提示面板，Escape 退出；derived observation model＋fixture＋單測。v8/計分/挑戰不動。
+
+## 2.7-dev.1 — wildlife daily cycles candidate (SW27-02, in progress)
+
+- SW27-01 驗收：8fae346 / CI 53036864564 9/9，qa-p2 18359776440 15/15，qa-animation 18358732928 兩 renderer links PASS，ABBA 18359596662 6/6（full79 high draw45→46 tris26488→26844）。四輪歷史：1/9 整合崩潰→8/9 測試狀態→8/9 入口/fixture→9/9。光帶偏淡留 SW27-03 觀察模式與 SW27-04 真人 gate。
+
+## 2.7-dev.0 — living connections candidate (SW27-01)
+
+- dev.3 軟體候選驗收：3775f39 / CI 53014118136 9/9，30 分鐘長測 31 samples 全程 0 saveCalls/loss/errors（qa-animation 18351603924）；實機/真人/SDK 仍 BLOCKED。
+- 主島森林/草甸/濕地四方向異類互鄰形成可見共生連結（derived connectivity 純函式＋unit test＋固定 fixture）；WebGL 合批、low cap 24、2.5D 等效線條、reduced 靜態。分數/種子/v8/挑戰不變，不新增工具/物種。
+- 同步 main 328deed TODO backlog；SW26-03/04 候選通過、SW26-05 軟體 PASS 實機 BLOCKED。
+
+## 2.6-dev.3 — natural art and long-run stability candidate
+
+- P2 正式驗收：b2ea830 / CI 52990250163 9/9 PASS，qa-p2 18339708040 15/15，ABBA 18340311791 全 gate PASS。
+- 樹冠 2–3 種非純球輪廓與高度、固定 seed 自然偏移；草甸花叢位置/高度變化；水岸蘆草依連通邊界。只改視覺，不改規則、格位、命中、物種、計分或 v8 存檔；低畫質不堆模型。
+- 新增 `tests/longrun_browser.py` 30 分鐘滿 79 長測（每分鐘 RAF/P50/P95/heap/drawCalls/tri/pixels/saveCalls=0，含 pan/zoom、季節、前後景恢復）；以 `SW_LONG_RUN=1` 顯式執行，CI runner 不跑長測，實機仍為 release gate。
+
+## 2.6-dev.2 — P2 onboarding and navigation candidate
+
+- 常駐兩段放置提示（點格預覽 → 再點同格或按確認放置），預覽時高亮第二步，不遮擋島嶼中心；觸控與鍵盤 Enter 兩種確認方式一致。
+- 任務卡分開「目標」與「生態分／三星門檻」，明示達成目標即可領獎；剩餘工具移出收合區常駐顯示。
+- 領獎成功（遵守 P1 交易安全，存檔確認後）直接返回主島；未領獎離開一般挑戰、群島、旅程或回主島時一致確認，取消／Escape 留在原處並還原焦點。
+- 主島直接動物／圖鑑入口與定位；圖鑑明示只記錄主島觀察。巢狀 dialog 回到來源面板、關閉鈕 sticky、aria-labelledby、焦點還原；季節調整不關閉主島管理。
+- 新增 320×568 驗收與 `tests/p2_browser.py`（四尺寸、WebGL／2.5D、觸控／鍵盤、滿島截圖、before/after 對照）。不改 v8 存檔、計分、經濟、2.6 美術與效能路徑；候選版在獨立分支，未合併 main、未正式發布。第 8 輪 CI 9/9 PASS（52959945510）；視覺收尾修正小尺寸 HUD 遮島與確認鈕遮預覽格。
+
 ## 2.6-dev.1 — P1 quality candidate
 
 - 領獎、旅程紀錄、下一關、擴建：先等待候選存檔確認，再提交進度；拒寫或延遲期間不導航、不重複領獎。

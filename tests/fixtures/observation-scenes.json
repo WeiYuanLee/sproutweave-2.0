@@ -1,0 +1,155 @@
+[
+  {
+    "name": "empty-home",
+    "objects": [],
+    "expectedLinks": 0,
+    "expectedReasons": [
+      "尚未",
+      "建造"
+    ]
+  },
+  {
+    "name": "disconnected-same-kind",
+    "objects": [
+      [
+        -2,
+        0,
+        "tree"
+      ],
+      [
+        2,
+        0,
+        "tree"
+      ],
+      [
+        0,
+        -2,
+        "flower"
+      ],
+      [
+        0,
+        2,
+        "flower"
+      ]
+    ],
+    "expectedLinks": 0,
+    "expectedReasons": [
+      "未相鄰",
+      "不同棲地"
+    ]
+  },
+  {
+    "name": "three-kinds-connected",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        1,
+        0,
+        "flower"
+      ],
+      [
+        0,
+        1,
+        "water"
+      ],
+      [
+        1,
+        1,
+        "tree"
+      ]
+    ],
+    "expectedLinks": 4,
+    "expectedReasons": [
+      "連結",
+      "廊道"
+    ]
+  },
+  {
+    "name": "wildlife-visit-layout",
+    "objects": [
+      [
+        -2,
+        -1,
+        "tree"
+      ],
+      [
+        -1,
+        -1,
+        "tree"
+      ],
+      [
+        0,
+        -1,
+        "tree"
+      ],
+      [
+        -2,
+        0,
+        "flower"
+      ],
+      [
+        -1,
+        0,
+        "flower"
+      ],
+      [
+        0,
+        0,
+        "flower"
+      ],
+      [
+        1,
+        0,
+        "water"
+      ],
+      [
+        2,
+        0,
+        "water"
+      ]
+    ],
+    "expectedLinks": 4,
+    "expectedReasons": [
+      "動物",
+      "活動"
+    ]
+  },
+  {
+    "name": "before-removal",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ],
+      [
+        1,
+        0,
+        "flower"
+      ]
+    ],
+    "expectedLinks": 1,
+    "expectedReasons": [
+      "連結"
+    ]
+  },
+  {
+    "name": "after-removal",
+    "objects": [
+      [
+        0,
+        0,
+        "tree"
+      ]
+    ],
+    "expectedLinks": 0,
+    "expectedReasons": [
+      "缺少",
+      "草甸"
+    ]
+  }
+]

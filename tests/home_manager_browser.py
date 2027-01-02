@@ -44,7 +44,7 @@ try:
   p,errors=setup(b,390,844,True,profile(2,8))
   assert p.locator('#earnSeeds').inner_text()=='前往群島'
   p.locator('#earnSeeds').click()
-  assert p.locator('.expedition-card').count()==5 and p.evaluate('sproutDebug.snapshot().inHome')
+  assert p.locator('.expedition-card').count()==8 and p.evaluate("[...document.querySelectorAll('.expedition-card')].map(e=>e.dataset.expeditionId)")==['sunreef','fernveil','reedmirror','frostbloom','emberreach','maple','stardew','oasis'] and p.evaluate('sproutDebug.snapshot().inHome')
   assert not errors,errors;results.append({'device':'expedition shortcut','status':'PASS'});print('expedition shortcut PASS',flush=True);p.close()
   p,errors=setup(b,390,844,True,profile(1,5))
   assert '3 / 3' in p.locator('#homeStock').inner_text();assert p.locator('#expand').is_enabled() and p.locator('#earnSeeds').is_hidden()

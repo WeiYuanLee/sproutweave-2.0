@@ -6,7 +6,7 @@
   <main id="stage" aria-label="島嶼遊戲場景">
     <div id="view"></div>
     <header class="header">
-      <div class="brand"><span class="mark" aria-hidden="true">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>LIVING ISLANDS · 2.6-dev.1</small></div></div>
+      <div class="brand"><span class="mark" aria-hidden="true">✿</span><div><h1>Sproutweave<span>生息世界</span></h1><small>LIVING ISLANDS · 2.8-dev.0</small></div></div>
       <nav class="worldNav" aria-label="島嶼導覽">
         <button id="switchMode" hidden>主島</button><button id="currentNav" aria-current="page">挑戰</button>
         <button id="expeditionOpen">群島</button><button id="homeExpeditionOpen" hidden>群島</button>
@@ -16,17 +16,22 @@
     </header>
     <aside class="mission collapsed">
       <div class="missionHeading"><div><small id="chapter">挑戰 1 / 8</small><h2 id="missionTitle">林間新芽</h2></div><button id="wildlifeOpen" hidden aria-label="查看動物訪客">動物 0</button><button id="collapseMission" aria-label="展開資訊" aria-expanded="false" aria-controls="challengeInfo">⌄</button><button id="homeManage" hidden>主島管理</button></div>
-      <div class="missionSummary"><span id="objective"></span><strong id="score"></strong><span id="homeScore" hidden></span></div>
+      <div class="missionSummary"><span id="objective"></span><span id="homeScore" hidden></span></div>
+      <div id="objectiveMeta"><span id="objectiveStatus"></span><strong id="score"></strong></div>
+      <p id="remainingTools"></p>
+      <div id="encounterCard" hidden><span id="encounterClue" role="status"></span><button id="encounterRetry" hidden>重試保存</button><button id="encounterOpen">島嶼日誌</button></div><div id="homeQuickActions" hidden><button id="homeAnimalOpen">動物 0</button><button id="homeGuideOpen">圖鑑 0/9</button><button id="observeToggle" aria-pressed="false">生態觀察</button></div><div id="observePanel" hidden role="status"></div>
       <div class="progress"><span id="bar"></span></div><div class="mission-meta"><span id="count">0 / 3 次建造</span><span id="goal">復育中</span></div>
-      <div id="challengeInfo" hidden><p id="breakdown"></p><p id="queue"></p><p id="best"></p></div>
+      <div id="challengeInfo" hidden><p id="breakdown"></p><p id="best"></p></div>
       <small id="saveProgress" hidden role="status">儲存中</small><aside id="saveNotice" hidden><span id="saveNoticeText" role="status"></span><button id="saveNoticeOpen">存檔管理</button></aside>
-      <div id="rewardActions"><button id="claim" hidden>領取獎勵</button><button id="nextChallenge" hidden>下一關</button></div>
+      <div id="rewardActions"><button id="claim" hidden>重試結算</button><button id="returnHome" hidden>回主島</button><button id="nextChallenge" hidden>下一關</button></div>
     </aside>
     <div class="camera"><button id="cameraToggle" aria-label="鏡頭控制" aria-expanded="false">⌕</button><button id="zoomIn" aria-label="放大">+</button><button id="zoomOut" aria-label="縮小">−</button><button id="home" aria-label="重置鏡頭">◎</button></div>
     <div class="telemetry"><span id="mode">載入中</span><span id="fps">— FPS</span></div>
-    <div id="animalMarker" hidden role="status"></div><div id="newDiscovery" hidden role="status"></div><div id="toast" role="status" aria-live="polite">選擇植物，再點選島上的建造格，確認放置。</div>
+    <div id="animalRing" hidden aria-hidden="true"></div><div id="animalMarker" hidden role="status"></div><div id="newDiscovery" hidden role="status"></div><div id="toast" role="status" aria-live="polite">選擇植物，再點選島上的建造格，確認放置。</div>
     <div class="bottom">
-      <div class="contextActions"><button id="place" hidden>確認放置</button><button id="remove" hidden>移除選取</button></div><div class="hint" id="hint">拖曳旋轉 · 雙指縮放和平移 · 點選預覽 · 再點確認</div>
+      <div class="contextActions"><button id="place" hidden>確認放置</button><button id="remove" hidden>移除選取</button></div>
+      <div id="placementGuide" role="status"><span id="placeStep1">① 點空白格預覽</span><span aria-hidden="true">→</span><span id="placeStep2">② 再點同格或按「確認放置」</span></div>
+      <div class="hint" id="hint">拖曳旋轉 · 雙指縮放和平移 · 點選預覽 · 再點確認</div>
       <nav class="toolbar" aria-label="建造工具">
         <button data-tool="inspect" class="tool"><span class="toolicon inspect">◎</span><span>探索</span></button>
         <button data-tool="tree" class="tool" aria-pressed="true"><span class="toolicon tree"><i></i></span><span>樹木</span></button>
@@ -35,8 +40,8 @@
         <button data-tool="water" class="tool"><span class="toolicon water">≈</span><span>湖泊</span></button><div class="divider"></div><button id="undo" class="tool" disabled><span class="toolicon inspect">↶</span><span>復原</span></button>
       </nav>
     </div>
-    <dialog id="wildlifeDialog"><div class="guideHead"><h2 id="wildlifeTitle">島上動物</h2><button id="wildlifeClose">關閉</button></div><p id="wildlifeSummary"></p><section id="wildlifeList"></section><h3 id="habitatTitle">如何吸引動物？</h3><ul id="habitatRules"></ul></dialog>
-    <dialog id="levelsDialog"><div class="guideHead"><h2 id="levelsTitle">選擇挑戰</h2><button id="levelsClose">關閉</button></div><section id="levelList"></section></dialog>
+    <dialog id="wildlifeDialog" aria-labelledby="wildlifeTitle"><div class="guideHead"><h2 id="wildlifeTitle">島上動物</h2><button id="wildlifeClose">關閉</button></div><p id="wildlifeSummary"></p><p id="wildlifeGuideNote"></p><button id="wildlifeGuideOpen">生息圖鑑</button><section id="wildlifeList"></section><h3 id="habitatTitle">如何吸引動物？</h3><ul id="habitatRules"></ul></dialog>
+    <dialog id="levelsDialog" aria-labelledby="levelsTitle"><div class="guideHead"><h2 id="levelsTitle">選擇挑戰</h2><button id="levelsClose">關閉</button></div><section id="levelList"></section></dialog>
     <dialog id="homeTools" aria-labelledby="homeToolsTitle">
       <div class="guideHead"><h2 id="homeToolsTitle">主島管理</h2><button id="homeToolsClose">關閉</button></div>
       <section id="homeInfo" hidden>
@@ -66,22 +71,24 @@
         <p id="saveStatus" role="status"></p><button id="homeSaveManage" hidden>存檔管理</button>
       </section>
     </dialog>
-    <dialog id="confirm"><h2>重新開始這座島？</h2><p id="resetDescription">本次試玩的建造將被清除。</p><div><button id="cancelReset">取消</button><button id="doReset">重新開始</button></div></dialog>
-    <dialog id="guide"><div class="guideHead"><h2>生息圖鑑</h2><button id="guideClose" aria-label="關閉圖鑑">關閉</button></div><p id="guideSummary"></p><section id="speciesList" aria-label="生物圖鑑"></section></dialog>
-    <dialog id="settings"><div class="guideHead"><h2 id="settingsTitle">設定</h2><button id="settingsClose">關閉</button></div><section class="settingList">
+    <dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle">重新開始這座島？</h2><p id="resetDescription">本次試玩的建造將被清除。</p><div><button id="cancelReset">取消</button><button id="doReset">重新開始</button></div></dialog>
+    <dialog id="guide" aria-labelledby="guideTitle"><div class="guideHead"><h2 id="guideTitle">生息圖鑑</h2><button id="guideClose" aria-label="關閉圖鑑">關閉</button></div><p id="guideSummary"></p><section id="speciesList" aria-label="生物圖鑑"></section></dialog>
+    <dialog id="settings" aria-labelledby="settingsTitle"><div class="guideHead"><h2 id="settingsTitle">設定</h2><button id="settingsClose">關閉</button></div><section class="settingList">
       <label><span id="languageLabel">語言</span><select id="language"><option value="zh-Hant">繁體中文</option><option value="en">English</option></select></label>
       <label><span id="soundLabel">音效</span><input id="soundToggle" type="checkbox"></label>
       <label><span id="motionLabel">減少動態</span><input id="motionToggle" type="checkbox"></label>
       <label><span id="qualityLabel">畫面模式</span><select id="displayQuality"><option value="high">高畫質</option><option value="low">低畫質</option><option value="2d">2.5D</option></select></label>
       <button id="saveManage">存檔管理</button><button id="reset" aria-label="重開島嶼">重新開始</button><button id="journeySettings">長期旅程</button><button id="tutorialOpen">操作教學</button><button id="achievementsOpen">成就</button>
-      <p class="buildVersion">Sproutweave · 2.6-dev.1</p><p id="credits">貢獻與授權 · 原創遊戲與程序化美術：Sproutweave。Three.js：MIT。</p>
+      <p class="buildVersion">Sproutweave · 2.8-dev.0</p><p id="credits">貢獻與授權 · 原創遊戲與程序化美術：Sproutweave。Three.js：MIT。</p>
     </section></dialog>
-    <dialog id="tutorial"><div class="guideHead"><h2 id="tutorialTitle">操作教學</h2><button id="tutorialClose">關閉</button></div><ol><li id="tip1">選擇工具，放置相鄰物件形成棲地。點選空格預覽，確認後才建造。</li><li id="tip2">挑戰完成可領取種子，返回主島擴建與收集生物。</li><li id="tip3">拖曳旋轉、雙指縮放與平移；Esc 取消，復原可重來。</li></ol></dialog>
-    <dialog id="expeditionMap"><div class="guideHead"><h2 id="expeditionTitle">群島探索</h2><button id="expeditionClose">關閉</button></div><p id="expeditionSummary"></p><section id="expeditionList"></section></dialog>
+    <dialog id="tutorial" aria-labelledby="tutorialTitle"><div class="guideHead"><h2 id="tutorialTitle">操作教學</h2><button id="tutorialClose">關閉</button></div><ol><li id="tip1">選擇工具，放置相鄰物件形成棲地。點選空格預覽，確認後才建造。</li><li id="tip2">挑戰完成會自動結算種子，返回主島擴建與收集生物。</li><li id="tip3">拖曳旋轉、雙指縮放與平移；Esc 取消，復原可重來。</li></ol></dialog>
+    <dialog id="expeditionMap" aria-labelledby="expeditionTitle"><div class="guideHead"><h2 id="expeditionTitle">群島探索</h2><button id="expeditionClose">關閉</button></div><p id="expeditionSummary"></p><section id="expeditionList"></section></dialog>
     <div id="photoControls" hidden><button id="photoExit">返回建造</button><button id="photoCapture">拍攝照片</button></div>
-    <dialog id="decorDialog"><div class="guideHead"><h2 id="decorTitle">景觀布置</h2><button id="decorClose">關閉</button></div><p id="decorSummary"></p><section id="decorList"></section></dialog>
-    <dialog id="journeyDialog"><div class="guideHead"><h2 id="journeyTitle">長期旅程</h2><button id="journeyClose">關閉</button></div><p id="journeySummary"></p><section id="journeyList"></section><h3 id="stampsTitle">四季印章</h3><div id="seasonStamps"></div><button id="journeyAchievements">成就</button></dialog>
-    <dialog id="achievements"><div class="guideHead"><h2 id="achievementsTitle">成就</h2><button id="achievementsClose">關閉</button></div><p id="achievementSummary"></p><section id="achievementList"></section></dialog>
+    <dialog id="decorDialog" aria-labelledby="decorTitle"><div class="guideHead"><h2 id="decorTitle">景觀布置</h2><button id="decorClose">關閉</button></div><p id="decorSummary"></p><section id="decorList"></section></dialog>
+    <dialog id="journeyDialog" aria-labelledby="journeyTitle"><div class="guideHead"><h2 id="journeyTitle">長期旅程</h2><button id="journeyClose">關閉</button></div><p id="journeySummary"></p><section id="journeyList"></section><h3 id="stampsTitle">四季印章</h3><div id="seasonStamps"></div><button id="journeyAchievements">成就</button></dialog>
+    <dialog id="achievements" aria-labelledby="achievementsTitle"><div class="guideHead"><h2 id="achievementsTitle">成就</h2><button id="achievementsClose">關閉</button></div><p id="achievementSummary"></p><section id="achievementList"></section></dialog>
+    <dialog id="encounterDialog" aria-labelledby="encounterTitle"><div class="guideHead"><h2 id="encounterTitle">歸來的候鳥</h2><button id="encounterClose">關閉</button></div><p id="encounterStory"></p><div class="encounterActions"><button id="encounterObserve">安靜觀察</button><button id="encounterShelter">改善棲地</button><button id="encounterLeave">不打擾，先離開</button><button id="encounterDialogRetry" hidden>重試保存</button></div><h3 id="encounterJournalTitle">島嶼日誌</h3><ul id="encounterJournal"></ul></dialog>
+    <dialog id="leaveConfirm" aria-labelledby="leaveTitle"><div class="guideHead"><h2 id="leaveTitle">尚未結算成績</h2></div><p id="leaveText">這次復育已完成，但成績尚未保存。離開後本次成績不會保存。</p><div class="leaveActions"><button id="leaveClaim">重試結算後離開</button><button id="leaveDiscard">不結算離開</button><button id="leaveCancel">留下來</button></div></dialog>
     <dialog id="saveRecovery" aria-labelledby="saveRecoveryTitle"><div class="guideHead"><h2 id="saveRecoveryTitle">存檔管理</h2><button id="saveRecoveryClose">關閉</button></div><p id="saveRecoveryStatus" role="status"></p><section class="saveRecoveryActions"><button id="saveExport">備份原存檔</button><button id="saveExportDraft">備份本次進度</button><button id="saveRetry" hidden>重試自動存檔</button><button id="saveReload">重新載入</button><button id="saveReset" hidden>確認重置存檔</button></section><textarea id="saveBackup" readonly hidden aria-label="Save backup"></textarea></dialog>
   </main>
   <dialog id="savePending" aria-labelledby="savePendingText"><p id="savePendingText" role="status">儲存中</p></dialog>

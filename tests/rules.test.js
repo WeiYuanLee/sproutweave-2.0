@@ -81,10 +81,10 @@ test('world metadata migrates v3 without loss; environment cycles independently'
 });
 
 import {EXPEDITIONS,expeditionConfig,BIOMES} from '../src/expeditions.js';
-test('five distinct expedition missions solve, undo, reward exactly once, and preserve original records',()=>{
- const p=fresh(),before=[...p.home.objects];assert.equal(EXPEDITIONS.length,5);assert.equal(new Set(EXPEDITIONS.map(e=>e.biome)).size,5);
+test('eight distinct expedition missions solve, undo, reward exactly once, and preserve original records',()=>{
+ const p=fresh(),before=[...p.home.objects];assert.equal(EXPEDITIONS.length,8);assert.equal(new Set(EXPEDITIONS.map(e=>e.biome)).size,8);
  for(const e of EXPEDITIONS){const g=new Challenge();g.loadRotating(expeditionConfig(e.id),'expedition');assert.equal(g.special.id,e.id);assert.ok(BIOMES[e.biome]);assert.equal(claim(p,g),false);for(const [x,z] of e.solution){const n=g.metrics.score;const forecast=g.preview(x,z,g.nextTool);assert.ok(g.place(x,z,g.nextTool));assert.equal(forecast.delta,g.metrics.score-n)}assert.equal(g.stars,3,e.id);assert.ok(claim(p,g));assert.equal(claim(p,g),false);assert.ok(g.undo());assert.equal(g.complete,false);assert.equal(claim(p,g),false);assert.deepEqual(p.home.objects,before)}
- assert.equal(currency(p),5);assert.equal(Object.keys(p.records).length,0);assert.equal(Object.keys(p.challenges).length,0);assert.ok(expand(p));assert.ok(expand(p));assert.equal(currency(p),0);assert.deepEqual(validate(p),p);assert.throws(()=>validate({...p,expeditions:{bad:3}}));assert.throws(()=>validate({...p,expeditions:{sunreef:1}}));
+ assert.equal(currency(p),8);assert.equal(Object.keys(p.records).length,0);assert.equal(Object.keys(p.challenges).length,0);assert.ok(expand(p));assert.ok(expand(p));assert.equal(currency(p),3);assert.deepEqual(validate(p),p);assert.throws(()=>validate({...p,expeditions:{bad:3}}));assert.throws(()=>validate({...p,expeditions:{sunreef:1}}));
  const old={...fresh(),version:4};delete old.expeditions;assert.deepEqual(validate(old).expeditions,{});assert.throws(()=>expeditionConfig('bad'));
 });
 
